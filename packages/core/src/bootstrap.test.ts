@@ -132,6 +132,19 @@ describe('buildInstanceInstallArtifacts', () => {
     expect(a.composeYaml).toContain('traefik.enable=true');
   });
 
+  it("gives a new instance the image's own scheduler loop and its settings in the .env (F309)", () => {
+    // Regression: the compose replaced the scheduler's CMD with an
+    // `execute-due; sleep` loop, which has no wake signal, no `--concurrency`
+    // and no per-type time limit. The generated compose must not start its own
+    // loop, and the `.env` the scheduler loads must carry the concurrency.
+    for (const mode of ['production', 'local'] as const) {
+      const a = buildInstanceInstallArtifacts(installInput(mode));
+      expect(a.composeYaml).not.toContain('execute-due');
+      expect(a.envText).toContain('SCHEDULED_JOBS_CONCURRENCY=4');
+      expect(a.envText).toContain('SCHEDULED_JOBS_TICK_SECONDS=60');
+    }
+  });
+
   it('wires Mercure subscribers per mode: edge route in production, internal hub locally', () => {
     // Regression: local instances wrote MERCURE_PUBLIC_URL=http://localhost:<port>/...
     // which is unreachable from inside the frontend container, so the BFF's
