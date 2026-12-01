@@ -132,6 +132,23 @@ describe('buildInstanceCompose (production)', () => {
     expect(svc(doc, 'backend').healthcheck).toBeUndefined();
   });
 
+  it("runs the scheduler image's own loop: no command or entrypoint override (F309)", () => {
+    // Regression: the compose replaced the image's CMD with its own
+    // `execute-due; sleep` loop, so a manager-installed instance never got the
+    // wake signal (a job due at once waited for the next tick), the parallel
+    // runner (`--concurrency`) or the per-type time limits that the image's
+    // `docker/scheduler/prod-entrypoint.sh` provides.
+    const scheduler = svc(doc, 'scheduler');
+    expect(scheduler.command).toBeUndefined();
+    expect(scheduler.entrypoint).toBeUndefined();
+    expect(generateInstanceComposeYaml(prodSpec)).not.toContain('execute-due');
+    // The loop's settings (SCHEDULED_JOBS_TICK_SECONDS / _CONCURRENCY) reach the
+    // container through the instance .env that it loads. An `environment:` entry
+    // would outrank that file and ignore the operator's edits in the editor.
+    expect(scheduler.env_file).toEqual(['.env', 'secrets/secrets.env']);
+    expect(scheduler.environment).toBeUndefined();
+  });
+
   it('mounts persistent uploads + plugin-artifact volumes on every Symfony service', () => {
     for (const name of ['backend', 'worker', 'scheduler']) {
       const volumes = svc(doc, name).volumes as string[];
@@ -199,7 +216,6 @@ describe('buildInstanceCompose (production)', () => {
     const yaml = generateInstanceComposeYaml(prodSpec);
     expect(yaml).toContain('$$REDIS_PASSWORD');
     expect(yaml).not.toMatch(/[^$]\$REDIS_PASSWORD/);
-    expect(yaml).toContain('$${SCHEDULED_JOBS_TICK_SECONDS:-60}');
   });
 
   it('serves the Mercure hub over plain HTTP (TLS terminates at the edge)', () => {

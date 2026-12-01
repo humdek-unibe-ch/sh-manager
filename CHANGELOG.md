@@ -8,7 +8,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The manager has two version axes (see
 [docs/release-publishing.md](docs/release-publishing.md)):
 
-- **The manager tool** uses its own semver (currently `1.6.9`). Registry releases
+- **The manager tool** uses its own semver (currently `1.8.0`). Registry releases
   declare a `requiresManager` constraint, so the tool version is a compatibility
   contract.
 - **The SelfHelp platform** it installs/updates is currently the pre-release
@@ -17,6 +17,8 @@ The manager has two version axes (see
 A single manager `0.1.0` installs and manages SelfHelp `0.x` pre-release instances.
 
 ## [Unreleased]
+
+## [1.8.0] - 2026-11-28
 
 ### Fixed
 - **Private uploads survive updates and are backed up.** Form uploads
@@ -33,6 +35,19 @@ A single manager `0.1.0` installs and manages SelfHelp `0.x` pre-release instanc
   `form_files` and `assets` archives.
 
 ### Changed
+- **Scheduled jobs start at once and run in parallel.** The generated compose no
+  longer replaces the scheduler's command with its own `execute-due; sleep` loop
+  (F309). The scheduler container now runs the image's own loop: a job that is
+  due at once wakes it through Redis and starts within about two seconds, up to
+  `SCHEDULED_JOBS_CONCURRENCY` jobs (default `4`) run at the same time, and every
+  job type stops at its time limit. The new `.env` key
+  `SCHEDULED_JOBS_CONCURRENCY` (a whole number from 1 to 32) sits beside
+  `SCHEDULED_JOBS_TICK_SECONDS` in the environment editor; change it there, not
+  in `compose.yaml`. An existing instance gets this the next time the manager
+  rewrites its `compose.yaml` and recreates its containers (a core update or a
+  change of address; operator overrides are kept). Saving the environment alone
+  does not rewrite `compose.yaml`. A core image whose scheduler predates the wake
+  loop keeps running its own plain loop and ignores the new key.
 - **Manual, pre-update and pre-restore backups are consistent.** They stop
   backend, worker and scheduler for the database dump and the file archives,
   then start them again (also when the backup fails), so a backup never holds a

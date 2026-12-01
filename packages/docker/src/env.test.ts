@@ -233,6 +233,25 @@ describe('auth brute-force limits (backend rate limiter)', () => {
   });
 });
 
+describe('scheduler loop settings (read by the image\'s own scheduler loop, F309)', () => {
+  it('lists the tick and the concurrency, concurrency defaulting to 4', () => {
+    const env = buildInstanceEnv(input);
+    expect(env.SCHEDULED_JOBS_TICK_SECONDS).toBe('60');
+    expect(env.SCHEDULED_JOBS_CONCURRENCY).toBe('4');
+    expect(renderDotEnv(env)).toContain('SCHEDULED_JOBS_CONCURRENCY=4');
+  });
+
+  it('is operator-editable, not a manager-controlled structural key', () => {
+    const env = buildInstanceEnv({
+      ...input,
+      envOverrides: { SCHEDULED_JOBS_CONCURRENCY: '8', SCHEDULED_JOBS_TICK_SECONDS: '30' },
+    });
+    expect(env.SCHEDULED_JOBS_CONCURRENCY).toBe('8');
+    expect(env.SCHEDULED_JOBS_TICK_SECONDS).toBe('30');
+    expect(MANAGER_CONTROLLED_ENV_KEYS.filter((k) => k.startsWith('SCHEDULED_JOBS_'))).toEqual([]);
+  });
+});
+
 describe('operator env overrides (manager environment editor)', () => {
   it('lets an operator override an editable default and add a custom var', () => {
     const env = buildInstanceEnv({

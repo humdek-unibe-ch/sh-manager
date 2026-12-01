@@ -3,8 +3,8 @@
 Audience: Server operators
 Status: Active
 Applies to: `sh-manager` (manager tool `0.1.6+`, manages the SelfHelp 0.x pre-release platform line)
-Last verified: 2026-06-16
-Source of truth: `apps/cli/src/actions.ts`, `packages/core/src`, `packages/docker/src`, backend `src/EventListener`, `docker/Dockerfile`
+Last verified: 2026-06-16 (scheduler row: 2026-11-28)
+Source of truth: `apps/cli/src/actions.ts`, `packages/core/src`, `packages/docker/src`, backend `src/EventListener`, `docker/Dockerfile`, `docker/scheduler/prod-entrypoint.sh`
 
 Symptom-first triage. Start with the two diagnostics that cover most cases, then
 jump to the matching section. For a plugin-broke-the-CMS situation go straight to
@@ -201,7 +201,7 @@ Components reported `not_configured` are optional and not failures.
 | cache / redis | Check the `redis` container; confirm the instance points at it. The "Memory overcommit must be enabled" line is a host warning, not a failure — see [Redis logs "Memory overcommit must be enabled"](#redis-logs-memory-overcommit-must-be-enabled). |
 | mercure | Realtime hub; `not_configured` is fine if you don't use realtime. |
 | worker (messenger) | Check the `worker` container logs; it consumes `plugin_ops`. |
-| scheduler | Check the `scheduler` container; it runs due jobs on a tick. |
+| scheduler | Check the `scheduler` container logs. A current scheduler starts with `selfhelp-scheduler: due-job loop every 60s (limit=50, concurrency=4, …)`: it runs due jobs every `SCHEDULED_JOBS_TICK_SECONDS` seconds, starts a job that is due at once within about two seconds, and runs up to `SCHEDULED_JOBS_CONCURRENCY` jobs together (both are in the instance environment). No such line means an older loop that runs jobs one after the other and ignores `SCHEDULED_JOBS_CONCURRENCY`; the manager replaces it with the next core update or change of address (saving the environment alone does not rewrite `compose.yaml`). |
 | mailer | `not_configured` means no SMTP; configure it to send mail — see [Sending email / Mailpit](#sending-email-mailpit-vs-a-real-smtp-relay). |
 
 ## Sending email / Mailpit vs a real SMTP relay

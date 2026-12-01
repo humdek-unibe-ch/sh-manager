@@ -16,7 +16,6 @@ import { stringify } from 'yaml';
 import type { InstanceImages, InstanceMode, InstanceResourceConfig } from '@shm/schemas';
 
 export const DEFAULT_PROXY_NETWORK = 'selfhelp_proxy';
-export const DEFAULT_SCHEDULER_TICK_SECONDS = 60;
 const DEFAULT_LOG_MAX_SIZE_MB = 10;
 const DEFAULT_LOG_MAX_FILES = 5;
 
@@ -96,7 +95,6 @@ export interface InstanceComposeSpec {
   localPort?: number;
   proxyNetwork?: string;
   resources?: InstanceResourceConfig;
-  schedulerTickSeconds?: number;
   /** Local mode default: include a Mailpit container (no real outbound mail). */
   includeMailpit?: boolean;
   /**
@@ -157,7 +155,6 @@ function baseService(
 /** Builds the compose document object for one instance. */
 export function buildInstanceCompose(spec: InstanceComposeSpec): ComposeDocument {
   const proxyNetwork = spec.proxyNetwork ?? DEFAULT_PROXY_NETWORK;
-  const tick = spec.schedulerTickSeconds ?? DEFAULT_SCHEDULER_TICK_SECONDS;
   const id = spec.instanceId;
   const includeMailpit = spec.includeMailpit ?? spec.mode === 'local';
 
@@ -247,12 +244,18 @@ export function buildInstanceCompose(spec: InstanceComposeSpec): ComposeDocument
   scheduler.volumes = [dotenvMount, jwtMount, ...persistentMounts];
   scheduler.depends_on = { ...volumeInitGate };
   scheduler.healthcheck = { disable: true };
-  // `$$` defers expansion to the container shell (see the redis note below).
-  scheduler.command = [
-    'sh',
-    '-lc',
-    `while true; do php bin/console app:scheduled-jobs:execute-due --env=prod --no-interaction; sleep $\${SCHEDULED_JOBS_TICK_SECONDS:-${tick}}; done`,
-  ];
+  // Deliberately NO `command` / `entrypoint`: the scheduler runs the image's own
+  // CMD (`/usr/local/bin/selfhelp-scheduler`, the backend's
+  // `docker/scheduler/prod-entrypoint.sh`). That loop lets a job that is due at
+  // once wake it through Redis (`app:scheduled-jobs:wait`, started within about
+  // two seconds), runs up to `SCHEDULED_JOBS_CONCURRENCY` jobs at the same time
+  // and stops each job type at its time limit. An `execute-due; sleep` loop here
+  // would silently throw all three away (F309).
+  // The loop's settings (`SCHEDULED_JOBS_TICK_SECONDS`, `SCHEDULED_JOBS_CONCURRENCY`)
+  // come from the instance `.env` the service loads through `env_file` (see
+  // `buildInstanceEnv`), so the operator tunes them in the environment editor.
+  // Do not set them in an `environment:` block here: compose ranks it above
+  // `env_file`, so the operator's value would be ignored without a word.
 
   const mysql = baseService(spec.images.mysql, ['instance'], spec.resources, SECRET_AWARE_ENV);
   mysql.volumes = ['mysql_data:/var/lib/mysql'];

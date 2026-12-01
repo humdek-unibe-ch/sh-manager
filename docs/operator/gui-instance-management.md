@@ -3,8 +3,8 @@
 Audience: Server operators
 Status: Active
 Applies to: `sh-manager` (manager tool `1.4.7+`)
-Last verified: 2026-06-16
-Source of truth: `apps/web/src/server.ts`, `apps/web/src/instances.ts`, `apps/web/src/jobs.ts`, `apps/web/src/poller.ts`, `apps/web/src/ui/features/manager/`, `apps/web/src/ui/lib/manager-events.ts`
+Last verified: 2026-06-16 (scheduler settings: 2026-11-28)
+Source of truth: `packages/docker/src/env.ts`, `apps/web/src/server.ts`, `apps/web/src/instances.ts`, `apps/web/src/jobs.ts`, `apps/web/src/poller.ts`, `apps/web/src/ui/features/manager/`, `apps/web/src/ui/lib/manager-events.ts`
 
 The web UI is **one operations console** that manages the full instance
 lifecycle from the browser: list and inspect instances, run health checks,
@@ -177,6 +177,15 @@ manager version + self-update status, and the **Instances** section.
   `AUTH_RECOVERY_MAX_REQUESTS` / `AUTH_RECOVERY_WINDOW` (password-reset emails
   per address, default `3` per `1hour`). Write windows without spaces
   (`30minutes`, `2hours`).
+  The **scheduler loop** is editable too (manager 1.8.0 and later):
+  `SCHEDULED_JOBS_TICK_SECONDS` (the longest pause between two checks for due
+  jobs, default `60`) and `SCHEDULED_JOBS_CONCURRENCY` (how many due jobs run at
+  the same time, a whole number from 1 to 32, default `4`). A job that is due at
+  once does not wait for the next check: it wakes the scheduler and starts
+  within about two seconds. An instance installed before 1.8.0 still runs the
+  old scheduler command, which ignores the concurrency, until its next core
+  update or change of address replaces it (see
+  [troubleshooting](troubleshooting.md)).
 - **Logs (Logs… button)** — read a service's recent container logs (the running
   container's stdout/stderr — exactly what Symfony on the **backend** and
   Next.js on the **frontend** print on error) without SSHing into the server.

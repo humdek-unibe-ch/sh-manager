@@ -21,6 +21,14 @@ export const DEFAULT_SYMFONY_API_PREFIX = '/cms-api/v1';
  * which made every events subscription die with a 503.
  */
 export const INTERNAL_MERCURE_HUB_URL = 'http://mercure/.well-known/mercure';
+/**
+ * Defaults of the scheduler loop settings written to the instance `.env`. The
+ * scheduler container runs the image's own loop (the backend's
+ * `docker/scheduler/prod-entrypoint.sh`), which reads them from its environment
+ * and falls back to these same values when they are missing.
+ */
+export const DEFAULT_SCHEDULER_TICK_SECONDS = 60;
+export const DEFAULT_SCHEDULER_CONCURRENCY = 4;
 
 export interface InstanceEnvInput {
   instanceId: string;
@@ -220,7 +228,14 @@ export function buildInstanceEnv(input: InstanceEnvInput): Record<string, string
     // instance's own public URL (host:port in local mode, https://<domain> in
     // production) — never the internal Docker URL.
     FRONTEND_BASE_URL: input.publicFrontendUrl,
-    SCHEDULED_JOBS_TICK_SECONDS: String(input.schedulerTickSeconds ?? 60),
+    // Longest pause between two due-job ticks of the scheduler loop. A job that
+    // is due at once wakes the loop earlier (through Redis).
+    SCHEDULED_JOBS_TICK_SECONDS: String(input.schedulerTickSeconds ?? DEFAULT_SCHEDULER_TICK_SECONDS),
+    // How many due jobs the scheduler runs at the same time (whole number, 1 to
+    // 32; `execute-due --concurrency`). Operator-editable like the tick, so it is
+    // set here and NOT in the compose `environment:` block (that would win over
+    // this file and ignore the operator's value).
+    SCHEDULED_JOBS_CONCURRENCY: String(DEFAULT_SCHEDULER_CONCURRENCY),
     // JWT key *paths* are not secret (the keys themselves live in ./secrets/jwt,
     // mounted read-only at /app/config/jwt). The passphrase is in secrets.env.
     JWT_SECRET_KEY: '/app/config/jwt/private.pem',
