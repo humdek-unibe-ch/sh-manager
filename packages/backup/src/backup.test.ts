@@ -155,6 +155,7 @@ describe('planClone', () => {
       migrationVersion: 'V1',
       pluginApiVersion: '2.1',
       signedPayloadSha256: 'sha256:p',
+      requiredFrontendRange: '>=1.4.0 <1.5.0',
     },
     services: {
       mysql: { image: 'mysql:8.4', digest: 'sha256:m' },

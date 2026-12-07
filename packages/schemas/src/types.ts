@@ -208,10 +208,10 @@ export interface InstanceLock {
      * persisted at install/update time. This is the authoritative source for a
      * frontend-only update's "does the running core accept this frontend?" gate,
      * so the constraint is ALWAYS enforceable even when the core release has
-     * since left the registry index. Optional only for forward-compatibility
-     * with pre-1.6 locks (which never stored it); new locks always set it.
+     * since left the registry index. Required on every lock (no legacy soft
+     * default).
      */
-    requiredFrontendRange?: string;
+    requiredFrontendRange: string;
     /**
      * Pinned digest of the optional `selfhelp-mobile-preview` image. Present only
      * when the instance runs the mobile preview service. Additive + optional so

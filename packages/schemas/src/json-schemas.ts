@@ -194,6 +194,7 @@ export const instanceLockSchema: JsonSchema = {
         'migrationVersion',
         'pluginApiVersion',
         'signedPayloadSha256',
+        'requiredFrontendRange',
       ],
       properties: {
         version: semverField,
@@ -204,12 +205,11 @@ export const instanceLockSchema: JsonSchema = {
         migrationVersion: { type: 'string' },
         pluginApiVersion: { type: 'string' },
         signedPayloadSha256: sha256Field,
-        // Optional + additive: the installed core's required frontend range,
-        // persisted so frontend-only updates can always enforce it (pre-1.6
-        // locks omit it and stay valid).
-        requiredFrontendRange: { type: 'string' },
-        // Optional + additive: pinned mobile-preview image digest (present only
-        // when the instance runs the mobile preview service).
+        // The installed core's required frontend range — always persisted so
+        // frontend-only updates can enforce it even when the core left the index.
+        requiredFrontendRange: { type: 'string', minLength: 1 },
+        // Optional: pinned mobile-preview image digest (present only when the
+        // instance runs the mobile preview service).
         mobilePreviewImageDigest: sha256Field,
       },
     },
@@ -622,6 +622,7 @@ export const backupManifestSchema: JsonSchema = {
     'instanceId',
     'createdAt',
     'mode',
+    'origin',
     'selfhelpVersion',
     'migrationVersion',
     'plugins',
@@ -630,7 +631,6 @@ export const backupManifestSchema: JsonSchema = {
   ],
   properties: {
     backupManifestVersion: { type: 'integer', minimum: 1 },
-    'origin',
     backupId: { type: 'string', minLength: 1 },
     instanceId: { type: 'string', minLength: 1 },
     createdAt: { type: 'string' },

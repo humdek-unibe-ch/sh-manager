@@ -578,7 +578,7 @@ export async function instanceFrontendUpdate(
     currentFrontendVersion: manifest.versions.frontend,
     coreVersion: manifest.versions.selfhelp,
     currentCore,
-    currentCoreRequiredFrontendRange: lock.core.requiredFrontendRange ?? null,
+    currentCoreRequiredFrontendRange: lock.core.requiredFrontendRange,
     requireCoreFrontendRange: true,
     frontendReleases,
     channel,

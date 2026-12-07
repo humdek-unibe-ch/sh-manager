@@ -78,6 +78,7 @@ const validLock: InstanceLock = {
     migrationVersion: 'Version20260605081254',
     pluginApiVersion: '0.1.0',
     signedPayloadSha256: 'sha256:p',
+    requiredFrontendRange: '>=0.1.0 <0.2.0',
   },
   services: {
     mysql: { image: 'mysql:8.4', digest: 'sha256:m' },
@@ -119,8 +120,8 @@ const validRegistry: RegistryIndex = {
   ],
   scheduler: [],
   worker: [],
-  plugins: [],
   mobilePreview: [],
+  plugins: [],
 };
 
 describe('validateInstanceManifest', () => {
@@ -183,6 +184,13 @@ describe('validateInstanceLock', () => {
     delete broken.core.backendImageDigest;
     expect(validateInstanceLock(broken).valid).toBe(false);
   });
+  it('rejects a lock missing core.requiredFrontendRange', () => {
+    const broken = JSON.parse(JSON.stringify(validLock));
+    delete broken.core.requiredFrontendRange;
+    const r = validateInstanceLock(broken);
+    expect(r.valid).toBe(false);
+    expect(r.errors.join(' ')).toMatch(/requiredFrontendRange/);
+  });
 });
 
 describe('validateRegistryIndex', () => {
@@ -194,14 +202,6 @@ describe('validateRegistryIndex', () => {
     delete broken.core;
     expect(validateRegistryIndex(broken).valid).toBe(false);
   });
-  it('accepts an index with populated scheduler/worker arrays', () => {
-    const idx: RegistryIndex = {
-      ...validRegistry,
-      scheduler: [{ id: 'selfhelp-scheduler-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/scheduler/selfhelp-scheduler-0.1.0.json' }],
-      worker: [{ id: 'selfhelp-worker-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/worker/selfhelp-worker-0.1.0.json' }],
-    };
-    expect(validateRegistryIndex(idx).valid).toBe(true);
-  });
   it('rejects an index without mobilePreview', () => {
     const broken = { ...validRegistry } as Record<string, unknown>;
     delete broken.mobilePreview;
@@ -211,6 +211,14 @@ describe('validateRegistryIndex', () => {
   });
   it('accepts an empty mobilePreview array', () => {
     expect(validateRegistryIndex({ ...validRegistry, mobilePreview: [] }).valid).toBe(true);
+  });
+  it('accepts an index with populated scheduler/worker arrays', () => {
+    const idx: RegistryIndex = {
+      ...validRegistry,
+      scheduler: [{ id: 'selfhelp-scheduler-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/scheduler/selfhelp-scheduler-0.1.0.json' }],
+      worker: [{ id: 'selfhelp-worker-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/worker/selfhelp-worker-0.1.0.json' }],
+    };
+    expect(validateRegistryIndex(idx).valid).toBe(true);
   });
   it('accepts the test (staging/rehearsal) channel on release refs', () => {
     const idx: RegistryIndex = {
