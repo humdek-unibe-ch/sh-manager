@@ -19,9 +19,10 @@ export const OPERATOR_DIR_MODE = 0o700;
 
 function isOperatorTable(value: unknown): value is OperatorTable {
   if (typeof value !== 'object' || value === null) return false;
-  const t = value as Partial<OperatorTable>;
-  // A legacy `allowedEmails` array (from the removed OIDC allowlist) is tolerated
-  // on load — extra fields are simply ignored and dropped on the next save.
+  const t = value as Partial<OperatorTable> & { allowedEmails?: unknown };
+  // The removed OIDC allowlist key must not reappear: refuse the file so an
+  // operator cannot silently keep an obsolete access rule.
+  if ('allowedEmails' in t) return false;
   return t.version === 1 && Array.isArray(t.operators);
 }
 
@@ -37,6 +38,16 @@ export class FileOperatorStore implements OperatorStore {
       throw err;
     }
     const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      Object.prototype.hasOwnProperty.call(parsed, 'allowedEmails')
+    ) {
+      throw new Error(
+        `Operator store at ${this.filePath} contains unknown key "allowedEmails" ` +
+          '(OIDC allowlist was removed; delete the key and keep only version + operators).',
+      );
+    }
     if (!isOperatorTable(parsed)) {
       throw new Error(`Operator store at ${this.filePath} is malformed or has an unsupported version.`);
     }

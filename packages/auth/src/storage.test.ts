@@ -58,6 +58,17 @@ describe('FileOperatorStore', () => {
     const store = new FileOperatorStore(badFile);
     await expect(store.load()).rejects.toThrow(/malformed|unsupported/i);
   });
+
+  it('refuses an operator file that still carries allowedEmails', async () => {
+    const file = await makeTempFile();
+    const badFile = path.join(path.dirname(path.dirname(file)), 'allowed-emails.json');
+    await writeFile(
+      badFile,
+      JSON.stringify({ version: 1, operators: [], allowedEmails: ['old@example.org'] }),
+    );
+    const store = new FileOperatorStore(badFile);
+    await expect(store.load()).rejects.toThrow(/unknown key "allowedEmails"/);
+  });
 });
 
 describe('InMemoryOperatorStore', () => {
