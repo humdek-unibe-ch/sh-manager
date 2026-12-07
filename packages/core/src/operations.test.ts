@@ -27,6 +27,7 @@ function op(overrides: Partial<PendingOperation> = {}): PendingOperation {
     acceptedMigrationRisk: false,
     destructiveMigration: false,
     ...overrides,
+    kind: overrides.kind ?? 'core',
   };
 }
 

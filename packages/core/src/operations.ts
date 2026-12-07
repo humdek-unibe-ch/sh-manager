@@ -60,13 +60,13 @@ export interface PendingOperation {
   acceptedMigrationRisk: boolean;
   destructiveMigration: boolean;
   /**
-   * What the operation updates. `core` (default, back-compat) updates the core
-   * stack (and its compatible frontend); `frontend` is the lightweight,
-   * stateless frontend-only swap; `mobile-preview` is the equally lightweight,
-   * stateless swap of the optional `selfhelp-mobile-preview` container. A
-   * backend that omits it is treated as `core`.
+   * What the operation updates. `core` updates the core stack (and its
+   * compatible frontend); `frontend` is the lightweight, stateless
+   * frontend-only swap; `mobile-preview` is the equally lightweight, stateless
+   * swap of the optional `selfhelp-mobile-preview` container. The backend
+   * always sends it; an operation without a known kind is refused.
    */
-  kind?: 'core' | 'frontend' | 'mobile-preview';
+  kind: 'core' | 'frontend' | 'mobile-preview';
   /**
    * The frontend version a `frontend`-kind operation targets. Ignored for
    * `core` operations (which resolve the compatible frontend themselves).
