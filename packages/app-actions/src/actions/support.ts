@@ -15,12 +15,9 @@ import {
   InventoryStore,
   LockStore,
   ManifestStore,
-  ensureManagerToken,
   instancePaths,
   instancesDir,
   proxyDir,
-  readInstanceSecrets,
-  writeInstanceSecrets,
 } from '@shm/instances';
 import { assembleSupportBundle, redactString } from '@shm/support';
 import { parseEnv, readManifestFriendly, type ActionDeps, type PluginDrainOverrides } from './shared.js';
@@ -263,23 +260,9 @@ export async function instanceRepair(deps: ActionDeps, instanceId: string): Prom
     );
   }
 
-  // Backfill the per-instance manager token for pre-token installs (mirrors
-  // the instanceUpdate backfill). Additive only — an existing token is never
-  // changed; the backend picks it up when its container is next recreated.
-  let mintedToken = false;
-  const onDiskSecrets = await readInstanceSecrets(paths.secretsDir);
-  if (onDiskSecrets !== null) {
-    const ensured = ensureManagerToken(onDiskSecrets);
-    if (ensured.minted) {
-      await writeInstanceSecrets(paths.secretsDir, ensured.secrets, deps.secretIO);
-      mintedToken = true;
-      notes.push(
-        'Minted the missing per-instance manager token (SELFHELP_MANAGER_TOKEN); recreate the backend container to enable the CMS-requested update loop.',
-      );
-    }
-  }
-
   // 1. Intact manifest: the only possible repair is a missing inventory entry.
+  // A secrets.env without SELFHELP_MANAGER_TOKEN is refused by readInstanceSecrets
+  // (no empty-token backfill).
   const intact = await store.read().catch(() => null);
   if (intact) {
     if (!entry && inventory) {
@@ -296,8 +279,8 @@ export async function instanceRepair(deps: ActionDeps, instanceId: string): Prom
       notes.push('Manifest is valid; re-registered the instance in the server inventory.');
       return { repaired: true, source: 'intact', manifestPath: store.path, notes };
     }
-    if (!mintedToken) notes.push('Manifest and inventory are consistent; nothing to repair.');
-    return { repaired: mintedToken, source: 'intact', manifestPath: store.path, notes };
+    notes.push('Manifest and inventory are consistent; nothing to repair.');
+    return { repaired: false, source: 'intact', manifestPath: store.path, notes };
   }
 
   // 2. Newest backup snapshot wins: it is a validated, full-fidelity copy.

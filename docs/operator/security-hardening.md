@@ -2,8 +2,8 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`)
-Last verified: 2026-06-12
+Applies to: `sh-manager` (manager tool `1.9.0+`)
+Last verified: 2026-12-04
 Source of truth: `apps/web/src/server.ts`, `apps/cli/src/bin.ts`, `packages/auth/src`, `packages/docker/src/guards.ts`
 
 The manager is the single privileged tool on the server. Treat its access as
@@ -82,7 +82,7 @@ privilege each operator needs. Passwords are hashed; digests are never printed.
 
 | Secret | Where | Notes |
 | --- | --- | --- |
-| Per-instance manager token | generated at install, stored in the instance's secrets env | Authenticates the manager to one instance's backend (`process-operations`). Unique per instance; backfilled on `instance update`/`repair`. `--token`/`SELFHELP_MANAGER_TOKEN` override it for remote (`--backend-url`) setups. |
+| Per-instance manager token | generated at install, stored in the instance's secrets env | Authenticates the manager to one instance's backend (`process-operations`). Unique per instance and required (a secrets.env without a non-empty `SELFHELP_MANAGER_TOKEN` is refused). `--token`/`SELFHELP_MANAGER_TOKEN` override it for remote (`--backend-url`) setups. |
 | Operator passwords | `--password` / `SELFHELP_MANAGER_ADMIN_PASSWORD` | Used only at creation; stored hashed. |
 | Registry trusted keys | `SELFHELP_TRUSTED_KEYS` | The Ed25519 public keys the client trusts. Keep this file under change control. |
 | Generated admin password | shown once at install + `<instance>/secrets/admin_password` (0600) | Never in manifest/lock/logs; store it in a password manager and delete the file after the first sign-in. |
@@ -99,8 +99,8 @@ bundles.
 - [ ] `SELFHELP_TRUSTED_KEYS` is **unset** (the default is the pinned official
       production key shipped with the manager) or points at the official
       trusted-keys file; no `dev`-keyed releases are accepted.
-- [ ] Each instance has a **unique** per-instance manager token (generated at
-      install; older instances backfilled via `instance update`/`repair`).
+- [ ] Each instance has a **unique**, non-empty per-instance manager token
+      (generated at install and required in `secrets.env`).
 - [ ] The audit log (`<root>/manager/audit.jsonl`) is reviewed periodically and
       included in your log retention.
 - [ ] DNS points at this server; consider `--strict-dns` (and `SELFHELP_PUBLIC_IP`

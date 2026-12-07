@@ -150,17 +150,13 @@ describe('readInstanceSecrets', () => {
     expect(await readInstanceSecrets(secretsDir)).toBeNull();
   });
 
-  it('tolerates a pre-token secrets.env (manager token empty, set still readable)', async () => {
+  it('refuses a secrets.env without a non-empty SELFHELP_MANAGER_TOKEN', async () => {
     const secretsDir = await makeSecretsDir();
     const written = generateInstanceSecrets(opts);
-    // Simulate an install from before the manager token existed.
     const legacy = { ...written, managerToken: '' };
     await writeInstanceSecrets(secretsDir, legacy);
 
-    const read = await readInstanceSecrets(secretsDir);
-    expect(read).not.toBeNull();
-    expect(read?.managerToken).toBe('');
-    expect(read?.appSecret).toBe(written.appSecret);
+    await expect(readInstanceSecrets(secretsDir)).rejects.toThrow(/SELFHELP_MANAGER_TOKEN/);
   });
 });
 

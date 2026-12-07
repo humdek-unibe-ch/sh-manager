@@ -41,11 +41,8 @@ import {
 import {
   LockStore,
   ManifestStore,
-  ensureManagerToken,
   instancePaths,
-  readInstanceSecrets,
   writeFileAtomic,
-  writeInstanceSecrets,
 } from '@shm/instances';
 import {
   fetchAllFrontends,
@@ -162,19 +159,6 @@ export async function instanceUpdate(deps: ActionDeps, instanceId: string, opts:
     targetMobilePreview =
       pickMobilePreviewForCore(core, previewReleases) ??
       releaseShapesFromLock(manifest, currentLock, 'core-update').mobilePreview;
-  }
-
-  // Backfill the per-instance manager token for instances installed before the
-  // token existed: the update recreates the containers anyway, so the backend
-  // picks up SELFHELP_MANAGER_TOKEN from the rewritten secrets.env and the
-  // CMS<->Manager update loop becomes available. Minting is safe (the token
-  // protects no persisted data); existing tokens are never changed.
-  const onDiskSecrets = await readInstanceSecrets(paths.secretsDir);
-  if (onDiskSecrets !== null) {
-    const ensured = ensureManagerToken(onDiskSecrets);
-    if (ensured.minted) {
-      await writeInstanceSecrets(paths.secretsDir, ensured.secrets, deps.secretIO);
-    }
   }
 
   // When the target core's policy demands it, refuse the one-way MySQL major

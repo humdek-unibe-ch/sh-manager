@@ -2,8 +2,8 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`)
-Last verified: 2026-06-23
+Applies to: `sh-manager` (manager tool `1.9.0+`)
+Last verified: 2026-12-04
 Source of truth: `apps/cli/src/bin.ts`, `apps/cli/src/actions.ts`, `packages/core/src/update.ts`, `packages/resolver/src/core.ts`, `packages/app-actions/src/actions/update.ts`
 
 Updates are **backup-first** and **rollback-on-failure**. The manager resolves a
@@ -204,9 +204,8 @@ UI, it records an **instance-scoped** operation; the manager claims and executes
 it. The wiring is automatic:
 
 - The per-instance `SELFHELP_MANAGER_TOKEN` is **generated at install** and
-  injected into the instance's backend via its secrets env. Existing instances
-  get it backfilled by the next `sh-manager instance update` or
-  `sh-manager instance repair <id>`.
+  injected into the instance's backend via its secrets env. A secrets.env
+  without a non-empty token is refused.
 - The default transport **execs into the backend container** (no published
   port, no URL to configure); the container's own token authenticates the call.
 - While the **persistent web UI** is running, a background poller drains

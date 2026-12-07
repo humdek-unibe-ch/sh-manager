@@ -61,9 +61,9 @@ export interface InstanceSecrets {
   jwtPublicKeyPem: string;
   /**
    * Per-instance bearer token for the CMS<->Manager update loop
-   * (`SELFHELP_MANAGER_TOKEN` in the backend container). Empty string on
-   * secret sets read back from a pre-token install — backfill with
-   * {@link ensureManagerToken} before writing.
+   * (`SELFHELP_MANAGER_TOKEN` in the backend container). Required and
+   * non-empty on every secret set; a missing or empty value is refused by
+   * {@link readInstanceSecrets} with a message naming the field.
    */
   managerToken: string;
   /**
@@ -210,7 +210,7 @@ export function secretEnvMap(secrets: InstanceSecrets): Record<string, string> {
     MERCURE_SUBSCRIBER_JWT_KEY: secrets.mercureJwtSecret,
     JWT_PASSPHRASE: secrets.jwtPassphrase,
     // Enables the backend's token-gated CMS<->Manager update loop
-    // (SystemManagerController). Empty = loop disabled (backend default).
+    // (SystemManagerController). Always non-empty on a complete secret set.
     SELFHELP_MANAGER_TOKEN: secrets.managerToken,
     // Operator SMTP override; loads after .env so it wins over the Mailpit
     // default. Absent when the instance uses local Mailpit / image default.
@@ -297,6 +297,17 @@ export async function readInstanceSecrets(secretsDir: string): Promise<InstanceS
     return null;
   }
 
+  const managerToken = get('SELFHELP_MANAGER_TOKEN');
+  // Required and non-empty. Refuse with a clear field name rather than treating
+  // the whole set as "fresh" (which would regenerate DB passwords and lock the
+  // stack out of its volumes).
+  if (!managerToken) {
+    throw new Error(
+      `secrets.env at ${secretsDir} is missing required non-empty SELFHELP_MANAGER_TOKEN; ` +
+        'recreate the instance or set the token before continuing.',
+    );
+  }
+
   return {
     appSecret,
     databaseName,
@@ -308,10 +319,7 @@ export async function readInstanceSecrets(secretsDir: string): Promise<InstanceS
     jwtPassphrase,
     jwtPrivateKeyPem: privatePem,
     jwtPublicKeyPem: publicPem,
-    // Pre-token installs have no SELFHELP_MANAGER_TOKEN line; tolerate it
-    // (empty = loop disabled) so retries/updates can backfill instead of
-    // treating the whole set as incomplete.
-    managerToken: get('SELFHELP_MANAGER_TOKEN') ?? '',
+    managerToken,
     // Optional operator SMTP override; preserved across retries/updates.
     ...(get('MAILER_DSN') ? { mailerDsn: get('MAILER_DSN')! } : {}),
   };
