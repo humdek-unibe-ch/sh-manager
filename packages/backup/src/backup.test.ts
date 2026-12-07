@@ -11,6 +11,7 @@ const baseManifest: BackupManifest = buildBackupManifest({
   selfhelpVersion: '1.4.2',
   migrationVersion: 'Version20260605081254',
   plugins: [{ id: 'survey-js', version: '1.3.0' }],
+  origin: 'manual',
   includedAreas: ['database', 'uploads', 'plugin_artifacts', 'manifest', 'lock'],
   files: [{ path: 'db.sql.gz', sha256: 'abc', bytes: 100 }],
   createdAt: '2026-06-05T10:00:00Z',
@@ -28,7 +29,7 @@ describe('backup manifest', () => {
     expect(bad.errors[0]).toMatch(/mismatch/i);
   });
 
-  it('defaults the origin to manual and preserves an explicit origin', () => {
+  it('requires origin and preserves an explicit origin', () => {
     expect(baseManifest.origin).toBe('manual');
     const scheduled = buildBackupManifest({
       instanceId: 'website1',
@@ -41,6 +42,17 @@ describe('backup manifest', () => {
       createdAt: '2026-06-05T10:00:00Z',
     });
     expect(scheduled.origin).toBe('scheduled');
+    expect(() =>
+      buildBackupManifest({
+        instanceId: 'website1',
+        selfhelpVersion: '1.4.2',
+        migrationVersion: 'V1',
+        plugins: [],
+        origin: undefined as unknown as 'manual',
+        includedAreas: ['database'],
+        files: [],
+      }),
+    ).toThrow(/origin is required/);
   });
 });
 
@@ -143,6 +155,7 @@ describe('planClone', () => {
       migrationVersion: 'V1',
       pluginApiVersion: '2.1',
       signedPayloadSha256: 'sha256:p',
+      requiredFrontendRange: '>=1.4.0 <1.5.0',
     },
     services: {
       mysql: { image: 'mysql:8.4', digest: 'sha256:m' },

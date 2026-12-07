@@ -78,6 +78,7 @@ const validLock: InstanceLock = {
     migrationVersion: 'Version20260605081254',
     pluginApiVersion: '0.1.0',
     signedPayloadSha256: 'sha256:p',
+    requiredFrontendRange: '>=0.1.0 <0.2.0',
   },
   services: {
     mysql: { image: 'mysql:8.4', digest: 'sha256:m' },
@@ -119,6 +120,7 @@ const validRegistry: RegistryIndex = {
   ],
   scheduler: [],
   worker: [],
+  mobilePreview: [],
   plugins: [],
 };
 
@@ -182,6 +184,13 @@ describe('validateInstanceLock', () => {
     delete broken.core.backendImageDigest;
     expect(validateInstanceLock(broken).valid).toBe(false);
   });
+  it('rejects a lock missing core.requiredFrontendRange', () => {
+    const broken = JSON.parse(JSON.stringify(validLock));
+    delete broken.core.requiredFrontendRange;
+    const r = validateInstanceLock(broken);
+    expect(r.valid).toBe(false);
+    expect(r.errors.join(' ')).toMatch(/requiredFrontendRange/);
+  });
 });
 
 describe('validateRegistryIndex', () => {
@@ -192,6 +201,16 @@ describe('validateRegistryIndex', () => {
     const broken = { ...validRegistry } as Record<string, unknown>;
     delete broken.core;
     expect(validateRegistryIndex(broken).valid).toBe(false);
+  });
+  it('rejects an index without mobilePreview', () => {
+    const broken = { ...validRegistry } as Record<string, unknown>;
+    delete broken.mobilePreview;
+    const r = validateRegistryIndex(broken);
+    expect(r.valid).toBe(false);
+    expect(r.errors.join(' ')).toMatch(/mobilePreview/);
+  });
+  it('accepts an empty mobilePreview array', () => {
+    expect(validateRegistryIndex({ ...validRegistry, mobilePreview: [] }).valid).toBe(true);
   });
   it('accepts an index with populated scheduler/worker arrays', () => {
     const idx: RegistryIndex = {
@@ -255,10 +274,12 @@ describe('validateBackupManifest', () => {
     expect(validateBackupManifest(validBackup).valid).toBe(true);
   });
 
-  it('accepts a legacy manifest without an origin (additive field)', () => {
+  it('rejects a manifest without an origin', () => {
     const legacy = { ...validBackup } as Record<string, unknown>;
     delete legacy.origin;
-    expect(validateBackupManifest(legacy).valid).toBe(true);
+    const r = validateBackupManifest(legacy);
+    expect(r.valid).toBe(false);
+    expect(r.errors.join(' ')).toMatch(/origin/);
   });
 
   it('rejects an unknown origin value', () => {

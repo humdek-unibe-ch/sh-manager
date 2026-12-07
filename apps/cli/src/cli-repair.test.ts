@@ -158,33 +158,4 @@ describe('instance repair + broken-instance forgiveness', () => {
     await expect(instanceRepair(d, 'ghost')).rejects.toThrow(/nothing to repair/);
   });
 
-  it('repair backfills a missing manager token on a pre-token instance (manifest intact)', async () => {
-    const d = await repairDeps();
-    await installWebsite1(d);
-    const secretsEnv = path.join(instancePaths('website1', root).secretsDir, 'secrets.env');
-    const before = await readFile(secretsEnv, 'utf8');
-    expect(before).toMatch(/SELFHELP_MANAGER_TOKEN=.+/);
-    // Simulate an instance installed before the token existed.
-    await writeFile(
-      secretsEnv,
-      before
-        .split('\n')
-        .filter((line) => !line.startsWith('SELFHELP_MANAGER_TOKEN='))
-        .join('\n'),
-    );
-
-    const res = await instanceRepair(d, 'website1');
-    expect(res.repaired).toBe(true);
-    expect(res.source).toBe('intact');
-    expect(res.notes.join(' ')).toContain('SELFHELP_MANAGER_TOKEN');
-    const after = await readFile(secretsEnv, 'utf8');
-    expect(after).toMatch(/SELFHELP_MANAGER_TOKEN=.+/);
-
-    // Existing secrets are never changed, and a second repair is a no-op.
-    const tokenLine = (text: string): string | undefined =>
-      text.split('\n').find((line) => line.startsWith('MYSQL_PASSWORD='));
-    expect(tokenLine(after)).toBe(tokenLine(before));
-    const again = await instanceRepair(d, 'website1');
-    expect(again.repaired).toBe(false);
-  });
 });

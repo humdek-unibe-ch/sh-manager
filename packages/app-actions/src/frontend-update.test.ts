@@ -102,6 +102,7 @@ async function buildRegistry(opts: { includeCore010: boolean; frontends: Fronten
     frontend: minted.map((m) => m.ref),
     scheduler: [],
     worker: [],
+    mobilePreview: [],
     plugins: [],
   };
 
@@ -231,29 +232,12 @@ describe('instanceFrontendUpdate – running-core compatibility enforcement (off
     expect(lock.core.requiredFrontendRange).toBe('>=0.1.0 <0.2.0');
   });
 
-  it('FAILS CLOSED with operator guidance for a pre-1.6 lock (no stored range) whose core left the registry', async () => {
+  it('refuses to write a lock that omits core.requiredFrontendRange', async () => {
     await installBaseInstance('feupd-legacy');
-    // Simulate a lock written before the range was persisted.
     const store = new LockStore('feupd-legacy', root);
     const lock = await store.read();
     delete (lock.core as { requiredFrontendRange?: string }).requiredFrontendRange;
-    await store.write(lock);
-
-    const updateDeps = makeDeps(
-      await buildRegistry({
-        includeCore010: false,
-        frontends: [
-          { version: '0.1.0', requiredCoreRange: '>=0.1.0 <0.2.0' },
-          { version: '0.1.5', requiredCoreRange: '>=0.1.0 <0.2.0' },
-        ],
-      }),
-    );
-
-    const res = await instanceFrontendUpdate(updateDeps, 'feupd-legacy', { target: '0.1.5' });
-    expect(res.executed).toBe(false);
-    expect(res.plan.status).toBe('blocked');
-    expect(res.plan.reasons.join(' ')).toMatch(/no longer in the registry/i);
-    expect(res.plan.reasons.join(' ')).toMatch(/Update the core first/i);
+    await expect(store.write(lock)).rejects.toThrow(/requiredFrontendRange|Invalid instance lock/i);
   });
 
   it('still enforces the LIVE registry core range when the core is present', async () => {

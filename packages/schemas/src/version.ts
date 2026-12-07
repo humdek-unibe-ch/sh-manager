@@ -23,7 +23,7 @@ import semver from 'semver';
  * never publish an image that self-reports a stale version (the v1.6.2 image
  * that still reported 1.6.1 after a tag-only release).
  */
-export const MANAGER_VERSION = '1.8.0';
+export const MANAGER_VERSION = '1.9.0';
 
 /**
  * Release-time guard: verify the published git tag, the root `package.json`
@@ -143,20 +143,20 @@ export function checkSchemaCompatibility(
       reason: `Missing or malformed ${kind} schema version; treating operation as unsafe.`,
     };
   }
-  if (detected.major > supportedMajor) {
+  if (detected.major !== supportedMajor) {
+    const direction = detected.major > supportedMajor ? 'newer' : 'older';
     return {
       compatible: false,
       unverifiable: false,
       detected,
       supportedMajor,
       reason:
-        `${kind} schema major ${detected.major} is newer than supported major ` +
-        `${supportedMajor}. Update SelfHelp Manager first.`,
+        `${kind} schema major ${detected.major} is ${direction} than supported major ` +
+        `${supportedMajor}. ` +
+        (detected.major > supportedMajor
+          ? 'Update SelfHelp Manager first.'
+          : 'This manager does not read older schema majors; recreate or re-export the document.'),
     };
-  }
-  if (detected.major < supportedMajor) {
-    // Older majors are read-tolerated for display; callers gate writes.
-    return { compatible: true, unverifiable: false, detected, supportedMajor };
   }
   return { compatible: true, unverifiable: false, detected, supportedMajor };
 }

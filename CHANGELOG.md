@@ -8,7 +8,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The manager has two version axes (see
 [docs/release-publishing.md](docs/release-publishing.md)):
 
-- **The manager tool** uses its own semver (currently `1.8.0`). Registry releases
+- **The manager tool** uses its own semver (currently `1.9.0`). Registry releases
   declare a `requiresManager` constraint, so the tool version is a compatibility
   contract.
 - **The SelfHelp platform** it installs/updates is currently the pre-release
@@ -17,6 +17,21 @@ The manager has two version axes (see
 A single manager `0.1.0` installs and manages SelfHelp `0.x` pre-release instances.
 
 ## [Unreleased]
+
+## [1.9.0] - 2026-12-04
+
+### Removed
+- **Legacy soft defaults for current formats.** Locks without
+  `core.requiredFrontendRange`, registry indexes without `mobilePreview`, backup
+  manifests without `origin`, secrets.env without a non-empty
+  `SELFHELP_MANAGER_TOKEN`, and operator files that still carry `allowedEmails`
+  are refused with a message that names the field. Older schema majors are
+  refused like newer ones (rule 9.3: no path for older formats). The update and
+  repair paths no longer mint a missing manager token.
+- **Operations without `kind`.** A pending update operation from the backend
+  must carry `kind` (`core`, `frontend` or `mobile-preview`); one without it is
+  refused with a message that names `kind` and is no longer read as `core`;
+  `PendingOperation.kind` in `@shm/core` is required.
 
 ## [1.8.0] - 2026-11-28
 

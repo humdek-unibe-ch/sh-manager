@@ -340,15 +340,14 @@ export async function fetchAllFrontends(client: RegistryClient, refs: RegistryRe
 
 /**
  * Fetch + verify every published `selfhelp-mobile-preview` release on a channel.
- * The `mobilePreview` index array is ADDITIVE (registry schemaVersion 1.1), so a
- * registry that predates it simply yields none — the preview stays disabled.
+ * The registry index requires `mobilePreview` (an empty array means none published).
  */
 export async function fetchAllMobilePreviews(
   client: RegistryClient,
-  refs: RegistryReleaseRef[] | undefined,
+  refs: RegistryReleaseRef[],
   channel: string,
 ): Promise<MobilePreviewRelease[]> {
-  const wanted = (refs ?? []).filter((r) => r.channel === channel && !r.blocked);
+  const wanted = refs.filter((r) => r.channel === channel && !r.blocked);
   const out: MobilePreviewRelease[] = [];
   for (const r of wanted) out.push((await client.getMobilePreviewRelease(r)).release);
   return out;
@@ -435,6 +434,16 @@ function semverCoerce(v: string): string | null {
   return m ? `${m[1]}.${m[2]}.${m[3]}` : null;
 }
 
+/** Refuse a lock core without the required frontend range (no soft default). */
+function requireLockFrontendRange(value: string | undefined): string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(
+      'Instance lock is missing core.requiredFrontendRange; refuse to rebuild releases from an incomplete lock.',
+    );
+  }
+  return value;
+}
+
 /**
  * Synthesises the minimal core/frontend release shapes the artifact builder
  * needs from an instance's manifest + lock — for offline operations (clone,
@@ -459,9 +468,11 @@ export function releaseShapesFromLock(
     worker: { image: manifest.images.worker, digest: lock.core.workerImageDigest },
     scheduler: { image: manifest.images.scheduler, digest: lock.core.schedulerImageDigest },
     // Carry the stored required frontend range forward (frontend-update / clone /
-    // address-change all rebuild the lock through this shape): losing it to `*`
-    // would silently drop the running core's frontend-compatibility constraint.
-    frontendCompatibility: { requiredFrontendRange: lock.core.requiredFrontendRange ?? '*' },
+    // address-change all rebuild the lock through this shape). A lock without the
+    // field is refused — there is no soft default to `*`.
+    frontendCompatibility: {
+      requiredFrontendRange: requireLockFrontendRange(lock.core.requiredFrontendRange),
+    },
     database: {
       migrationRange: lock.core.migrationVersion,
       destructive: false,

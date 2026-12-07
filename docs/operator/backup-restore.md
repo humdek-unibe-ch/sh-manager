@@ -2,8 +2,8 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.4.0+`)
-Last verified: 2026-11-10
+Applies to: `sh-manager` (manager tool `1.9.0+`)
+Last verified: 2026-12-04
 Source of truth: `apps/cli/src/bin.ts`, `packages/backup/src`
 
 Backups are **checksummed** and cover every required area. Restores are
@@ -29,10 +29,11 @@ Several backups on the same day get distinct sequence numbers automatically
 (`…-001`, `…-002`, …); pass `--seq <n>` only to force a specific one.
 
 Each backup writes a manifest with per-file SHA-256 checksums, the list of
-included areas, and its **origin** — `manual` (CLI/GUI), `scheduled` (nightly
-run), `pre_update`, or `pre_restore` (automatic safety backups). The origin is
-shown as a badge in the web console and controls automatic retention:
-**manual backups are never pruned automatically**
+included areas, and its required **origin** — `manual` (CLI/GUI), `scheduled`
+(nightly run), `pre_update`, or `pre_restore` (automatic safety backups). A
+manifest without `origin` is refused (listing skips it; restore fails
+validation). The origin is shown as a badge in the web console and controls
+automatic retention: **manual backups are never pruned automatically**
 (see [scheduled-backups.md](scheduled-backups.md)).
 
 Take a backup before every risky operation. Updates already take one

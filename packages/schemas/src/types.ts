@@ -208,10 +208,10 @@ export interface InstanceLock {
      * persisted at install/update time. This is the authoritative source for a
      * frontend-only update's "does the running core accept this frontend?" gate,
      * so the constraint is ALWAYS enforceable even when the core release has
-     * since left the registry index. Optional only for forward-compatibility
-     * with pre-1.6 locks (which never stored it); new locks always set it.
+     * since left the registry index. Required on every lock (no legacy soft
+     * default).
      */
-    requiredFrontendRange?: string;
+    requiredFrontendRange: string;
     /**
      * Pinned digest of the optional `selfhelp-mobile-preview` image. Present only
      * when the instance runs the mobile preview service. Additive + optional so
@@ -254,11 +254,10 @@ export interface RegistryIndex {
   worker: RegistryReleaseRef[];
   plugins: RegistryReleaseRef[];
   /**
-   * Optional `selfhelp-mobile-preview` release refs (additive registry
-   * `schemaVersion` `1.1`). Absent on older registries; the resolver treats a
-   * missing array as "no preview releases available".
+   * `selfhelp-mobile-preview` release refs. Required (an empty array means no
+   * preview releases are published). A missing field is refused.
    */
-  mobilePreview?: RegistryReleaseRef[];
+  mobilePreview: RegistryReleaseRef[];
   advisoriesUrl?: string;
   compatibilityUrl?: string;
   trustedKeysUrl?: string;
@@ -541,7 +540,7 @@ export interface UpdatePreflightResult {
 /**
  * Why a backup exists. Drives retention: scheduled backups are pruned by the
  * GFS policy, safety backups (pre_update/pre_restore) only by max age, and
- * manual backups are never auto-pruned. Absent on legacy manifests = manual.
+ * manual backups are never auto-pruned. Required on every backup manifest.
  */
 export type BackupOrigin = 'manual' | 'scheduled' | 'pre_update' | 'pre_restore';
 
@@ -551,7 +550,7 @@ export interface BackupManifest {
   instanceId: string;
   createdAt: string;
   mode: 'maintenance' | 'online';
-  origin?: BackupOrigin;
+  origin: BackupOrigin;
   selfhelpVersion: string;
   migrationVersion: string;
   plugins: InstalledPlugin[];

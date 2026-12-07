@@ -39,6 +39,7 @@ const pendingDto = {
   approved_by_user_id: 7,
   accepted_migration_risk: true,
   destructive_migration: false,
+  kind: 'core',
 };
 
 describe('HttpBackendOperationsClient', () => {
@@ -55,12 +56,22 @@ describe('HttpBackendOperationsClient', () => {
     expect(op).toMatchObject({ operationId: 'op_9', targetVersion: '8.0.1', acceptedMigrationRisk: true });
   });
 
-  it('defaults an operation without an explicit kind to a core update (back-compat)', async () => {
+  it('maps a core operation and carries no frontend target', async () => {
     const captured: Captured[] = [];
     const c = client(captured, { status: 200, body: { status: 200, data: pendingDto } });
     const op = await c.fetchPending('inst-a');
     expect(op?.kind).toBe('core');
     expect(op?.targetFrontendVersion).toBeUndefined();
+  });
+
+  it('refuses an operation without a known kind, naming kind, instead of reading it as core', async () => {
+    const { kind: _kind, ...withoutKind } = pendingDto;
+    void _kind;
+    const missing = client([], { status: 200, body: { status: 200, data: withoutKind } });
+    await expect(missing.fetchPending('inst-a')).rejects.toThrow(/"kind"/);
+
+    const unknown = client([], { status: 200, body: { status: 200, data: { ...pendingDto, kind: 'plugin' } } });
+    await expect(unknown.fetchPending('inst-a')).rejects.toThrow(/"kind".*"plugin"/);
   });
 
   it('maps a frontend-only operation (kind + target_frontend_version)', async () => {

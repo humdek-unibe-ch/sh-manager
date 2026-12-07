@@ -182,10 +182,14 @@ export function buildInstanceActions(opts: BuildInstanceActionsOptions): Manager
         const dir = path.join(paths.backupsDir, name);
         try {
           const manifest = JSON.parse(await readFile(path.join(dir, 'backup-manifest.json'), 'utf8')) as BackupManifest;
+          if (!manifest.origin) {
+            // Missing origin is refused (no soft default to "manual").
+            continue;
+          }
           out.push({
             backupId: manifest.backupId,
             createdAt: manifest.createdAt,
-            origin: manifest.origin ?? 'manual',
+            origin: manifest.origin,
             selfhelpVersion: manifest.selfhelpVersion,
             migrationVersion: manifest.migrationVersion,
             includedAreas: manifest.includedAreas,
