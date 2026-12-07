@@ -143,20 +143,20 @@ export function checkSchemaCompatibility(
       reason: `Missing or malformed ${kind} schema version; treating operation as unsafe.`,
     };
   }
-  if (detected.major > supportedMajor) {
+  if (detected.major !== supportedMajor) {
+    const direction = detected.major > supportedMajor ? 'newer' : 'older';
     return {
       compatible: false,
       unverifiable: false,
       detected,
       supportedMajor,
       reason:
-        `${kind} schema major ${detected.major} is newer than supported major ` +
-        `${supportedMajor}. Update SelfHelp Manager first.`,
+        `${kind} schema major ${detected.major} is ${direction} than supported major ` +
+        `${supportedMajor}. ` +
+        (detected.major > supportedMajor
+          ? 'Update SelfHelp Manager first.'
+          : 'This manager does not read older schema majors; recreate or re-export the document.'),
     };
-  }
-  if (detected.major < supportedMajor) {
-    // Older majors are read-tolerated for display; callers gate writes.
-    return { compatible: true, unverifiable: false, detected, supportedMajor };
   }
   return { compatible: true, unverifiable: false, detected, supportedMajor };
 }

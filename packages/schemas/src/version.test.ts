@@ -76,7 +76,15 @@ describe('checkSchemaCompatibility', () => {
   it('rejects unknown (newer) major versions', () => {
     const r = checkSchemaCompatibility('registry', '2.0');
     expect(r.compatible).toBe(false);
+    expect(r.reason).toMatch(/newer than supported major/);
     expect(r.reason).toMatch(/Update SelfHelp Manager first/);
+  });
+
+  it('rejects older major versions like newer ones', () => {
+    const r = checkSchemaCompatibility('registry', '0.9');
+    expect(r.compatible).toBe(false);
+    expect(r.reason).toMatch(/older than supported major/);
+    expect(r.reason).toMatch(/does not read older schema majors/);
   });
 
   it('treats missing/malformed versions as unverifiable and unsafe', () => {
@@ -87,6 +95,7 @@ describe('checkSchemaCompatibility', () => {
 
   it('assertSchemaCompatible throws on unsafe versions', () => {
     expect(() => assertSchemaCompatible('lock', '9.9')).toThrow(SchemaCompatibilityError);
+    expect(() => assertSchemaCompatible('lock', '0.1')).toThrow(SchemaCompatibilityError);
     expect(() => assertSchemaCompatible('lock', 1)).not.toThrow();
   });
 });

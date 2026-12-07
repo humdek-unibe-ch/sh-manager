@@ -2,8 +2,8 @@
 
 Audience: Developers / maintainers
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.5`) and the SelfHelp 0.x pre-release platform line
-Last verified: 2026-06-16
+Applies to: `sh-manager` (manager tool `1.9.0`) and the SelfHelp 0.x pre-release platform line
+Last verified: 2026-12-04
 Source of truth: `packages/registry/src`, `packages/schemas/src`, `scripts/sign-fixtures.mts`, `package.json`, and (registry side) `sh2-plugin-registry/.github/workflows/publish-core-release.yml`
 
 This page explains how versions, signatures, and the registry fit together, and
@@ -56,6 +56,8 @@ The resolver reads compatibility metadata from each release, including:
 
 These are validated by `@shm/schemas` and exercised by the resolver tests
 (`packages/resolver/src/*.test.ts`, `packages/schemas/src/validate.test.ts`).
+Document schema majors that differ from the supported major (older or newer)
+are refused; there is no soft path for older formats.
 
 ## Test fixtures (local signing)
 
