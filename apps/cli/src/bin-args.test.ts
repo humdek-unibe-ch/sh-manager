@@ -67,11 +67,14 @@ describe('sh-manager argv parsing', () => {
     expect(res.stdout.trim()).toBe(MANAGER_VERSION);
   }, 60_000);
 
-  it('still accepts the legacy `web --mode persistent --persist` flags (self-update recreates old containers with their old args)', async () => {
-    // --help short-circuits before the server starts; the point is that the
-    // legacy flags must parse instead of failing with "unknown option".
-    const res = await runCli(['web', '--mode', 'persistent', '--persist', '--help']);
-    expect(res.stderr).not.toContain('unknown option');
-    expect(res.code).toBe(0);
+  it('refuses the removed `web --mode` and `web --persist` flags as unknown options (rule 9.3)', async () => {
+    // Unknown options are refused before the action runs, so no server starts.
+    const mode = await runCli(['web', '--mode', 'persistent']);
+    expect(mode.code).not.toBe(0);
+    expect(mode.stderr).toContain("unknown option '--mode'");
+
+    const persist = await runCli(['web', '--persist']);
+    expect(persist.code).not.toBe(0);
+    expect(persist.stderr).toContain("unknown option '--persist'");
   }, 60_000);
 });

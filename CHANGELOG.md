@@ -18,6 +18,13 @@ A single manager `0.1.0` installs and manages SelfHelp `0.x` pre-release instanc
 
 ## [Unreleased]
 
+### Removed
+- **The `web --mode` and `--persist` flags.** They were hidden no-ops that kept
+  pre-1.3 GUI containers working when they self-update with their old
+  arguments. `sh-manager web --mode persistent` is now refused as an unknown
+  option (rule 9.3: no path for older formats). Two comments that still described
+  a "legacy manifest without origin" were corrected.
+
 ## [1.9.0] - 2026-12-04
 
 ### Removed

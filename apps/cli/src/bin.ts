@@ -10,7 +10,7 @@
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Command, Option } from 'commander';
+import { Command } from 'commander';
 import { CrossInstanceError } from '@shm/core';
 import { discoverEngineRoot } from '@shm/docker';
 import {
@@ -197,11 +197,6 @@ program
   .option('--host <host>', 'bind host (use 0.0.0.0 when running inside Docker with -p)', '127.0.0.1')
   .option('--port <port>', 'bind port', (v) => parseInt(v, 10), 8765)
   .option('--allow-non-local', 'allow binding to a non-loopback host (auth required; prefer an SSH tunnel)', false)
-  // Legacy no-ops: pre-1.3 GUI containers were started with `--mode
-  // persistent [--persist]`, and self-update recreates the container with its
-  // OLD arguments. Accepting (and ignoring) them keeps that update seamless.
-  .addOption(new Option('--mode <mode>').hideHelp())
-  .addOption(new Option('--persist').hideHelp())
   .action(async (opts) => {
     try {
       // Lazy import: keeps every other CLI command free of the web app's deps.
