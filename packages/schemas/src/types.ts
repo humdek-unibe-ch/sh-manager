@@ -541,7 +541,7 @@ export interface UpdatePreflightResult {
 /**
  * Why a backup exists. Drives retention: scheduled backups are pruned by the
  * GFS policy, safety backups (pre_update/pre_restore) only by max age, and
- * manual backups are never auto-pruned. Absent on legacy manifests = manual.
+ * manual backups are never auto-pruned. Required on every backup manifest.
  */
 export type BackupOrigin = 'manual' | 'scheduled' | 'pre_update' | 'pre_restore';
 
@@ -551,7 +551,7 @@ export interface BackupManifest {
   instanceId: string;
   createdAt: string;
   mode: 'maintenance' | 'online';
-  origin?: BackupOrigin;
+  origin: BackupOrigin;
   selfhelpVersion: string;
   migrationVersion: string;
   plugins: InstalledPlugin[];

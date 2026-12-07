@@ -145,7 +145,7 @@ prefix; other repos are prefixed, e.g. `backend:`).
 | Backup writes under the instance `backups/`; includes MySQL dump + uploads + plugin artifacts + identity/lock/compose + redacted metadata + checksum manifest | `packages/backup/src/backup.test.ts`; live in `e2e/docker-e2e.test.ts` | Covered + Nightly |
 | Integrity verification fails on missing/invalid checksums; redacted metadata never stores secrets | `packages/backup/src/backup.test.ts` | Covered |
 | Two same-day backups get distinct sequence numbers (regression: second used to overwrite the first) | `packages/backup/src/backup.test.ts` (`nextBackupSeq`), `apps/cli/src/cli.test.ts` | New |
-| Every backup records its origin (`manual`/`scheduled`/`pre_update`/`pre_restore`); update + GUI-restore call sites tag correctly; legacy manifests default to `manual` | `packages/backup/src/backup.test.ts`, `apps/cli/src/cli.test.ts`, `packages/backup/src/retention.test.ts` | New |
+| Every backup records its origin (`manual`/`scheduled`/`pre_update`/`pre_restore`); update + GUI-restore call sites tag correctly; a manifest without `origin` is refused | `packages/backup/src/backup.test.ts`, `packages/schemas/src/validate.test.ts`, `apps/cli/src/cli.test.ts`, `packages/backup/src/retention.test.ts` | New |
 
 ## Scheduled backups + retention
 

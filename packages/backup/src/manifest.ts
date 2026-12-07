@@ -10,7 +10,7 @@ export interface BackupInput {
   migrationVersion: string;
   plugins: InstalledPlugin[];
   mode?: 'maintenance' | 'online';
-  origin?: BackupOrigin;
+  origin: BackupOrigin;
   includedAreas: string[];
   files: { path: string; sha256: string; bytes: number }[];
   createdAt?: string;
@@ -45,6 +45,9 @@ export function nextBackupSeq(existingIds: string[], instanceId: string, date: D
 }
 
 export function buildBackupManifest(input: BackupInput): BackupManifest {
+  if (!input.origin) {
+    throw new Error('BackupInput.origin is required (manual | scheduled | pre_update | pre_restore).');
+  }
   const createdAt = input.createdAt ?? new Date().toISOString();
   return {
     backupManifestVersion: 1,
@@ -52,7 +55,7 @@ export function buildBackupManifest(input: BackupInput): BackupManifest {
     instanceId: input.instanceId,
     createdAt,
     mode: input.mode ?? 'maintenance',
-    origin: input.origin ?? 'manual',
+    origin: input.origin,
     selfhelpVersion: input.selfhelpVersion,
     migrationVersion: input.migrationVersion,
     plugins: input.plugins,

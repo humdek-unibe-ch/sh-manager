@@ -85,6 +85,8 @@ export async function instanceBackup(
   await mkdir(backupDir, { recursive: true });
 
   const mode = opts.mode ?? 'maintenance';
+  // Creating a backup always records an origin; callers that omit it write "manual".
+  const origin: BackupOrigin = opts.origin ?? 'manual';
   // Only an active instance is running; never start a disabled or broken one.
   const inventory = await new InventoryStore(deps.root).read().catch(() => null);
   const quiesce =
@@ -159,7 +161,7 @@ export async function instanceBackup(
     migrationVersion: lock.core.migrationVersion,
     plugins: manifest.installedPlugins,
     mode,
-    origin: opts.origin,
+    origin,
     includedAreas,
     files,
     createdAt,
@@ -219,10 +221,14 @@ export async function listInstanceBackups(deps: ActionDeps, instanceId: string):
         skipped.push({ name, reason: `backup belongs to instance "${manifest.instanceId}"` });
         continue;
       }
+      if (!manifest.origin) {
+        skipped.push({ name, reason: 'backup-manifest.json is missing required field "origin"' });
+        continue;
+      }
       entries.push({
         backupId: name,
         createdAt: manifest.createdAt,
-        origin: manifest.origin ?? 'manual',
+        origin: manifest.origin,
         totalBytes: manifest.files.reduce((sum, f) => sum + f.bytes, 0),
       });
     } catch {

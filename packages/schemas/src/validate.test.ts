@@ -255,10 +255,12 @@ describe('validateBackupManifest', () => {
     expect(validateBackupManifest(validBackup).valid).toBe(true);
   });
 
-  it('accepts a legacy manifest without an origin (additive field)', () => {
+  it('rejects a manifest without an origin', () => {
     const legacy = { ...validBackup } as Record<string, unknown>;
     delete legacy.origin;
-    expect(validateBackupManifest(legacy).valid).toBe(true);
+    const r = validateBackupManifest(legacy);
+    expect(r.valid).toBe(false);
+    expect(r.errors.join(' ')).toMatch(/origin/);
   });
 
   it('rejects an unknown origin value', () => {

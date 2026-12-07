@@ -622,11 +622,11 @@ export const backupManifestSchema: JsonSchema = {
   ],
   properties: {
     backupManifestVersion: { type: 'integer', minimum: 1 },
+    'origin',
     backupId: { type: 'string', minLength: 1 },
     instanceId: { type: 'string', minLength: 1 },
     createdAt: { type: 'string' },
     mode: { enum: ['maintenance', 'online'] },
-    // Optional + additive: legacy manifests without an origin remain valid.
     origin: { enum: ['manual', 'scheduled', 'pre_update', 'pre_restore'] },
     selfhelpVersion: semverField,
     migrationVersion: { type: 'string', minLength: 1 },
