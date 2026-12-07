@@ -80,7 +80,7 @@ export interface PendingCmsWork {
 export interface BackupSummary {
   backupId: string;
   createdAt: string;
-  /** Why the backup exists (legacy manifests without the field = manual). */
+  /** Why the backup exists (every manifest carries it). */
   origin: BackupOrigin;
   selfhelpVersion: string;
   migrationVersion: string;
