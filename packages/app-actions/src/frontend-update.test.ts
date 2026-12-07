@@ -102,6 +102,7 @@ async function buildRegistry(opts: { includeCore010: boolean; frontends: Fronten
     frontend: minted.map((m) => m.ref),
     scheduler: [],
     worker: [],
+    mobilePreview: [],
     plugins: [],
   };
 

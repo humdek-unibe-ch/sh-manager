@@ -254,11 +254,10 @@ export interface RegistryIndex {
   worker: RegistryReleaseRef[];
   plugins: RegistryReleaseRef[];
   /**
-   * Optional `selfhelp-mobile-preview` release refs (additive registry
-   * `schemaVersion` `1.1`). Absent on older registries; the resolver treats a
-   * missing array as "no preview releases available".
+   * `selfhelp-mobile-preview` release refs. Required (an empty array means no
+   * preview releases are published). A missing field is refused.
    */
-  mobilePreview?: RegistryReleaseRef[];
+  mobilePreview: RegistryReleaseRef[];
   advisoriesUrl?: string;
   compatibilityUrl?: string;
   trustedKeysUrl?: string;

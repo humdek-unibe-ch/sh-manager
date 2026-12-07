@@ -264,7 +264,15 @@ const signatureBlockSchema: JsonSchema = {
 export const registryIndexSchema: JsonSchema = {
   $id: 'selfhelp/registry-index.schema.json',
   type: 'object',
-  required: ['schemaVersion', 'requiresManager', 'baseUrl', 'publisher', 'core', 'frontend'],
+  required: [
+    'schemaVersion',
+    'requiresManager',
+    'baseUrl',
+    'publisher',
+    'core',
+    'frontend',
+    'mobilePreview',
+  ],
   properties: {
     schemaVersion: { type: 'string', pattern: '^\\d+(\\.\\d+)?$' },
     requiresManager: { type: 'string', minLength: 1 },
@@ -279,7 +287,7 @@ export const registryIndexSchema: JsonSchema = {
     frontend: { type: 'array', items: { $ref: '#/$defs/releaseRef' } },
     scheduler: { type: 'array', items: { $ref: '#/$defs/releaseRef' } },
     worker: { type: 'array', items: { $ref: '#/$defs/releaseRef' } },
-    // Optional + additive (registry schemaVersion 1.1): mobile-preview refs.
+    // Required (empty array = no preview releases published).
     mobilePreview: { type: 'array', items: { $ref: '#/$defs/releaseRef' } },
     // Plugins keep the unified registry's richer per-entry shape (they carry
     // manifestUrl + their own signature block), so they are validated loosely

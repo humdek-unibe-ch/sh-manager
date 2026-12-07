@@ -89,6 +89,7 @@ describe('e2e harness: test-registry release builders match the manager schemas'
       frontend: [ref('frontend', '0.1.0')],
       scheduler: [ref('scheduler', '0.1.0')],
       worker: [ref('worker', '0.1.0')],
+      mobilePreview: [],
       plugins: [
         {
           id: TEST_PLUGIN.id,

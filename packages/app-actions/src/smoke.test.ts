@@ -113,9 +113,8 @@ async function buildUpgradeRegistry(
   };
 
   // The in-browser mobile preview is provisioned with EVERY install (compatible
-  // with core 0.1.x). A registry without it (additive schemaVersion 1.1) is the
-  // `includeMobilePreview: false` case: installs must still succeed, just without
-  // the extra service.
+  // with core 0.1.x). `includeMobilePreview: false` keeps the required
+  // `mobilePreview: []` array empty so installs succeed without the extra service.
   if (includeMobilePreview) {
     const previewBody: Record<string, unknown> = {
       kind: 'selfhelp-mobile-preview-release',

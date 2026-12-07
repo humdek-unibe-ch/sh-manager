@@ -120,6 +120,7 @@ const validRegistry: RegistryIndex = {
   scheduler: [],
   worker: [],
   plugins: [],
+  mobilePreview: [],
 };
 
 describe('validateInstanceManifest', () => {
@@ -200,6 +201,16 @@ describe('validateRegistryIndex', () => {
       worker: [{ id: 'selfhelp-worker-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/worker/selfhelp-worker-0.1.0.json' }],
     };
     expect(validateRegistryIndex(idx).valid).toBe(true);
+  });
+  it('rejects an index without mobilePreview', () => {
+    const broken = { ...validRegistry } as Record<string, unknown>;
+    delete broken.mobilePreview;
+    const r = validateRegistryIndex(broken);
+    expect(r.valid).toBe(false);
+    expect(r.errors.join(' ')).toMatch(/mobilePreview/);
+  });
+  it('accepts an empty mobilePreview array', () => {
+    expect(validateRegistryIndex({ ...validRegistry, mobilePreview: [] }).valid).toBe(true);
   });
   it('accepts the test (staging/rehearsal) channel on release refs', () => {
     const idx: RegistryIndex = {

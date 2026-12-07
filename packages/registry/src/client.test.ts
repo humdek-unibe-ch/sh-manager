@@ -43,6 +43,7 @@ function buildFixtures(overrides: Partial<RegistryIndex> = {}) {
     frontend: [],
     scheduler: [],
     worker: [],
+    mobilePreview: [],
     plugins: [],
     ...overrides,
   };

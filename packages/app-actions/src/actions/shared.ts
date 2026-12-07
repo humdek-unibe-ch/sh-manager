@@ -340,15 +340,14 @@ export async function fetchAllFrontends(client: RegistryClient, refs: RegistryRe
 
 /**
  * Fetch + verify every published `selfhelp-mobile-preview` release on a channel.
- * The `mobilePreview` index array is ADDITIVE (registry schemaVersion 1.1), so a
- * registry that predates it simply yields none — the preview stays disabled.
+ * The registry index requires `mobilePreview` (an empty array means none published).
  */
 export async function fetchAllMobilePreviews(
   client: RegistryClient,
-  refs: RegistryReleaseRef[] | undefined,
+  refs: RegistryReleaseRef[],
   channel: string,
 ): Promise<MobilePreviewRelease[]> {
-  const wanted = (refs ?? []).filter((r) => r.channel === channel && !r.blocked);
+  const wanted = refs.filter((r) => r.channel === channel && !r.blocked);
   const out: MobilePreviewRelease[] = [];
   for (const r of wanted) out.push((await client.getMobilePreviewRelease(r)).release);
   return out;

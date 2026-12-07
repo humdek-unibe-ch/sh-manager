@@ -127,7 +127,7 @@ export async function startWebUi(opts: WebUiOptions = {}): Promise<{ host: strin
           kind === 'frontend'
             ? index.frontend
             : kind === 'mobile-preview'
-              ? (index.mobilePreview ?? [])
+              ? index.mobilePreview
               : index.core;
         const versions = [...new Set(feed.filter((r) => r.channel === channel && !r.blocked).map((r) => r.version))]
           .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
