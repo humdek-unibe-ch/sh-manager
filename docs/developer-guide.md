@@ -3,8 +3,8 @@
 Audience: Developers
 Status: Active
 Applies to: `sh-manager` (manager tool `0.1.0`)
-Last verified: 2026-06-08
-Source of truth: `package.json`, `apps/`, `packages/`, `AGENTS.md`
+Last verified: 2026-12-08
+Source of truth: `package.json`, `apps/`, `packages/`, `AGENTS.md`, `eslint.config.mjs`
 
 Read [`AGENTS.md`](../AGENTS.md) first — it is the binding contract for this
 repository. This guide is the practical companion.
@@ -27,7 +27,7 @@ npm run check   # typecheck + lint + test + validate:schemas
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` | `tsc --noEmit` for the monorepo **and** the web app. |
-| `npm run lint` | ESLint over the whole repo. |
+| `npm run lint` | ESLint over the whole repo (includes the package/SPA layer rules of rule 9.5; see below). |
 | `npm run test` | Vitest run (packages + CLI + web BFF + web UI). |
 | `npm run test:watch` | Vitest in watch mode. |
 | `npm run test:coverage` | Vitest with V8 coverage. |
@@ -138,6 +138,25 @@ Run everything with `npm test`; scope while iterating with
    `apps/web/src/ui/features/manager/InstanceManagement.test.tsx` (and a BFF
    test in `apps/web/src/server.test.ts` for new endpoints).
 
+## Lint and package layers
+
+`npm run lint` (and `npm run check`) runs the flat config in `eslint.config.mjs`.
+Besides the type-safety rules, named blocks `selfhelp/manager-layers/*` enforce
+the package order and SPA rule (concepts rule 9.5; see
+[architecture.md](architecture.md) "Package graph"):
+
+| Layer | ESLint forbids |
+| --- | --- |
+| `packages/schemas` | any `@shm/*` import; relative paths into other packages or `apps/` |
+| base packages (`docker`, `instances`, `registry`, `resolver`, `backup`, `support`, `traefik`, `auth`) | any `@shm/*` except `@shm/schemas`; relative cross-package / `apps/` imports |
+| `packages/core` | `@shm/app-actions`, `@shm/cli`, `@shm/web`, relative `apps/` / `app-actions` |
+| every `packages/*` | `@shm/cli`, `@shm/web`, relative `apps/` |
+| SPA `apps/web/src/ui/**` (not `ui/test/**`, not `*.test.*`) | value imports of `@shm/*` (type-only allowed); `fetch` outside `ui/lib/api-client.ts` |
+
+When a layer rule fires, move the call: put domain logic in the right package,
+or from the SPA call the BFF through `apps/web/src/ui/lib/api-client.ts`. Do not
+disable the rule or add an exception list — nothing is exempt today.
+
 ## Boundaries you must not cross
 
 See `AGENTS.md` for the full list. The load-bearing ones:
@@ -148,3 +167,4 @@ See `AGENTS.md` for the full list. The load-bearing ones:
 - Never trust a browser-provided `instanceId`.
 - Keep the signed-release / trusted-registry model intact; never accept
   unsigned/`dev`-keyed releases in production.
+- Keep the package/SPA import layers (rule 9.5); ESLint fails the gate on a break.

@@ -18,6 +18,15 @@ A single manager `0.1.0` installs and manages SelfHelp `0.x` pre-release instanc
 
 ## [Unreleased]
 
+### Added
+- **Package and SPA layer checks (task `2026-12-07-structure-checks`).** ESLint
+  blocks `selfhelp/manager-layers/*` in `eslint.config.mjs` enforce rule 9.5:
+  schemas imports no `@shm/*`; base packages import only `@shm/schemas`; core
+  does not import `app-actions` or `apps/`; no package imports `apps/`; the SPA
+  uses `@shm/*` only as `import type` and calls `fetch` only from
+  `apps/web/src/ui/lib/api-client.ts`. Documented in `docs/architecture.md` and
+  `docs/developer-guide.md`.
+
 ### Removed
 - **The `web --mode` and `--persist` flags.** They were hidden no-ops that kept
   pre-1.3 GUI containers working when they self-update with their old

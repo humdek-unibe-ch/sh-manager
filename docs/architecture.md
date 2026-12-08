@@ -3,8 +3,8 @@
 Audience: Developers
 Status: Active
 Applies to: `sh-manager` (manager tool `0.1.0`)
-Last verified: 2026-06-23
-Source of truth: `packages/*/src`, `apps/cli/src`, `apps/web/src`
+Last verified: 2026-12-08
+Source of truth: `packages/*/src`, `apps/cli/src`, `apps/web/src`, `eslint.config.mjs`
 
 ## Overview
 
@@ -47,21 +47,52 @@ sh-manager (CLI)            sh-manager-web (BFF)
 
 ## Package graph
 
+Import direction is one way down this stack. ESLint enforces it in
+`eslint.config.mjs` (named blocks `selfhelp/manager-layers/*`, rule 9.5);
+there is no exception list.
+
+```
+schemas
+  ^
+  |  (only @shm/schemas)
+base packages: docker, instances, registry, resolver,
+               backup, support, traefik, auth
+  ^
+  |  (base packages + schemas; never app-actions or apps/)
+core
+  ^
+  |  (core + base packages; never apps/)
+app-actions
+  ^
+  |  (thin adapters)
+apps/cli , apps/web (BFF)
+  ^
+  |  (SPA: @shm/* only as import type; fetch only in api-client.ts)
+apps/web/src/ui
+```
+
 | Package | Responsibility |
 | --- | --- |
-| `@shm/schemas` | Types, JSON Schemas, schema-version gating, validators (`validateTrustedKeys`, registry/manifest/lock schemas). |
-| `@shm/registry` | Canonical JSON, Ed25519 signature verification, SHA-256 checksums, the registry client. Byte-compatible with the registry signer and the host PHP `SignedPayloadBuilder`. |
-| `@shm/resolver` | Semver resolution, security **advisories**, and core ⇄ frontend ⇄ mobile-preview ⇄ plugin ⇄ plugin-API compatibility — incl. the dual-axis **mobile plugin gate** (`compatibility.mobile` vs the image's `mobileRendererVersion`, plus the `reactNative`/`expoSdk` runtime axis and bundled-plugin coverage). |
-| `@shm/docker` | Per-instance Docker Compose generation, `.env` (non-secret BFF invariant), **safety guards**, the compose runner interface. Optionally emits the stateless `selfhelp-mobile-preview` service with an in-container backend proxy + a Traefik `PathPrefix(/mobile-preview)` route (the backend stays private — no extra public port). |
-| `@shm/traefik` | The single shared reverse proxy (the only container with the Docker socket, read-only). |
-| `@shm/instances` | Path layout, **atomic writes**, inventory/manifest/lock stores, drift detection, operator README generation, secrets, remove. |
-| `@shm/core` | Instance-scope guard, preflight, health, update plan/execute, bootstrap/install orchestration, post-up provisioning. |
-| `@shm/backup` | Backup manifest + integrity (checksums), restore/clone planning + secret policy, the pure backup **schedule engine** (due/catch-up, injected clock) and **GFS retention** classifier/prune planner (slot model + safety invariants). |
-| `@shm/support` | Secret redaction + support-bundle assembly (re-scanned for residual secrets). |
-| `@shm/auth` | Local operator authentication (email + password), roles, sessions, CSRF, password hashing, operator store. |
-| `@shm/app-actions` | The shared **application-service layer** used by *both* apps: server bootstrap, instance install/update/backup/restore/lifecycle, operation draining, the diagnostic/recovery actions, the real `ActionDeps` wiring (`realDeps`/`loadTrustedKeys`), self-update, and the Docker/HTTP backend clients. Split by domain under `actions/<area>`; contains **no** CLI prompts/formatting, **no** React, and **no** HTTP-route handling. |
+| `@shm/schemas` | Types, JSON Schemas, schema-version gating, validators (`validateTrustedKeys`, registry/manifest/lock schemas). Imports **no** other `@shm/*` package. |
+| `@shm/registry` | Canonical JSON, Ed25519 signature verification, SHA-256 checksums, the registry client. Byte-compatible with the registry signer and the host PHP `SignedPayloadBuilder`. Base package: only `@shm/schemas`. |
+| `@shm/resolver` | Semver resolution, security **advisories**, and core ⇄ frontend ⇄ mobile-preview ⇄ plugin ⇄ plugin-API compatibility — incl. the dual-axis **mobile plugin gate** (`compatibility.mobile` vs the image's `mobileRendererVersion`, plus the `reactNative`/`expoSdk` runtime axis and bundled-plugin coverage). Base package: only `@shm/schemas`. |
+| `@shm/docker` | Per-instance Docker Compose generation, `.env` (non-secret BFF invariant), **safety guards**, the compose runner interface. Optionally emits the stateless `selfhelp-mobile-preview` service with an in-container backend proxy + a Traefik `PathPrefix(/mobile-preview)` route (the backend stays private — no extra public port). Base package: only `@shm/schemas`. |
+| `@shm/traefik` | The single shared reverse proxy (the only container with the Docker socket, read-only). Base package: only `@shm/schemas`. |
+| `@shm/instances` | Path layout, **atomic writes**, inventory/manifest/lock stores, drift detection, operator README generation, secrets, remove. Base package: only `@shm/schemas`. |
+| `@shm/core` | Instance-scope guard, preflight, health, update plan/execute, bootstrap/install orchestration, post-up provisioning. May use base packages; must not import `@shm/app-actions` or `apps/`. |
+| `@shm/backup` | Backup manifest + integrity (checksums), restore/clone planning + secret policy, the pure backup **schedule engine** (due/catch-up, injected clock) and **GFS retention** classifier/prune planner (slot model + safety invariants). Base package: only `@shm/schemas`. |
+| `@shm/support` | Secret redaction + support-bundle assembly (re-scanned for residual secrets). Base package: only `@shm/schemas`. |
+| `@shm/auth` | Local operator authentication (email + password), roles, sessions, CSRF, password hashing, operator store. Base package: only `@shm/schemas`. |
+| `@shm/app-actions` | The shared **application-service layer** used by *both* apps: server bootstrap, instance install/update/backup/restore/lifecycle, operation draining, the diagnostic/recovery actions, the real `ActionDeps` wiring (`realDeps`/`loadTrustedKeys`), self-update, and the Docker/HTTP backend clients. Split by domain under `actions/<area>`; contains **no** CLI prompts/formatting, **no** React, and **no** HTTP-route handling. Builds on core + base packages; must not import `apps/`. |
 | `apps/cli` | `sh-manager` command-line entrypoint: argv handling, the `server`/`instance`/`admin` command registrars (`commands/*`), the wrapper-script generator, and output formatting — thin adapters over `@shm/app-actions`. |
-| `apps/web` | `sh-manager-web` localhost BFF (`http/*` + `routes/*`) + the React SPA. |
+| `apps/web` | `sh-manager-web` localhost BFF (`http/*` + `routes/*`) + the React SPA. No package imports `apps/`. |
+
+### SPA rule
+
+The React SPA under `apps/web/src/ui/**` (except `ui/test/**` and `*.test.*`)
+imports `@shm/*` only as `import type`. Value imports and every `fetch` call go
+through the typed BFF client `apps/web/src/ui/lib/api-client.ts`. The BFF and
+CLI remain adapters that call package functions.
 
 ## The web UI and the local BFF
 
