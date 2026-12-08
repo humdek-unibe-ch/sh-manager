@@ -449,11 +449,9 @@ async function reconstructManifestFromState(
 const SAFE_MODE_MARKER = '/app/var/plugin_safe_mode.lock';
 
 // System safe mode boots the backend with core bundles only (no plugins).
-// `selfhelp:safe-mode` is the canonical command; it is a thin alias over the
-// plugin safe-mode mechanism (var/plugin_safe_mode.lock), so the legacy
-// `selfhelp:plugin:safe-mode` keeps working too. Resilient: if the console
-// cannot boot (a dangling plugin bundle fatals the kernel), the marker file is
-// created/removed directly so safe mode can still be toggled.
+// `selfhelp:safe-mode` toggles the marker file (var/plugin_safe_mode.lock).
+// If the console cannot boot (a dangling plugin bundle fatals the kernel), the
+// marker is written or removed directly so safe mode can still be toggled.
 export async function instanceSafeMode(deps: ActionDeps, instanceId: string, enable: boolean): Promise<void> {
   const paths = instancePaths(instanceId, deps.root);
   try {
