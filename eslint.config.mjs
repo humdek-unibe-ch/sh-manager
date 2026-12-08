@@ -183,4 +183,313 @@ export default tseslint.config(
     files: ['**/*.{js,mjs,cjs}', 'apps/web/vite.config.ts'],
     ...tseslint.configs.disableTypeChecked,
   },
+
+  // ---------------------------------------------------------------------------
+  // Package / SPA layer boundaries (rule 9.5). Built-in ESLint only; no plugin.
+  // Each named block owns the full `no-restricted-imports` set for its files
+  // (flat config replaces the same rule from an earlier matching block).
+  // ---------------------------------------------------------------------------
+
+  // Catch-all for every packages/* file: never reach into apps/ (or the app
+  // package names). More specific blocks below replace this with a fuller set.
+  {
+    name: 'selfhelp/manager-layers/packages-no-apps',
+    files: ['packages/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@shm/cli',
+              message:
+                'rule 9.5: packages must not import apps (@shm/cli). Keep package code free of CLI adapters.',
+            },
+            {
+              name: '@shm/web',
+              message:
+                'rule 9.5: packages must not import apps (@shm/web). Keep package code free of the web BFF/SPA.',
+            },
+          ],
+          patterns: [
+            {
+              group: ['**/apps/**', '../**/apps/**', '../../**/apps/**', '../../../**/apps/**'],
+              message:
+                'rule 9.5: packages must not import apps/ via a relative path. Domain code stays in packages/*.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // @shm/schemas: imports no other @shm package and no apps/.
+  {
+    name: 'selfhelp/manager-layers/schemas',
+    files: ['packages/schemas/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@shm/cli',
+              message:
+                'rule 9.5: @shm/schemas imports no other package (not @shm/cli).',
+            },
+            {
+              name: '@shm/web',
+              message:
+                'rule 9.5: @shm/schemas imports no other package (not @shm/web).',
+            },
+          ],
+          patterns: [
+            {
+              group: ['@shm/*'],
+              message:
+                'rule 9.5: @shm/schemas imports no other @shm package. Schemas is the bottom of the package graph.',
+            },
+            {
+              group: [
+                '**/apps/**',
+                '../**/apps/**',
+                '../../**/apps/**',
+                '../../../**/apps/**',
+                '**/packages/docker/**',
+                '**/packages/instances/**',
+                '**/packages/registry/**',
+                '**/packages/resolver/**',
+                '**/packages/backup/**',
+                '**/packages/support/**',
+                '**/packages/traefik/**',
+                '**/packages/auth/**',
+                '**/packages/core/**',
+                '**/packages/app-actions/**',
+                '**/docker/**',
+                '**/instances/**',
+                '**/registry/**',
+                '**/resolver/**',
+                '**/backup/**',
+                '**/support/**',
+                '**/traefik/**',
+                '**/auth/**',
+                '**/core/**',
+                '**/app-actions/**',
+              ],
+              message:
+                'rule 9.5: @shm/schemas must not reach into another package or apps/ via a relative path.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Base packages: only @shm/schemas (plus no apps/).
+  {
+    name: 'selfhelp/manager-layers/base-packages',
+    files: [
+      'packages/docker/**/*.{ts,tsx}',
+      'packages/instances/**/*.{ts,tsx}',
+      'packages/registry/**/*.{ts,tsx}',
+      'packages/resolver/**/*.{ts,tsx}',
+      'packages/backup/**/*.{ts,tsx}',
+      'packages/support/**/*.{ts,tsx}',
+      'packages/traefik/**/*.{ts,tsx}',
+      'packages/auth/**/*.{ts,tsx}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@shm/cli',
+              message:
+                'rule 9.5: base packages import only @shm/schemas (not @shm/cli).',
+            },
+            {
+              name: '@shm/web',
+              message:
+                'rule 9.5: base packages import only @shm/schemas (not @shm/web).',
+            },
+          ],
+          patterns: [
+            {
+              group: ['@shm/*', '!@shm/schemas'],
+              message:
+                'rule 9.5: base packages (docker, instances, registry, resolver, backup, support, traefik, auth) import only @shm/schemas.',
+            },
+            {
+              group: [
+                '**/apps/**',
+                '../**/apps/**',
+                '../../**/apps/**',
+                '../../../**/apps/**',
+                '**/packages/docker/**',
+                '**/packages/instances/**',
+                '**/packages/registry/**',
+                '**/packages/resolver/**',
+                '**/packages/backup/**',
+                '**/packages/support/**',
+                '**/packages/traefik/**',
+                '**/packages/auth/**',
+                '**/packages/core/**',
+                '**/packages/app-actions/**',
+                '**/packages/schemas/**',
+                '../docker/**',
+                '../instances/**',
+                '../registry/**',
+                '../resolver/**',
+                '../backup/**',
+                '../support/**',
+                '../traefik/**',
+                '../auth/**',
+                '../core/**',
+                '../app-actions/**',
+                '../schemas/**',
+                '../../docker/**',
+                '../../instances/**',
+                '../../registry/**',
+                '../../resolver/**',
+                '../../backup/**',
+                '../../support/**',
+                '../../traefik/**',
+                '../../auth/**',
+                '../../core/**',
+                '../../app-actions/**',
+                '../../schemas/**',
+                '../../../apps/**',
+              ],
+              message:
+                'rule 9.5: base packages must not reach into another package or apps/ via a relative path; use @shm/schemas only.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // @shm/core: builds on base packages; never imports app-actions or apps/.
+  {
+    name: 'selfhelp/manager-layers/core',
+    files: ['packages/core/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@shm/app-actions',
+              message:
+                'rule 9.5: @shm/core must not import @shm/app-actions (app-actions builds on core, not the reverse).',
+            },
+            {
+              name: '@shm/cli',
+              message:
+                'rule 9.5: @shm/core must not import apps (@shm/cli).',
+            },
+            {
+              name: '@shm/web',
+              message:
+                'rule 9.5: @shm/core must not import apps (@shm/web).',
+            },
+          ],
+          patterns: [
+            {
+              group: [
+                '**/apps/**',
+                '../**/apps/**',
+                '../../**/apps/**',
+                '../../../**/apps/**',
+                '**/packages/app-actions/**',
+                '**/app-actions/**',
+                '../app-actions/**',
+                '../../app-actions/**',
+              ],
+              message:
+                'rule 9.5: @shm/core must not import @shm/app-actions or apps/ (including relative paths).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // @shm/app-actions: may use core + base packages; still never apps/.
+  {
+    name: 'selfhelp/manager-layers/app-actions',
+    files: ['packages/app-actions/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@shm/cli',
+              message:
+                'rule 9.5: @shm/app-actions must not import apps (@shm/cli).',
+            },
+            {
+              name: '@shm/web',
+              message:
+                'rule 9.5: @shm/app-actions must not import apps (@shm/web).',
+            },
+          ],
+          patterns: [
+            {
+              group: ['**/apps/**', '../**/apps/**', '../../**/apps/**', '../../../**/apps/**'],
+              message:
+                'rule 9.5: @shm/app-actions must not import apps/ via a relative path.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // SPA: @shm/* only as `import type` (value imports go through the BFF client).
+  {
+    name: 'selfhelp/manager-layers/spa-shm-type-only',
+    files: ['apps/web/src/ui/**/*.{ts,tsx}'],
+    ignores: ['apps/web/src/ui/test/**', '**/*.test.ts', '**/*.test.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@shm/*'],
+              allowTypeImports: true,
+              message:
+                'rule 9.5: the SPA imports @shm/* only as `import type`; call the BFF through apps/web/src/ui/lib/api-client.ts.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // SPA: fetch only inside the typed BFF client.
+  {
+    name: 'selfhelp/manager-layers/spa-no-fetch',
+    files: ['apps/web/src/ui/**/*.{ts,tsx}'],
+    ignores: [
+      'apps/web/src/ui/test/**',
+      'apps/web/src/ui/lib/api-client.ts',
+      '**/*.test.ts',
+      '**/*.test.tsx',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.name='fetch'], CallExpression[callee.object.name='window'][callee.property.name='fetch'], CallExpression[callee.object.name='globalThis'][callee.property.name='fetch']",
+          message:
+            'rule 9.5: the SPA must not call fetch outside apps/web/src/ui/lib/api-client.ts; use the typed BFF client.',
+        },
+      ],
+    },
+  },
 );
