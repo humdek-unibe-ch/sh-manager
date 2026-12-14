@@ -193,7 +193,7 @@ export default tseslint.config(
   // Catch-all for every packages/* file: never reach into apps/ (or the app
   // package names). More specific blocks below replace this with a fuller set.
   {
-    name: 'selfhelp/manager-layers/packages-no-apps',
+    name: 'tpfwb/manager-layers/packages-no-apps',
     files: ['packages/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
@@ -201,14 +201,14 @@ export default tseslint.config(
         {
           paths: [
             {
-              name: '@shm/cli',
+              name: '@tpfwb/manager-cli',
               message:
-                'rule 9.5: packages must not import apps (@shm/cli). Keep package code free of CLI adapters.',
+                'rule 9.5: packages must not import apps (@tpfwb/manager-cli). Keep package code free of CLI adapters.',
             },
             {
-              name: '@shm/web',
+              name: '@tpfwb/manager-web',
               message:
-                'rule 9.5: packages must not import apps (@shm/web). Keep package code free of the web BFF/SPA.',
+                'rule 9.5: packages must not import apps (@tpfwb/manager-web). Keep package code free of the web BFF/SPA.',
             },
           ],
           patterns: [
@@ -223,9 +223,9 @@ export default tseslint.config(
     },
   },
 
-  // @shm/schemas: imports no other @shm package and no apps/.
+  // @tpfwb/manager-schemas: imports no other @shm package and no apps/.
   {
-    name: 'selfhelp/manager-layers/schemas',
+    name: 'tpfwb/manager-layers/schemas',
     files: ['packages/schemas/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
@@ -233,21 +233,21 @@ export default tseslint.config(
         {
           paths: [
             {
-              name: '@shm/cli',
+              name: '@tpfwb/manager-cli',
               message:
-                'rule 9.5: @shm/schemas imports no other package (not @shm/cli).',
+                'rule 9.5: @tpfwb/manager-schemas imports no other package (not @tpfwb/manager-cli).',
             },
             {
-              name: '@shm/web',
+              name: '@tpfwb/manager-web',
               message:
-                'rule 9.5: @shm/schemas imports no other package (not @shm/web).',
+                'rule 9.5: @tpfwb/manager-schemas imports no other package (not @tpfwb/manager-web).',
             },
           ],
           patterns: [
             {
-              group: ['@shm/*'],
+              group: ['@tpfwb/manager-*'],
               message:
-                'rule 9.5: @shm/schemas imports no other @shm package. Schemas is the bottom of the package graph.',
+                'rule 9.5: @tpfwb/manager-schemas imports no other @shm package. Schemas is the bottom of the package graph.',
             },
             {
               group: [
@@ -277,7 +277,7 @@ export default tseslint.config(
                 '**/app-actions/**',
               ],
               message:
-                'rule 9.5: @shm/schemas must not reach into another package or apps/ via a relative path.',
+                'rule 9.5: @tpfwb/manager-schemas must not reach into another package or apps/ via a relative path.',
             },
           ],
         },
@@ -285,9 +285,9 @@ export default tseslint.config(
     },
   },
 
-  // Base packages: only @shm/schemas (plus no apps/).
+  // Base packages: only @tpfwb/manager-schemas (plus no apps/).
   {
-    name: 'selfhelp/manager-layers/base-packages',
+    name: 'tpfwb/manager-layers/base-packages',
     files: [
       'packages/docker/**/*.{ts,tsx}',
       'packages/instances/**/*.{ts,tsx}',
@@ -304,21 +304,21 @@ export default tseslint.config(
         {
           paths: [
             {
-              name: '@shm/cli',
+              name: '@tpfwb/manager-cli',
               message:
-                'rule 9.5: base packages import only @shm/schemas (not @shm/cli).',
+                'rule 9.5: base packages import only @tpfwb/manager-schemas (not @tpfwb/manager-cli).',
             },
             {
-              name: '@shm/web',
+              name: '@tpfwb/manager-web',
               message:
-                'rule 9.5: base packages import only @shm/schemas (not @shm/web).',
+                'rule 9.5: base packages import only @tpfwb/manager-schemas (not @tpfwb/manager-web).',
             },
           ],
           patterns: [
             {
-              group: ['@shm/*', '!@shm/schemas'],
+              group: ['@tpfwb/manager-*', '!@tpfwb/manager-schemas'],
               message:
-                'rule 9.5: base packages (docker, instances, registry, resolver, backup, support, traefik, auth) import only @shm/schemas.',
+                'rule 9.5: base packages (docker, instances, registry, resolver, backup, support, traefik, auth) import only @tpfwb/manager-schemas.',
             },
             {
               group: [
@@ -362,7 +362,7 @@ export default tseslint.config(
                 '../../../apps/**',
               ],
               message:
-                'rule 9.5: base packages must not reach into another package or apps/ via a relative path; use @shm/schemas only.',
+                'rule 9.5: base packages must not reach into another package or apps/ via a relative path; use @tpfwb/manager-schemas only.',
             },
           ],
         },
@@ -370,9 +370,9 @@ export default tseslint.config(
     },
   },
 
-  // @shm/core: builds on base packages; never imports app-actions or apps/.
+  // @tpfwb/manager-core: builds on base packages; never imports app-actions or apps/.
   {
-    name: 'selfhelp/manager-layers/core',
+    name: 'tpfwb/manager-layers/core',
     files: ['packages/core/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
@@ -380,19 +380,19 @@ export default tseslint.config(
         {
           paths: [
             {
-              name: '@shm/app-actions',
+              name: '@tpfwb/manager-app-actions',
               message:
-                'rule 9.5: @shm/core must not import @shm/app-actions (app-actions builds on core, not the reverse).',
+                'rule 9.5: @tpfwb/manager-core must not import @tpfwb/manager-app-actions (app-actions builds on core, not the reverse).',
             },
             {
-              name: '@shm/cli',
+              name: '@tpfwb/manager-cli',
               message:
-                'rule 9.5: @shm/core must not import apps (@shm/cli).',
+                'rule 9.5: @tpfwb/manager-core must not import apps (@tpfwb/manager-cli).',
             },
             {
-              name: '@shm/web',
+              name: '@tpfwb/manager-web',
               message:
-                'rule 9.5: @shm/core must not import apps (@shm/web).',
+                'rule 9.5: @tpfwb/manager-core must not import apps (@tpfwb/manager-web).',
             },
           ],
           patterns: [
@@ -408,7 +408,7 @@ export default tseslint.config(
                 '../../app-actions/**',
               ],
               message:
-                'rule 9.5: @shm/core must not import @shm/app-actions or apps/ (including relative paths).',
+                'rule 9.5: @tpfwb/manager-core must not import @tpfwb/manager-app-actions or apps/ (including relative paths).',
             },
           ],
         },
@@ -416,9 +416,9 @@ export default tseslint.config(
     },
   },
 
-  // @shm/app-actions: may use core + base packages; still never apps/.
+  // @tpfwb/manager-app-actions: may use core + base packages; still never apps/.
   {
-    name: 'selfhelp/manager-layers/app-actions',
+    name: 'tpfwb/manager-layers/app-actions',
     files: ['packages/app-actions/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
@@ -426,21 +426,21 @@ export default tseslint.config(
         {
           paths: [
             {
-              name: '@shm/cli',
+              name: '@tpfwb/manager-cli',
               message:
-                'rule 9.5: @shm/app-actions must not import apps (@shm/cli).',
+                'rule 9.5: @tpfwb/manager-app-actions must not import apps (@tpfwb/manager-cli).',
             },
             {
-              name: '@shm/web',
+              name: '@tpfwb/manager-web',
               message:
-                'rule 9.5: @shm/app-actions must not import apps (@shm/web).',
+                'rule 9.5: @tpfwb/manager-app-actions must not import apps (@tpfwb/manager-web).',
             },
           ],
           patterns: [
             {
               group: ['**/apps/**', '../**/apps/**', '../../**/apps/**', '../../../**/apps/**'],
               message:
-                'rule 9.5: @shm/app-actions must not import apps/ via a relative path.',
+                'rule 9.5: @tpfwb/manager-app-actions must not import apps/ via a relative path.',
             },
           ],
         },
@@ -448,9 +448,9 @@ export default tseslint.config(
     },
   },
 
-  // SPA: @shm/* only as `import type` (value imports go through the BFF client).
+  // SPA: @tpfwb/manager-* only as `import type` (value imports go through the BFF client).
   {
-    name: 'selfhelp/manager-layers/spa-shm-type-only',
+    name: 'tpfwb/manager-layers/spa-tpfwb-manager-type-only',
     files: ['apps/web/src/ui/**/*.{ts,tsx}'],
     ignores: ['apps/web/src/ui/test/**', '**/*.test.ts', '**/*.test.tsx'],
     rules: {
@@ -459,10 +459,10 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@shm/*'],
+              group: ['@tpfwb/manager-*'],
               allowTypeImports: true,
               message:
-                'rule 9.5: the SPA imports @shm/* only as `import type`; call the BFF through apps/web/src/ui/lib/api-client.ts.',
+                'rule 9.5: the SPA imports @tpfwb/manager-* only as `import type`; call the BFF through apps/web/src/ui/lib/api-client.ts.',
             },
           ],
         },
@@ -472,7 +472,7 @@ export default tseslint.config(
 
   // SPA: fetch only inside the typed BFF client.
   {
-    name: 'selfhelp/manager-layers/spa-no-fetch',
+    name: 'tpfwb/manager-layers/spa-no-fetch',
     files: ['apps/web/src/ui/**/*.{ts,tsx}'],
     ignores: [
       'apps/web/src/ui/test/**',
