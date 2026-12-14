@@ -3,7 +3,7 @@
 Audience: Server operators
 Status: Active
 Applies to: `tpfwb-manager` (manager tool `1.4.7+`)
-Last verified: 2026-06-16 (scheduler settings: 2026-11-28)
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-16 (scheduler settings: 2026-11-28)
 Source of truth: `packages/docker/src/env.ts`, `apps/web/src/server.ts`, `apps/web/src/instances.ts`, `apps/web/src/jobs.ts`, `apps/web/src/poller.ts`, `apps/web/src/ui/features/manager/`, `apps/web/src/ui/lib/manager-events.ts`
 
 The web UI is **one operations console** that manages the full instance
@@ -54,8 +54,8 @@ ssh -L 8765:127.0.0.1:8765 you@your-server
 ## Start the management UI
 
 ```bash
-# on the server (or via the shm wrapper: ./shm.sh up   — background
-#                                        ./shm.sh web  — foreground)
+# on the server (or via the tpfwb wrapper: ./tpfwb.sh up   — background
+#                                        ./tpfwb.sh web  — foreground)
 tpfwb-manager web
 # TPF Workbench Manager console (vX.Y.Z): http://127.0.0.1:8765
 ```

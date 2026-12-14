@@ -657,7 +657,7 @@ export function buildInstanceActions(opts: BuildInstanceActionsOptions): Manager
       // Plugin operations second: a system update drained above may already
       // have reinstalled plugins as part of its own execution. `onPlanned`
       // fires before any composer step so the journaled operation says WHAT it
-      // is doing (e.g. "Installing plugin sh-shp-survey-js 0.2.1") instead of
+      // is doing (e.g. "Installing plugin tpfwb-pl-survey_js 0.2.1") instead of
       // the opaque "cms operations drain" — so operators can tell a drain was a
       // plugin install/update/uninstall.
       const pluginReport = await drainInstancePluginOperations(deps, instanceId, {

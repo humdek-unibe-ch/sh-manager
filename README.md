@@ -34,7 +34,7 @@ this source repo (development).
 ### Linux server (production)
 
 Install the **wrapper script** once as a real command on your `PATH`
-(`/usr/local/bin/shm`). The wrapper bakes in the Docker socket + state mounts
+(`/usr/local/bin/tpfwb`). The wrapper bakes in the Docker socket + state mounts
 **and** the GUI port publishing, and it adds the lifecycle verbs
 (`up`/`down`/`update`/`reinstall`/`web`); anything else is passed straight to the
 `tpfwb-manager` CLI. `--state-root` bakes `/opt/tpfwb` into the script so it works
@@ -45,29 +45,29 @@ docker pull ghcr.io/humdek-unibe-ch/tpfwb-manager:latest
 
 mkdir -p /opt/tpfwb
 docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest \
-  wrapper --shell bash --state-root /opt/tpfwb | sudo tee /usr/local/bin/shm >/dev/null
-sudo chmod +x /usr/local/bin/shm
-shm --version                       # `shm` is now a permanent command, every shell
+  wrapper --shell bash --state-root /opt/tpfwb | sudo tee /usr/local/bin/tpfwb >/dev/null
+sudo chmod +x /usr/local/bin/tpfwb
+tpfwb --version                       # `tpfwb` is now a permanent command, every shell
 
-shm server init --server-id srv-001 --mode production --email ops@example.ch
-shm instance install --id website1 --domain website1.example.ch \
+tpfwb server init --server-id srv-001 --mode production --email ops@example.ch
+tpfwb instance install --id website1 --domain website1.example.ch \
   --version latest --provision --admin-email ops@example.ch
-shm up                              # start the web GUI at http://127.0.0.1:8765
+tpfwb up                              # start the web GUI at http://127.0.0.1:8765
 ```
 
 (The official registry is the default; pass `--registry <url>` for dev/test
 registries.) Full guide: [docs/operator/install.md](docs/operator/install.md).
 
-> **Do not use a shell `alias` for `shm`.** An alias only exists in the one
+> **Do not use a shell `alias` for `tpfwb`.** An alias only exists in the one
 > shell that defined it, so a new SSH session fails with
-> `shm: command not found`. Installing the script to `/usr/local/bin/shm` as
+> `tpfwb: command not found`. Installing the script to `/usr/local/bin/tpfwb` as
 > above makes it permanent for every shell and user. (You also cannot just
 > *symlink* the script onto `PATH`: without `--state-root` it would look for
 > state next to the symlink — always generate it with `--state-root`.)
 >
-> If you instead point `shm` at a bare `docker run … tpfwb-manager` (CLI only), the
-> lifecycle verbs do **not** exist — `shm up` / `shm down` / `shm reinstall`
-> fail with `unknown command`, and `shm web` will **not** publish the GUI port
+> If you instead point `tpfwb` at a bare `docker run … tpfwb-manager` (CLI only), the
+> lifecycle verbs do **not** exist — `tpfwb up` / `tpfwb down` / `tpfwb reinstall`
+> fail with `unknown command`, and `tpfwb web` will **not** publish the GUI port
 > (so an SSH tunnel can't reach it). Use the wrapper above for the GUI, or
 > publish the port yourself (see [Web UI](#web-ui)).
 
@@ -80,10 +80,10 @@ Git Bash path mangling):
 
 ```powershell
 mkdir D:\tpfwb; cd D:\tpfwb
-docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell powershell > shm.ps1
-.\shm.ps1 server init --server-id win-test --mode local
-.\shm.ps1 instance install --id demo1 --mode local --port 8080 --provision --admin-email admin@example.test
-.\shm.ps1 web   # GUI at http://127.0.0.1:8765
+docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell powershell > tpfwb.ps1
+.\tpfwb.ps1 server init --server-id win-test --mode local
+.\tpfwb.ps1 instance install --id demo1 --mode local --port 8080 --provision --admin-email admin@example.test
+.\tpfwb.ps1 web   # GUI at http://127.0.0.1:8765
 ```
 
 Local mode runs instances on plain `http://localhost:<port>` — no domains, no
@@ -99,24 +99,24 @@ npm run cli -- --help
 
 ## Manager lifecycle (the GUI container)
 
-These verbs are provided by the generated **wrapper script** (`shm.sh` /
-`shm.ps1`) — they manage the single long-running `tpfwb-manager-web` GUI container.
+These verbs are provided by the generated **wrapper script** (`tpfwb.sh` /
+`tpfwb.ps1`) — they manage the single long-running `tpfwb-manager-web` GUI container.
 They are **not** `tpfwb-manager` CLI subcommands, so they only work through the
-installed `shm` wrapper command. All state lives in the mounted state
+installed `tpfwb` wrapper command. All state lives in the mounted state
 folder, so the manager container itself is **disposable**: removing and
 reinstalling it never touches instances, and a fresh manager reconnects to every
 existing instance automatically.
 
 ```bash
-shm up           # start the web GUI in the background (http://127.0.0.1:8765)
-shm down         # stop + remove the GUI container (instances keep running)
-shm update       # self-update: pull the new image + restart the GUI on it
-shm reinstall    # down + docker pull + up (fresh container, latest image, same state)
-shm web          # run the GUI in the foreground (Ctrl-C stops it)
+tpfwb up           # start the web GUI in the background (http://127.0.0.1:8765)
+tpfwb down         # stop + remove the GUI container (instances keep running)
+tpfwb update       # self-update: pull the new image + restart the GUI on it
+tpfwb reinstall    # down + docker pull + up (fresh container, latest image, same state)
+tpfwb web          # run the GUI in the foreground (Ctrl-C stops it)
 ```
 
-(`shm` is the wrapper command you installed to `/usr/local/bin/shm`; on Windows
-use `.\shm.ps1 <verb>`.) **`shm reinstall` is the clean rebuild**: it removes the
+(`tpfwb` is the wrapper command you installed to `/usr/local/bin/tpfwb`; on Windows
+use `.\tpfwb.ps1 <verb>`.) **`tpfwb reinstall` is the clean rebuild**: it removes the
 old GUI container, pulls the latest published image, and starts a fresh
 `tpfwb-manager-web` on it — so the GUI is rebuilt with the latest manager release
 while every instance and all state survive untouched. After an
@@ -126,20 +126,20 @@ shell; from then on the new GUI version shows without a refresh.
 > `update`/`reinstall` run the latest **published** image. If you are testing
 > unreleased changes, run the manager from a source checkout instead (see
 > [From source](#from-source-development)), where `self-update` does
-> `git pull --ff-only && npm ci && npm run build` and you restart `shm web`.
+> `git pull --ff-only && npm ci && npm run build` and you restart `tpfwb web`.
 
 Everything else is a normal `tpfwb-manager` CLI subcommand (run through the wrapper
 or the image directly). The lifecycle-relevant ones:
 
 ```bash
-shm self-update                 # check + APPLY the manager update (same as `shm update`)
-shm self-update --check         # check only (exit code 2 = update available)
-shm server status               # initialized? which instances are managed?
-shm server start                # (re)start the shared Traefik proxy (production) — repair routing/TLS
-shm server logs [--tail 200]    # recent reverse-proxy (Traefik) logs — redacted; diagnose 404 / TLS
-shm instance remove <id> --mode disable   # "down" ONE instance (stop containers, keep all data)
-shm instance enable <id>                   # "up" that instance again
-shm server purge --confirm "purge tpfwb"   # DANGER: delete everything
+tpfwb self-update                 # check + APPLY the manager update (same as `tpfwb update`)
+tpfwb self-update --check         # check only (exit code 2 = update available)
+tpfwb server status               # initialized? which instances are managed?
+tpfwb server start                # (re)start the shared Traefik proxy (production) — repair routing/TLS
+tpfwb server logs [--tail 200]    # recent reverse-proxy (Traefik) logs — redacted; diagnose 404 / TLS
+tpfwb instance remove <id> --mode disable   # "down" ONE instance (stop containers, keep all data)
+tpfwb instance enable <id>                   # "up" that instance again
+tpfwb server purge --confirm "purge tpfwb"   # DANGER: delete everything
 ```
 
 `self-update` checks the official GitHub releases and applies the update for
@@ -235,10 +235,10 @@ Other scripts: `npm run build`, `npm run fixtures:sign`, `npm run license:report
 
 ## CLI
 
-Examples use `shm` — your alias to the wrapper script (see
+Examples use `tpfwb` — your alias to the wrapper script (see
 [Install](#linux-server-production)). The underlying binary is `tpfwb-manager`, so
-`shm server status` runs the image's `tpfwb-manager server status`. Run `shm --help`
-or `shm <group> --help` for the full, authoritative option list.
+`tpfwb server status` runs the image's `tpfwb-manager server status`. Run `tpfwb --help`
+or `tpfwb <group> --help` for the full, authoritative option list.
 
 ### Complete command reference
 
@@ -246,7 +246,7 @@ Top-level:
 
 | Command | What it does |
 | --- | --- |
-| `wrapper --shell bash\|powershell` | Print the `shm` wrapper script (socket+state mounts, GUI port, lifecycle verbs). |
+| `wrapper --shell bash\|powershell` | Print the `tpfwb` wrapper script (socket+state mounts, GUI port, lifecycle verbs). |
 | `web [--host <h>] [--port <n>]` | Serve the localhost web UI (operations console + create wizard). |
 | `self-update [--check]` | Update the manager image/checkout. `--check`: report only (exit 2 = update available). |
 | `doctor` | Host resource preflight (Docker, internet, ports 80/443, disk/memory/CPU). |
@@ -302,37 +302,37 @@ Top-level:
 
 ```bash
 # one-time server bootstrap (shared proxy + inventory)
-shm server init --server-id srv-001 --mode production --email ops@example.ch
+tpfwb server init --server-id srv-001 --mode production --email ops@example.ch
 
 # install AND fully provision (wait for DB -> migrate -> create admin ->
 # install plugins -> warm caches -> health). A generated admin password is
 # printed once and saved to <instance>/secrets/admin_password (0600, never in
 # the manifest/lock/logs); delete the file after the first sign-in.
-shm instance install --id website1 --domain website1.example.ch \
+tpfwb instance install --id website1 --domain website1.example.ch \
   --version latest --provision --admin-email ops@example.ch
 
-shm instance list
-shm instance health website1
-shm instance update website1 --dry-run
-shm instance update website1 --accept-migration-risk
+tpfwb instance list
+tpfwb instance health website1
+tpfwb instance update website1 --dry-run
+tpfwb instance update website1 --accept-migration-risk
 
 # stop / start ONE instance (no data is ever deleted)
-shm instance remove website1 --mode disable   # "down"
-shm instance enable website1                   # "up"
+tpfwb instance remove website1 --mode disable   # "down"
+tpfwb instance enable website1                   # "up"
 
 # routing/TLS not working? (re)start the shared proxy
-shm server start
+tpfwb server start
 
 # manual + scheduled backups
-shm instance backup website1
-shm instance backup-schedule website1 --enable --time 02:00
+tpfwb instance backup website1
+tpfwb instance backup-schedule website1 --enable --time 02:00
 
-shm server status
-shm doctor
-shm self-update                 # --check: report only (exit 2 = update available)
+tpfwb server status
+tpfwb doctor
+tpfwb self-update                 # --check: report only (exit 2 = update available)
 
 # DANGER: remove everything the manager created (keeps backups unless --delete-backups)
-shm server purge --confirm "purge tpfwb"
+tpfwb server purge --confirm "purge tpfwb"
 ```
 
 Configuration via env: `TPFWB_ROOT` (default `/opt/tpfwb`),
@@ -375,8 +375,8 @@ back to an inline shell if unbuilt). Reach it remotely via an SSH tunnel:
 
 ```bash
 # on the server — the wrapper publishes the GUI port for you
-shm up          # background (http://127.0.0.1:8765); `shm web` runs it in the foreground
-shm down        # stop it
+tpfwb up          # background (http://127.0.0.1:8765); `tpfwb web` runs it in the foreground
+tpfwb down        # stop it
 
 # equivalent explicit docker run (bind 0.0.0.0 inside; published loopback-only).
 # NOTE the `-p` — a bare `docker run … web` WITHOUT it leaves the GUI unreachable.

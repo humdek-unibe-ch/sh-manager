@@ -8,12 +8,12 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Server operators
 Status: Active
 Applies to: `tpfwb-manager` (manager tool `1.5.5+`, production mode with real domains + TLS)
-Last verified: 2026-06-16
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-16
 Source of truth: `packages/traefik/src/index.ts`, `packages/docker/src/compose.ts`, `apps/cli/src/actions.ts` (`serverInit`, `ensureProxyRunning`, `serverStartProxy`, `serverProxyLogs`), `packages/core/src/preflight.ts`
 
-> Command names: on a Docker-only install you run the manager through the `shm`
-> alias/wrapper from [install](install.md) (e.g. `shm server start`). The
-> in-image binary is `tpfwb-manager`; this page writes `shm` for the commands you
+> Command names: on a Docker-only install you run the manager through the `tpfwb`
+> alias/wrapper from [install](install.md) (e.g. `tpfwb server start`). The
+> in-image binary is `tpfwb-manager`; this page writes `tpfwb` for the commands you
 > type and `tpfwb-manager` only when naming the tool itself. `docker ...` and
 > system commands are unaffected.
 
@@ -78,14 +78,14 @@ you cannot move. See [Option B](#option-b-you-must-keep-apache-on-this-host).
 
    ```bash
    sudo ss -ltnp 'sport = :80'   # should print no listener
-   shm doctor                    # the ports check should pass
+   tpfwb doctor                    # the ports check should pass
    ```
 
 4. **Start the shared proxy** (the most common missing piece — see the note
    below). This is idempotent and safe to run any time:
 
    ```bash
-   shm server start
+   tpfwb server start
    # → "Shared Traefik proxy (re)started on network \"tpfwb_proxy\"."
    ```
 
@@ -99,7 +99,7 @@ you cannot move. See [Option B](#option-b-you-must-keep-apache-on-this-host).
    ensures the proxy is up too):
 
    ```bash
-   shm instance set-address <id> --domain <your-domain>   # same domain is a valid repair
+   tpfwb instance set-address <id> --domain <your-domain>   # same domain is a valid repair
    ```
 
    The certificate is issued automatically on the first request once DNS and
@@ -111,7 +111,7 @@ you cannot move. See [Option B](#option-b-you-must-keep-apache-on-this-host).
 > initialized, so later installs skipped init and the proxy never came up —
 > `docker compose -f /opt/tpfwb/proxy/compose.yaml ps` shows nothing and every
 > instance is unreachable. Manager `1.5.3+` self-heals this on every production
-> `instance install` / `set-address` / `enable`; `shm server start` is the
+> `instance install` / `set-address` / `enable`; `tpfwb server start` is the
 > explicit repair.
 
 ## Option B: you must keep Apache on this host
@@ -166,7 +166,7 @@ dig +short your-domain.example.org    # must return THIS server's public IP
 - DNS must resolve to this server first (above).
 - Watch issuance in the proxy log — from the manager (no SSH needed) via the web
   console → **Server operations** → **Reverse proxy (TLS & routing)** →
-  **View proxy logs** (filter `acme`), or `shm server logs` (`1.5.5+`); the raw
+  **View proxy logs** (filter `acme`), or `tpfwb server logs` (`1.5.5+`); the raw
   command remains:
 
   ```bash
@@ -176,7 +176,7 @@ dig +short your-domain.example.org    # must return THIS server's public IP
 - On **Docker Engine 29+** the proxy must run **`traefik:v3.7.5`** (manager
   `1.5.5+`). Older Traefik can't talk to the newer Docker API, discovers no
   containers, and returns `404` for every domain with no certificate ever issued
-  — update the manager and run `shm server start`.
+  — update the manager and run `tpfwb server start`.
 - Let's Encrypt rate-limits repeated failures — fix DNS/ports first, then retry,
   rather than reloading in a loop.
 
@@ -200,14 +200,14 @@ with `Cache-Control: no-cache` (and content-hashed assets as immutable), so a
 
 3. **Make sure the GUI container was actually recreated.** `self-update`
    recreates `tpfwb-manager-web` on the new image **only when it runs in a separate
-   container** — use the wrapper from a normal shell (`./shm.sh update` or
-   `.\shm.ps1 update`) or `tpfwb-manager self-update`. A `self-update` started
+   container** — use the wrapper from a normal shell (`./tpfwb.sh update` or
+   `.\tpfwb.ps1 update`) or `tpfwb-manager self-update`. A `self-update` started
    *inside* the `tpfwb-manager-web` container cannot remove itself mid-run; it prints
-   a note asking you to restart it (`./shm.sh up`). After the recreate the CLI
+   a note asking you to restart it (`./tpfwb.sh up`). After the recreate the CLI
    reminds you to reload the browser.
 
 4. **Only one `tpfwb-manager web` process may run.** An old container left bound to
-   `127.0.0.1:8765` keeps serving the previous version — stop it (`./shm.sh down`)
+   `127.0.0.1:8765` keeps serving the previous version — stop it (`./tpfwb.sh down`)
    before starting the new one.
 
 ## See also

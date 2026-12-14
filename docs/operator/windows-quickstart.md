@@ -3,7 +3,7 @@
 Audience: Operators and developers testing TPF Workbench on a Windows machine
 Status: Active
 Applies to: `tpfwb-manager` >= 0.1.6 (Docker image), Windows 10/11 + Docker Desktop (WSL2 backend)
-Last verified: 2026-06-12
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-12
 Source of truth: `apps/cli/src/bin.ts`, `apps/cli/src/wrapper.ts`, `packages/docker/src/host-paths.ts`, `Dockerfile`, [install.md](install.md)
 
 This guide runs the **published manager image** on Windows — no Node.js, no
@@ -46,10 +46,10 @@ docker pull ghcr.io/humdek-unibe-ch/tpfwb-manager:latest
 
 mkdir D:\tpfwb
 cd D:\tpfwb
-docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell powershell > shm.ps1
+docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell powershell > tpfwb.ps1
 ```
 
-That's the whole setup. `shm.ps1` runs the manager image with the Docker
+That's the whole setup. `tpfwb.ps1` runs the manager image with the Docker
 socket and the state folder mounted; its state folder is **the folder the
 script lives in**, so it works from anywhere and every call is consistent.
 The manager discovers how the Docker engine sees that folder by itself — you
@@ -57,14 +57,14 @@ never have to know about Docker Desktop's internal VM paths.
 
 > Git Bash instead of PowerShell? Generate the bash flavor — it handles the
 > MSYS path-mangling pitfalls internally:
-> `docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell bash > shm.sh && chmod +x shm.sh`,
-> then use `./shm.sh` wherever this page says `.\shm.ps1`.
+> `docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell bash > tpfwb.sh && chmod +x tpfwb.sh`,
+> then use `./tpfwb.sh` wherever this page says `.\tpfwb.ps1`.
 
 ## 2. Initialize the server (local mode)
 
 ```powershell
-.\shm.ps1 server init --server-id win-test --mode local
-.\shm.ps1 instance list
+.\tpfwb.ps1 server init --server-id win-test --mode local
+.\tpfwb.ps1 instance list
 ```
 
 Local mode = instances on `http://localhost:<port>`, no domains, no
@@ -76,10 +76,10 @@ Let's Encrypt, no Traefik container. `server init` also creates the shared
 The official registry is the default, so a test install is one line:
 
 ```powershell
-.\shm.ps1 instance install --id demo1 --mode local --port 8080 --provision --admin-email admin@example.test
+.\tpfwb.ps1 instance install --id demo1 --mode local --port 8080 --provision --admin-email admin@example.test
 
 # a second instance for another test - just a different id + port
-.\shm.ps1 instance install --id demo2 --mode local --port 8090 --provision --admin-email admin@example.test
+.\tpfwb.ps1 instance install --id demo2 --mode local --port 8090 --provision --admin-email admin@example.test
 ```
 
 `--provision` waits for the DB, runs migrations, creates the CMS admin
@@ -91,14 +91,14 @@ Test the CMS: open `http://localhost:8080`, log in with the admin email +
 printed password. Repeat on `:8090` for `demo2`.
 
 ```powershell
-.\shm.ps1 instance list
-.\shm.ps1 instance health demo1
+.\tpfwb.ps1 instance list
+.\tpfwb.ps1 instance health demo1
 ```
 
 ## 4. The GUI
 
 ```powershell
-.\shm.ps1 up     # background (recommended); .\shm.ps1 web runs it in the foreground
+.\tpfwb.ps1 up     # background (recommended); .\tpfwb.ps1 web runs it in the foreground
 ```
 
 Open the printed URL, <http://localhost:8765> (the wrapper publishes the port
@@ -109,7 +109,7 @@ console**:
 - **First run**: the browser asks you to create the **operator account**
   (e-mail + password; localhost-only, possible only while no operator
   exists). Alternatively create it from the CLI:
-  `.\shm.ps1 admin create --email you@example.test --roles server_owner`
+  `.\tpfwb.ps1 admin create --email you@example.test --roles server_owner`
   (the generated password is printed once; add `--password ...` to choose one).
 - **No instances yet?** The guided **create-instance wizard** opens
   automatically (Welcome → Preflight → Basics → Address → Release → Review →
@@ -121,7 +121,7 @@ console**:
   with live operation logs (see
   [GUI instance management](gui-instance-management.md)).
 
-Stop it with `.\shm.ps1 down` (foreground runs: `Ctrl+C`). Instances keep
+Stop it with `.\tpfwb.ps1 down` (foreground runs: `Ctrl+C`). Instances keep
 running — the GUI container is just the management interface.
 
 In Docker Desktop the GUI container is named `tpfwb-manager-web` (CLI calls run as
@@ -131,8 +131,8 @@ under `tpfwb_<instance-id>`.
 ## 5. Update an instance
 
 ```powershell
-.\shm.ps1 instance update demo1 --dry-run     # plan + preflight only
-.\shm.ps1 instance update demo1               # backup-first, rollback-on-failure
+.\tpfwb.ps1 instance update demo1 --dry-run     # plan + preflight only
+.\tpfwb.ps1 instance update demo1               # backup-first, rollback-on-failure
 ```
 
 Or from the CMS: **Admin → System → Maintenance & updates** requests an
@@ -142,10 +142,10 @@ manager execs into the backend container to claim operations (no URL, no
 manual token):
 
 ```powershell
-.\shm.ps1 instance process-operations demo1
+.\tpfwb.ps1 instance process-operations demo1
 ```
 
-Even easier: keep the GUI running in the background (`.\shm.ps1 up`) — it
+Even easier: keep the GUI running in the background (`.\tpfwb.ps1 up`) — it
 drains CMS-requested operations for all instances every 15 seconds and shows
 each run's log in the operation history (see
 [GUI instance management](gui-instance-management.md)). An instance installed
@@ -157,23 +157,23 @@ by an older manager gets the token backfilled by its next
 The manager container is **disposable** — all state lives in your state
 folder, so removing or reinstalling the manager never touches instances, and
 a fresh manager **reconnects to every existing instance automatically**
-(check with `.\shm.ps1 server status`).
+(check with `.\tpfwb.ps1 server status`).
 
 ```powershell
-.\shm.ps1 update                # self-update: pull the new image + restart the GUI on it
-.\shm.ps1 self-update --check   # check only (exit 2 = update available)
+.\tpfwb.ps1 update                # self-update: pull the new image + restart the GUI on it
+.\tpfwb.ps1 self-update --check   # check only (exit 2 = update available)
 
-.\shm.ps1 down                  # remove the manager GUI container (instances keep running)
-.\shm.ps1 up                    # start it again
+.\tpfwb.ps1 down                  # remove the manager GUI container (instances keep running)
+.\tpfwb.ps1 up                    # start it again
 
-.\shm.ps1 reinstall             # down + docker pull + up: a fresh manager container
+.\tpfwb.ps1 reinstall             # down + docker pull + up: a fresh manager container
                                 # that shows all existing instances again
 ```
 
 `update`/`self-update` pulls the new image tags and — when the
 `tpfwb-manager-web` GUI container is running — recreates it on the new image with
 the same port, mounts, and arguments (the GUI comes back on
-<http://localhost:8765> after a few seconds). Every next `.\shm.ps1 ...` call
+<http://localhost:8765> after a few seconds). Every next `.\tpfwb.ps1 ...` call
 uses the new image — the wrapper always runs `:latest` and `--rm` containers
 carry no state; everything lives in your state folder. The GUI shows the same
 information on the operations console ("Manager version" card).
@@ -182,19 +182,19 @@ information on the operations console ("Manager version" card).
 
 ```powershell
 # remove one instance (containers + volumes; typed confirmation required)
-.\shm.ps1 instance remove demo2 --mode full_delete --delete-volumes --confirm "delete demo2"
+.\tpfwb.ps1 instance remove demo2 --mode full_delete --delete-volumes --confirm "delete demo2"
 
 # OR: full purge — every instance, the shared proxy, all server state
 # (keeps backups unless --delete-backups):
-.\shm.ps1 server purge --confirm "purge tpfwb"
+.\tpfwb.ps1 server purge --confirm "purge tpfwb"
 
 # then stop the GUI and (optionally) delete the state folder:
-.\shm.ps1 down
+.\tpfwb.ps1 down
 cd \
 Remove-Item -Recurse -Force D:\tpfwb
 ```
 
-After a purge the same state folder can be reused immediately: `.\shm.ps1 up`
+After a purge the same state folder can be reused immediately: `.\tpfwb.ps1 up`
 starts the console again and the wizard walks you through a fresh first
 install.
 
@@ -226,15 +226,15 @@ to the engine's view of the state folder, or `off` to disable translation.
 
 | Symptom | Cause / fix |
 |---------|-------------|
-| `.\shm.ps1` fails with "running scripts is disabled on this system" | One-time: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (step 0). |
-| `unknown command 'tpfwb-manager'` | Fixed in >= 0.1.6: a redundant leading `tpfwb-manager` token (`.\shm.ps1 tpfwb-manager instance list`) is now stripped by the wrapper and the CLI. On older images, drop the `tpfwb-manager` word — the wrapper already *is* the manager. |
-| `Instance "<id>" not found in this state root` | The manifest is missing or the id is misspelled. The message lists the known instances; `.\shm.ps1 instance list` shows `broken` entries, and `.\shm.ps1 instance repair <id>` reconstructs a lost manifest from the newest backup or the remaining metadata. |
+| `.\tpfwb.ps1` fails with "running scripts is disabled on this system" | One-time: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (step 0). |
+| `unknown command 'tpfwb-manager'` | Fixed in >= 0.1.6: a redundant leading `tpfwb-manager` token (`.\tpfwb.ps1 tpfwb-manager instance list`) is now stripped by the wrapper and the CLI. On older images, drop the `tpfwb-manager` word — the wrapper already *is* the manager. |
+| `Instance "<id>" not found in this state root` | The manifest is missing or the id is misspelled. The message lists the known instances; `.\tpfwb.ps1 instance list` shows `broken` entries, and `.\tpfwb.ps1 instance repair <id>` reconstructs a lost manifest from the newest backup or the remaining metadata. |
 | `ENOENT ... tpfwb.server.json` + "not initialized" on every command | The state mount differs between calls. Use the wrapper script (it bakes the folder in); if running `docker run` by hand, pass the exact same `-v <folder>:/opt/tpfwb` every time. |
-| `invalid reference format` or a path like `C:\Program Files\Git\run\...` in errors | Git Bash path mangling on hand-written `docker run` commands. Use the generated `shm.sh` (it disables the mangling) or prefix manual commands with `MSYS_NO_PATHCONV=1`. |
+| `invalid reference format` or a path like `C:\Program Files\Git\run\...` in errors | Git Bash path mangling on hand-written `docker run` commands. Use the generated `tpfwb.sh` (it disables the mangling) or prefix manual commands with `MSYS_NO_PATHCONV=1`. |
 | Instance containers start but secrets/JWT files appear empty | Manager < 0.1.5 with a state mount that differs between the engine and the container. Update the image, or use the old same-path mount (`-v /run/desktop/mnt/host/d/tpfwb:/run/desktop/mnt/host/d/tpfwb`). |
 | `network tpfwb_proxy declared as external, but could not be found` | Server was bootstrapped by a manager < 0.1.4. Run `docker network create tpfwb_proxy` once, or re-run any `instance install --up` with a current image (it re-ensures the network). |
 | Health probe fails but `http://localhost:<port>` works in the browser | Manager < 0.1.4 probed `localhost` inside its own container. Update the image; or set `TPFWB_LOCALHOST_PROBE_HOST=host.docker.internal`. |
-| GUI port unreachable | Use `.\shm.ps1 web` (it publishes `127.0.0.1:8765` and binds `0.0.0.0` inside the container), then browse `http://localhost:8765` — never `http://0.0.0.0:8765`, which is a bind address, not a URL. For manual `docker run`, add `-p 127.0.0.1:8765:8765` and `web --host 0.0.0.0`. |
+| GUI port unreachable | Use `.\tpfwb.ps1 web` (it publishes `127.0.0.1:8765` and binds `0.0.0.0` inside the container), then browse `http://localhost:8765` — never `http://0.0.0.0:8765`, which is a bind address, not a URL. For manual `docker run`, add `-p 127.0.0.1:8765:8765` and `web --host 0.0.0.0`. |
 | Wizard says "Provisioning failed at …" (e.g. `admin`, `wait_db`) | The checklist marks the failing step and the red box carries the underlying error. First thing to try: `docker pull ghcr.io/humdek-unibe-ch/tpfwb-manager:latest` — `:latest` is only re-resolved when you pull, so a stale image keeps already-fixed provisioning bugs (e.g. the pre-1.0.6 backend `MERCURE_URL` bug that broke admin creation). Then hit **Retry installation**. |
 | `wait_db` fails with `Unable to read the "/app/.env" environment file` | Core images up to 0.1.2 ship no `/app/.env`, which Symfony requires to boot. Fixed in manager >= 1.0.10: the instance's `.env` is bind-mounted at `/app/.env`, so every published core installs. Pull the latest manager image and reinstall — it continues where it stopped. |
 | Retry after a failed install says "This server is already bootstrapped" | Fixed in manager >= 1.0.10, **including after a manager update/restart in between**: the install resumes the half-bootstrapped state automatically as long as no *other* instance exists on the server (inventory/proxy/instance folder are reused, secrets on disk are kept so the DB volume still matches its credentials). Nothing needs to be deleted — re-run the wizard with the same instance id. On an old image, delete the instance folder and `tpfwb.server.json` from the state folder and start over. |

@@ -267,7 +267,7 @@ export function ConsoleDashboard({
 
       <Card
         title="Server CLI tools"
-        description="Diagnostics that stay on the command line. Wrapper users: replace tpfwb-manager with ./shm.ps1 (Windows) or ./shm.sh (Linux/macOS)."
+        description="Diagnostics that stay on the command line. Wrapper users: replace tpfwb-manager with ./tpfwb.ps1 (Windows) or ./tpfwb.sh (Linux/macOS)."
       >
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           {CLI_TOOLS.map((c) => (
