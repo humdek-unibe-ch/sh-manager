@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# Heavy, real-Docker end-to-end for the SelfHelp Manager. Intentionally OFF the
+# Heavy, real-Docker end-to-end for the TPF Workbench Manager. Intentionally OFF the
 # PR gate (manager-check / ci.yml): it checks out the sibling backend + frontend
 # repos, builds the four `:e2e` images, serves a dev-signed `test`-channel
 # registry, and runs the full install/update/backup/restore/clone/rollback/
@@ -16,13 +16,13 @@ on:
     inputs:
       backend_ref:
         description: >-
-          sh-selfhelp_backend ref (branch/tag/sha). Leave empty for
+          tpfwb-backend ref (branch/tag/sha). Leave empty for
           same-branch-or-main auto-resolution.
         required: false
         default: ''
       frontend_ref:
         description: >-
-          sh-selfhelp_frontend ref (branch/tag/sha). Leave empty for
+          tpfwb-frontend ref (branch/tag/sha). Leave empty for
           same-branch-or-main auto-resolution.
         required: false
         default: ''
@@ -50,7 +50,7 @@ jobs:
       - name: Checkout manager
         uses: actions/checkout@v4
         with:
-          path: sh-manager
+          path: tpfwb-manager
 
       # Sibling checkouts so e2e/build-images.mjs auto-detects them next to the
       # manager. E2E_REPO_TOKEN is only needed while the repos are private; for
@@ -58,7 +58,7 @@ jobs:
       # Same-branch-or-main: an explicit dispatch input wins; otherwise use
       # the sibling branch matching this build's branch name when it exists,
       # else main. Nightly schedule runs from main and keeps testing
-      # main-vs-main. See sh-selfhelp_backend/docs/developer/branch-merge-order.md.
+      # main-vs-main. See tpfwb-backend/docs/developer/branch-merge-order.md.
       - name: Resolve sibling refs (input, else same branch, else main)
         id: refs
         env:
@@ -83,8 +83,8 @@ jobs:
             fi
             echo "main"
           }
-          BACKEND_REF="$(resolve_ref sh-selfhelp_backend "${BACKEND_INPUT}")"
-          FRONTEND_REF="$(resolve_ref sh-selfhelp_frontend "${FRONTEND_INPUT}")"
+          BACKEND_REF="$(resolve_ref tpfwb-backend "${BACKEND_INPUT}")"
+          FRONTEND_REF="$(resolve_ref tpfwb-frontend "${FRONTEND_INPUT}")"
           echo "backend=${BACKEND_REF}" >> "$GITHUB_OUTPUT"
           echo "frontend=${FRONTEND_REF}" >> "$GITHUB_OUTPUT"
           echo "Resolved refs (build branch: ${BRANCH}): backend=${BACKEND_REF} frontend=${FRONTEND_REF}"
@@ -92,31 +92,31 @@ jobs:
       - name: Checkout backend (sibling)
         uses: actions/checkout@v4
         with:
-          repository: humdek-unibe-ch/sh-selfhelp_backend
+          repository: humdek-unibe-ch/tpfwb-backend
           ref: ${{ steps.refs.outputs.backend }}
-          path: sh-selfhelp_backend
+          path: tpfwb-backend
           token: ${{ secrets.E2E_REPO_TOKEN || github.token }}
 
       - name: Checkout frontend (sibling)
         uses: actions/checkout@v4
         with:
-          repository: humdek-unibe-ch/sh-selfhelp_frontend
+          repository: humdek-unibe-ch/tpfwb-frontend
           ref: ${{ steps.refs.outputs.frontend }}
-          path: sh-selfhelp_frontend
+          path: tpfwb-frontend
           token: ${{ secrets.E2E_REPO_TOKEN || github.token }}
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: sh-manager/package-lock.json
+          cache-dependency-path: tpfwb-manager/package-lock.json
 
       - name: Install manager deps
-        working-directory: sh-manager
+        working-directory: tpfwb-manager
         run: npm ci
 
       - name: Type-check e2e
-        working-directory: sh-manager
+        working-directory: tpfwb-manager
         run: npm run typecheck:e2e
 
       - name: Docker + compose versions
@@ -127,13 +127,13 @@ jobs:
       # Pre-build for fail-fast + readable logs; the test's beforeAll rebuilds,
       # but the layer cache makes that a near no-op.
       - name: Build test images
-        working-directory: sh-manager
+        working-directory: tpfwb-manager
         run: node e2e/build-images.mjs
 
       - name: Run Docker e2e
-        working-directory: sh-manager
+        working-directory: tpfwb-manager
         env:
-          SHM_E2E: '1'
+          TPFWB_MANAGER_E2E: '1'
         run: npm run e2e
 
       - name: Dump container state on failure

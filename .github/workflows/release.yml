@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# Builds + publishes the SelfHelp Manager image on a version tag, with an SBOM
+# Builds + publishes the TPF Workbench Manager image on a version tag, with an SBOM
 # and a dependency license report attached as release artifacts. Image signing
 # (cosign) is wired but only runs when COSIGN_PRIVATE_KEY is configured.
 name: manager-release
@@ -133,7 +133,7 @@ jobs:
       - name: Publish the GitHub release (+ artifacts)
         uses: softprops/action-gh-release@v2
         with:
-          name: SelfHelp Manager ${{ github.ref_name }}
+          name: TPF Workbench Manager ${{ github.ref_name }}
           generate_release_notes: true
           make_latest: true
           draft: false
@@ -160,11 +160,11 @@ jobs:
           secure: ${{ secrets.MAIL_PORT == '465' }}
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_PASSWORD }}
-          subject: SelfHelp Manager ${{ github.ref_name }} released
+          subject: TPF Workbench Manager ${{ github.ref_name }} released
           to: ${{ secrets.NOTIFICATION_EMAIL }}
-          from: SelfHelp Manager CI
+          from: TPF Workbench Manager CI
           body: |
-            SelfHelp Manager version ${{ github.ref_name }} has been released.
+            TPF Workbench Manager version ${{ github.ref_name }} has been released.
 
             Release: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
             Commit: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
