@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
 import nacl from 'tweetnacl';
-import type { TrustedKeysFile } from '@shm/schemas';
+import type { TrustedKeysFile } from '@tpfwb/manager-schemas';
 import { canonicalize } from './canonical.js';
 import { verifyChecksum } from './checksum.js';
 import { verifyEd25519, verifyReleaseSignature } from './signature.js';
@@ -11,8 +11,8 @@ function makeSignedRelease() {
   const kp = nacl.sign.keyPair();
   const publicKey = Buffer.from(kp.publicKey).toString('base64');
   const release: Record<string, unknown> = {
-    kind: 'selfhelp-core-release',
-    id: 'selfhelp-core',
+    kind: 'tpfwb-core-release',
+    id: 'tpfwb-core',
     version: '1.5.0',
     channel: 'stable',
   };

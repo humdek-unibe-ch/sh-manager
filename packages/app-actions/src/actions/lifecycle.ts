@@ -7,16 +7,16 @@
  */
 import { readFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { formatTrustedKeysEnv } from '@shm/schemas';
-import type { InstanceManifest } from '@shm/schemas';
+import { formatTrustedKeysEnv } from '@tpfwb/manager-schemas';
+import type { InstanceManifest } from '@tpfwb/manager-schemas';
 import {
   DEFAULT_PROXY_NETWORK,
   MANAGER_CONTROLLED_ENV_KEYS,
   buildInstanceEnv,
   composeCommands,
   parseDotEnv,
-} from '@shm/docker';
-import { buildInstanceInstallArtifacts, evaluateHealth, type HealthReport } from '@shm/core';
+} from '@tpfwb/manager-docker';
+import { buildInstanceInstallArtifacts, evaluateHealth, type HealthReport } from '@tpfwb/manager-core';
 import {
   InventoryStore,
   LockStore,
@@ -33,7 +33,7 @@ import {
   type EnablePlan,
   type RemoveMode,
   type RemovePlan,
-} from '@shm/instances';
+} from '@tpfwb/manager-instances';
 import {
   assertInstallableDomain,
   ensureProxyRunning,
@@ -175,7 +175,7 @@ export async function instanceSetAddress(
     await deps.runner.run(paths.dir, composeCommands.upDetached());
     // Recreated Symfony containers lose their composer-installed plugins;
     // restore them from the snapshot on the plugin volume (no-op when intact).
-    await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.selfhelp);
+    await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.tpfwb);
     health = evaluateHealth(
       instanceId,
       await deps.probeHealth(artifacts.manifest.routing.publicFrontendUrl, artifacts.manifest.routing.browserApiPrefix),
@@ -369,7 +369,7 @@ export async function instanceEnable(deps: ActionDeps, instanceId: string): Prom
   // writable layer; restore them from the plugin volume snapshot so the CMS
   // keeps its plugins (no-op when none are installed / already intact).
   if (manifest) {
-    await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.selfhelp);
+    await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.tpfwb);
   }
 
   // Flip inventory status back to active.
@@ -460,7 +460,7 @@ export async function instanceSetMailer(
     await deps.runner.run(paths.dir, composeCommands.upDetached());
     // Recreated Symfony containers lose their composer-installed plugins;
     // restore them from the snapshot on the plugin volume (no-op when intact).
-    await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.selfhelp);
+    await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.tpfwb);
   }
   return {
     configured: dsn !== '',
@@ -520,7 +520,7 @@ function envInputFromManifest(deps: ActionDeps, manifest: InstanceManifest) {
   return {
     instanceId: manifest.instanceId,
     mode: manifest.mode,
-    selfhelpVersion: manifest.versions.selfhelp,
+    tpfwbVersion: manifest.versions.tpfwb,
     frontendVersion: manifest.versions.frontend,
     publicFrontendUrl: manifest.routing.publicFrontendUrl,
     registryUrl: manifest.registry.url,
@@ -643,7 +643,7 @@ export async function instanceSetEnv(deps: ActionDeps, instanceId: string, opts:
     await deps.runner.run(paths.dir, composeCommands.upDetached());
     // Recreated Symfony containers lose their composer-installed plugins;
     // restore them from the snapshot on the plugin volume (no-op when intact).
-    await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.selfhelp);
+    await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.tpfwb);
     health = evaluateHealth(
       instanceId,
       await deps.probeHealth(manifest.routing.publicFrontendUrl, manifest.routing.browserApiPrefix),

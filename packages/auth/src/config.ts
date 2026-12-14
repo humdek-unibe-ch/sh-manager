@@ -3,7 +3,7 @@
 /**
  * Manager operator roles.
  *
- * The SelfHelp Manager authenticates operators LOCALLY (email + password,
+ * The TPF Workbench Manager authenticates operators LOCALLY (email + password,
  * first-run bootstrap) and is reachable only on the server itself — remote use
  * is over an SSH tunnel, so no port is exposed publicly. There is intentionally
  * no campus/OIDC/SSO login: that idea (a UniBE campus account via the old

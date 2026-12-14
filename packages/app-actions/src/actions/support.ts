@@ -8,9 +8,9 @@
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { validateInstanceManifest } from '@shm/schemas';
-import type { BackupManifest, InstanceManifest, InstanceMode } from '@shm/schemas';
-import { buildInstanceRouting, composeCommands, composeProjectName } from '@shm/docker';
+import { validateInstanceManifest } from '@tpfwb/manager-schemas';
+import type { BackupManifest, InstanceManifest, InstanceMode } from '@tpfwb/manager-schemas';
+import { buildInstanceRouting, composeCommands, composeProjectName } from '@tpfwb/manager-docker';
 import {
   InventoryStore,
   LockStore,
@@ -18,8 +18,8 @@ import {
   instancePaths,
   instancesDir,
   proxyDir,
-} from '@shm/instances';
-import { assembleSupportBundle, redactString } from '@shm/support';
+} from '@tpfwb/manager-instances';
+import { assembleSupportBundle, redactString } from '@tpfwb/manager-support';
 import { parseEnv, readManifestFriendly, type ActionDeps, type PluginDrainOverrides } from './shared.js';
 import { drainInstancePluginOperations } from './operations.js';
 
@@ -56,7 +56,7 @@ export async function instanceSupportBundle(
     manifest,
     lock,
     versionSummary: {
-      selfhelp: manifest.versions.selfhelp,
+      tpfwb: manifest.versions.tpfwb,
       backend: manifest.versions.backend,
       frontend: manifest.versions.frontend,
       migrationVersion: lock.core.migrationVersion,
@@ -229,7 +229,7 @@ export interface RepairOutcome {
 }
 
 /**
- * Repairs an instance whose `selfhelp.instance.json` is missing or invalid
+ * Repairs an instance whose `tpfwb.instance.json` is missing or invalid
  * (the "instance is gone" failure). Sources, in order of fidelity:
  *
  * 1. Intact manifest → only re-register a missing inventory entry.
@@ -261,7 +261,7 @@ export async function instanceRepair(deps: ActionDeps, instanceId: string): Prom
   }
 
   // 1. Intact manifest: the only possible repair is a missing inventory entry.
-  // A secrets.env without SELFHELP_MANAGER_TOKEN is refused by readInstanceSecrets
+  // A secrets.env without TPFWB_MANAGER_TOKEN is refused by readInstanceSecrets
   // (no empty-token backfill).
   const intact = await store.read().catch(() => null);
   if (intact) {
@@ -334,7 +334,7 @@ async function newestBackupManifestSnapshot(
   const candidates: { backupId: string; createdAt: string; manifest: InstanceManifest }[] = [];
   for (const name of names) {
     try {
-      const raw: unknown = JSON.parse(await readFile(path.join(backupsDir, name, 'selfhelp.instance.json'), 'utf8'));
+      const raw: unknown = JSON.parse(await readFile(path.join(backupsDir, name, 'tpfwb.instance.json'), 'utf8'));
       const v = validateInstanceManifest(raw);
       if (!v.valid || v.value?.instanceId !== instanceId) continue;
       const backupMeta = JSON.parse(
@@ -417,7 +417,7 @@ async function reconstructManifestFromState(
     updatedAt: now,
     registry: { id: lock.registry.id, url: lock.registry.url, channel: 'stable' },
     versions: {
-      selfhelp: lock.core.version,
+      tpfwb: lock.core.version,
       backend: lock.core.version,
       frontend: frontendVersion,
       scheduler: lock.core.version,
@@ -428,7 +428,7 @@ async function reconstructManifestFromState(
     routing: buildInstanceRouting({
       instanceId,
       mode,
-      selfhelpVersion: lock.core.version,
+      tpfwbVersion: lock.core.version,
       frontendVersion,
       publicFrontendUrl,
     }),
@@ -441,7 +441,7 @@ async function reconstructManifestFromState(
 // ---------------------------------------------------------------------------
 
 // The backend's safe-mode marker file: while it exists the kernel boots with
-// core bundles only (no plugins). `selfhelp:safe-mode --enable/--disable`
+// core bundles only (no plugins). `tpfwb:safe-mode --enable/--disable`
 // creates/removes it — but that console command cannot run when a half-removed
 // plugin makes the kernel fatal at boot ("Class ...Bundle not found"). So when
 // the console call fails we toggle the marker directly over a shell; that is the
@@ -449,7 +449,7 @@ async function reconstructManifestFromState(
 const SAFE_MODE_MARKER = '/app/var/plugin_safe_mode.lock';
 
 // System safe mode boots the backend with core bundles only (no plugins).
-// `selfhelp:safe-mode` toggles the marker file (var/plugin_safe_mode.lock).
+// `tpfwb:safe-mode` toggles the marker file (var/plugin_safe_mode.lock).
 // If the console cannot boot (a dangling plugin bundle fatals the kernel), the
 // marker is written or removed directly so safe mode can still be toggled.
 export async function instanceSafeMode(deps: ActionDeps, instanceId: string, enable: boolean): Promise<void> {
@@ -461,7 +461,7 @@ export async function instanceSafeMode(deps: ActionDeps, instanceId: string, ena
       'backend',
       'php',
       'bin/console',
-      'selfhelp:safe-mode',
+      'tpfwb:safe-mode',
       enable ? '--enable' : '--disable',
     ]);
   } catch {
@@ -499,7 +499,7 @@ export interface PluginRecoverResult {
  * is created directly when the console cannot boot — see {@link instanceSafeMode}),
  * restart, drain the parked uninstall (`run-operation` removes the plugin row
  * and regenerates the bundles file from the database) and reconcile with
- * `selfhelp:plugin:repair`, then leave safe mode and PROBE a real boot. If the
+ * `tpfwb:plugin:repair`, then leave safe mode and PROBE a real boot. If the
  * probe boots cleanly the instance is recovered; if it still fatals, safe mode
  * is re-enabled so the instance stays up (plugins disabled) and the operator is
  * told to re-trigger the uninstall from the CMS admin or restore a backup.
@@ -530,12 +530,12 @@ export async function instancePluginRecover(
     steps.push(`plugin ${o.type} ${o.pluginId}: ${o.status}${o.detail ? ` (${o.detail})` : ''}`);
   }
 
-  log('Reconciling the plugin bundle registration from the database (selfhelp:plugin:repair)…');
+  log('Reconciling the plugin bundle registration from the database (tpfwb:plugin:repair)…');
   try {
-    await exec(['exec', '-T', 'backend', 'php', 'bin/console', 'selfhelp:plugin:repair']);
-    steps.push('selfhelp:plugin:repair done');
+    await exec(['exec', '-T', 'backend', 'php', 'bin/console', 'tpfwb:plugin:repair']);
+    steps.push('tpfwb:plugin:repair done');
   } catch (err) {
-    steps.push(`selfhelp:plugin:repair failed: ${err instanceof Error ? err.message : String(err)}`);
+    steps.push(`tpfwb:plugin:repair failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 
   if (opts.keepSafeMode) {

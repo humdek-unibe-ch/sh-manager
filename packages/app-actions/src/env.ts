@@ -3,7 +3,7 @@
 /**
  * Real, side-effecting implementations of {@link ActionDeps}: Docker compose
  * runner, HTTP registry fetcher, image-digest resolution, health probing, and
- * host resource probing. The pure decision logic lives in @shm/core and the
+ * host resource probing. The pure decision logic lives in @tpfwb/manager-core and the
  * CLI actions; this module is the boundary to the operating system + network.
  */
 import { execFile, spawn } from 'node:child_process';
@@ -14,11 +14,11 @@ import { readFile, statfs } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { LockServiceEntry, TrustedKeysFile } from '@shm/schemas';
-import { MANAGER_VERSION, validateTrustedKeys } from '@shm/schemas';
-import { RealComposeRunner, toEnginePath } from '@shm/docker';
-import type { Fetcher, FetchResponse } from '@shm/registry';
-import type { PreflightResourceFacts, ServiceProbeResult } from '@shm/core';
+import type { LockServiceEntry, TrustedKeysFile } from '@tpfwb/manager-schemas';
+import { MANAGER_VERSION, validateTrustedKeys } from '@tpfwb/manager-schemas';
+import { RealComposeRunner, toEnginePath } from '@tpfwb/manager-docker';
+import type { Fetcher, FetchResponse } from '@tpfwb/manager-registry';
+import type { PreflightResourceFacts, ServiceProbeResult } from '@tpfwb/manager-core';
 import type { ActionDeps } from './actions.js';
 
 const execFileAsync = promisify(execFile);
@@ -94,10 +94,10 @@ async function portFree(port: number): Promise<boolean> {
  * gateway instead. Docker Desktop (Windows/macOS) resolves
  * `host.docker.internal` out of the box; on a plain Linux engine add
  * `--add-host=host.docker.internal:host-gateway` to the manager's `docker run`.
- * Override with SELFHELP_LOCALHOST_PROBE_HOST (set `off` to disable).
+ * Override with TPFWB_LOCALHOST_PROBE_HOST (set `off` to disable).
  */
 export function localhostProbeHost(): string | undefined {
-  const configured = process.env.SELFHELP_LOCALHOST_PROBE_HOST;
+  const configured = process.env.TPFWB_LOCALHOST_PROBE_HOST;
   if (configured !== undefined && configured !== '') {
     return configured === 'off' ? undefined : configured;
   }
@@ -140,7 +140,7 @@ async function imageDigest(image: string): Promise<string> {
 export interface RealDepsOptions {
   /**
    * The Docker ENGINE's view of `root` (discovered via `discoverEngineRoot`
-   * from `@shm/docker`) when it differs from this process's view — the Docker
+   * from `@tpfwb/manager-docker`) when it differs from this process's view — the Docker
    * Desktop / non-default-mount case.
    */
   engineRoot?: string;
@@ -307,9 +307,9 @@ export function realDeps(root: string, trustedKeys: TrustedKeysFile, opts: RealD
     // Best-effort public IP via the official registry host's view would require a
     // network round-trip we deliberately avoid here; left undefined so the DNS
     // check confirms the domain resolves at all (catches typos) without a hard
-    // server-IP comparison. Operators can wire SELFHELP_PUBLIC_IP if needed.
-    ...(process.env.SELFHELP_PUBLIC_IP
-      ? { serverPublicIp: async (): Promise<string | undefined> => process.env.SELFHELP_PUBLIC_IP }
+    // server-IP comparison. Operators can wire TPFWB_PUBLIC_IP if needed.
+    ...(process.env.TPFWB_PUBLIC_IP
+      ? { serverPublicIp: async (): Promise<string | undefined> => process.env.TPFWB_PUBLIC_IP }
       : {}),
   };
 }

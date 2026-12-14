@@ -25,8 +25,8 @@ describe('findProxyNetworkViolations', () => {
   it('flags a non-edge service on the proxy network', () => {
     const doc = {
       services: {
-        frontend: { networks: ['instance', 'selfhelp_proxy'] },
-        backend: { networks: ['instance', 'selfhelp_proxy'] },
+        frontend: { networks: ['instance', 'tpfwb_proxy'] },
+        backend: { networks: ['instance', 'tpfwb_proxy'] },
       },
     };
     const v = findProxyNetworkViolations(doc);
@@ -39,8 +39,8 @@ describe('findProxyNetworkViolations', () => {
     // subscribers (frontend BFF, mobile) can actually reach it.
     const doc = {
       services: {
-        frontend: { networks: ['instance', 'selfhelp_proxy'] },
-        mercure: { networks: ['instance', 'selfhelp_proxy'] },
+        frontend: { networks: ['instance', 'tpfwb_proxy'] },
+        mercure: { networks: ['instance', 'tpfwb_proxy'] },
       },
     };
     expect(findProxyNetworkViolations(doc)).toHaveLength(0);

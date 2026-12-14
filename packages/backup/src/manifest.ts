@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
-import type { BackupManifest, BackupOrigin, InstalledPlugin } from '@shm/schemas';
+import type { BackupManifest, BackupOrigin, InstalledPlugin } from '@tpfwb/manager-schemas';
 
 export const REQUIRED_BACKUP_AREAS = ['database', 'uploads', 'plugin_artifacts', 'manifest', 'lock'] as const;
 
 export interface BackupInput {
   instanceId: string;
-  selfhelpVersion: string;
+  tpfwbVersion: string;
   migrationVersion: string;
   plugins: InstalledPlugin[];
   mode?: 'maintenance' | 'online';
@@ -56,7 +56,7 @@ export function buildBackupManifest(input: BackupInput): BackupManifest {
     createdAt,
     mode: input.mode ?? 'maintenance',
     origin: input.origin,
-    selfhelpVersion: input.selfhelpVersion,
+    tpfwbVersion: input.tpfwbVersion,
     migrationVersion: input.migrationVersion,
     plugins: input.plugins,
     includedAreas: input.includedAreas,

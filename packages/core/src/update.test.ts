@@ -7,8 +7,8 @@ import type {
   MobilePreviewRelease,
   PluginRelease,
   RuntimeServicePolicy,
-} from '@shm/schemas';
-import { RecordingComposeRunner } from '@shm/docker';
+} from '@tpfwb/manager-schemas';
+import { RecordingComposeRunner } from '@tpfwb/manager-docker';
 import {
   evaluateMysqlMajorUpgrade,
   executeFrontendUpdate,
@@ -39,16 +39,16 @@ const resources: PreflightResourceFacts = {
 
 function mkCore(version: string, opts: Partial<CoreRelease> = {}): CoreRelease {
   return {
-    kind: 'selfhelp-core-release',
-    id: `selfhelp-core-${version}`,
+    kind: 'tpfwb-core-release',
+    id: `tpfwb-core-${version}`,
     version,
     channel: 'stable',
     releasedAt: '2026-06-01T00:00:00Z',
     minimumDirectUpgradeFrom: '1.0.0',
     pluginApiVersion: '2.1',
-    backend: { image: `ghcr.io/selfhelp/backend:${version}`, digest: 'sha256:b' },
-    worker: { image: `ghcr.io/selfhelp/worker:${version}`, digest: 'sha256:w' },
-    scheduler: { image: `ghcr.io/selfhelp/scheduler:${version}`, digest: 'sha256:s' },
+    backend: { image: `ghcr.io/tpfwb/backend:${version}`, digest: 'sha256:b' },
+    worker: { image: `ghcr.io/tpfwb/worker:${version}`, digest: 'sha256:w' },
+    scheduler: { image: `ghcr.io/tpfwb/scheduler:${version}`, digest: 'sha256:s' },
     frontendCompatibility: { requiredFrontendRange: `>=${version} <1.6.0` },
     database: { migrationRange: 'V1..V2', destructive: false, requiresBackup: true, manualConfirmationRequired: false },
     security: { signature: 'sig', keyId: 'official-2026', signedPayloadSha256: 'sha256:p' },
@@ -58,11 +58,11 @@ function mkCore(version: string, opts: Partial<CoreRelease> = {}): CoreRelease {
 
 function mkFrontend(version: string, requiredCoreRange: string): FrontendRelease {
   return {
-    kind: 'selfhelp-frontend-release',
-    id: `selfhelp-frontend-${version}`,
+    kind: 'tpfwb-frontend-release',
+    id: `tpfwb-frontend-${version}`,
     version,
     channel: 'stable',
-    image: `ghcr.io/selfhelp/frontend:${version}`,
+    image: `ghcr.io/tpfwb/frontend:${version}`,
     digest: 'sha256:f',
     backendCompatibility: { requiredCoreRange, requiredApiVersion: '2.1' },
     security: { signature: 'sig', keyId: 'official-2026' },
@@ -71,11 +71,11 @@ function mkFrontend(version: string, requiredCoreRange: string): FrontendRelease
 
 function mkMobilePreview(version: string, requiredCoreRange: string): MobilePreviewRelease {
   return {
-    kind: 'selfhelp-mobile-preview-release',
-    id: `selfhelp-mobile-preview-${version}`,
+    kind: 'tpfwb-mobile-preview-release',
+    id: `tpfwb-mobile-preview-${version}`,
     version,
     channel: 'stable',
-    image: `ghcr.io/selfhelp/selfhelp-mobile-preview:${version}`,
+    image: `ghcr.io/tpfwb/tpfwb-mobile-preview:${version}`,
     digest: 'sha256:m',
     backendCompatibility: { requiredCoreRange, requiredApiVersion: '2.1' },
     mobileRendererVersion: '0.1.0',
@@ -86,13 +86,13 @@ function mkMobilePreview(version: string, requiredCoreRange: string): MobilePrev
 
 function mkPlugin(id: string, version: string, coreRange: string): PluginRelease {
   return {
-    kind: 'selfhelp-plugin-release',
+    kind: 'tpfwb-plugin-release',
     id,
     version,
     channel: 'stable',
     official: true,
     compatibility: { core: coreRange, pluginApi: '>=2.0' },
-    artifacts: { manifestUrl: 'https://r/m.json', archiveUrl: 'https://r/a.shplugin', sha256: 'sha256:a' },
+    artifacts: { manifestUrl: 'https://r/m.json', archiveUrl: 'https://r/a.tpfwbplugin', sha256: 'sha256:a' },
     security: { signature: 'sig', keyId: 'official-2026' },
   };
 }
@@ -475,7 +475,7 @@ describe('planFrontendUpdate', () => {
       });
       expect(plan.status).toBe('blocked');
       expect(plan.targetFrontendVersion).toBeNull();
-      expect(plan.reasons.join(' ')).toMatch(/not accepted by the running SelfHelp core/i);
+      expect(plan.reasons.join(' ')).toMatch(/not accepted by the running TPF Workbench core/i);
     });
 
     it('blocks frontend 0.1.19 via the LOCK range when the core 0.1.11 has left the registry', () => {
@@ -547,7 +547,7 @@ describe('executeFrontendUpdate', () => {
     // Plugins are re-mounted AFTER the recreate and BEFORE the health verdict.
     expect(order).toEqual(['snapshot', 'apply', 'plugins', 'health']);
     // Only the frontend image is pulled, but `up -d` recreates the app services
-    // too so the backend re-reads SELFHELP_FRONTEND_VERSION and the CMS reports
+    // too so the backend re-reads TPFWB_FRONTEND_VERSION and the CMS reports
     // the new frontend version instead of the stale one.
     expect(runner.calls.map((c) => c.args)).toEqual([
       ['pull', 'frontend'],
@@ -626,7 +626,7 @@ describe('planMobilePreviewUpdate', () => {
     expect(plan.kind).toBe('mobile-preview');
     expect(plan.status).toBe('ok');
     expect(plan.targetMobilePreviewVersion).toBe('0.2.3');
-    expect(plan.steps.some((s) => s.includes('SELFHELP_MOBILE_PREVIEW_VERSION'))).toBe(true);
+    expect(plan.steps.some((s) => s.includes('TPFWB_MOBILE_PREVIEW_VERSION'))).toBe(true);
   });
 
   it('reports up_to_date when the installed preview is already newest', () => {
@@ -672,7 +672,7 @@ describe('executeMobilePreviewUpdate', () => {
     expect(report.targetMobilePreviewVersion).toBe('0.2.3');
     expect(order).toEqual(['snapshot', 'apply', 'plugins', 'health']);
     // Only the preview image is pulled. The final `up -d` lets Symfony services
-    // whose env changed reread SELFHELP_MOBILE_PREVIEW_VERSION, so the CMS stops
+    // whose env changed reread TPFWB_MOBILE_PREVIEW_VERSION, so the CMS stops
     // reporting the old preview version after Docker has already swapped it.
     expect(runner.calls.map((c) => c.args)).toEqual([
       ['pull', 'mobile-preview'],

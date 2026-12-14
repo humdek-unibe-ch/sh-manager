@@ -12,13 +12,13 @@ import type {
   ReleaseChannel,
   SecurityAdvisory,
   UpdatePreflightResult,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 import {
   evaluatePluginAgainstTargetCore,
   pickFrontendForCore,
   resolveCoreTarget,
   type PluginUpdateBlock,
-} from '@shm/resolver';
+} from '@tpfwb/manager-resolver';
 import { runPreflight, type PreflightResourceFacts, type PreflightThresholds } from '../preflight.js';
 import type { MysqlMajorUpgradeDecision } from './mysql.js';
 
@@ -100,7 +100,7 @@ export function planUpdate(input: UpdatePlanInput): UpdatePlan {
   const compatibilityBlocks: string[] = [];
   const pluginOptions: PreflightOption[] = [];
   if (frontend === null) {
-    compatibilityBlocks.push(`No compatible frontend release found for SelfHelp ${core.version}.`);
+    compatibilityBlocks.push(`No compatible frontend release found for TPF Workbench ${core.version}.`);
   }
   for (const ev of pluginEvaluations) {
     if (ev.blocked) {

@@ -72,7 +72,7 @@ describe('writeInstanceSecrets', () => {
   it('writes secret files 0600 (dir 0700) and the mounted jwt keypair 0644 (dir 0755)', async () => {
     const io = new RecordingSecretIO();
     const secrets = generateInstanceSecrets(opts);
-    const written = await writeInstanceSecrets('/opt/selfhelp/instances/website1/secrets', secrets, io);
+    const written = await writeInstanceSecrets('/opt/tpfwb/instances/website1/secrets', secrets, io);
 
     // The secrets dir stays 0700; the bind-mounted jwt subdir must be 0755 so
     // the containers' www-data (uid 33) can traverse it on a Linux host.
@@ -121,7 +121,7 @@ describe('readInstanceSecrets', () => {
     for (const dir of tempDirs.splice(0)) await rm(dir, { recursive: true, force: true });
   });
   const makeSecretsDir = async (): Promise<string> => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'shm-secrets-'));
+    const dir = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-secrets-'));
     tempDirs.push(dir);
     return path.join(dir, 'secrets');
   };
@@ -150,13 +150,13 @@ describe('readInstanceSecrets', () => {
     expect(await readInstanceSecrets(secretsDir)).toBeNull();
   });
 
-  it('refuses a secrets.env without a non-empty SELFHELP_MANAGER_TOKEN', async () => {
+  it('refuses a secrets.env without a non-empty TPFWB_MANAGER_TOKEN', async () => {
     const secretsDir = await makeSecretsDir();
     const written = generateInstanceSecrets(opts);
     const legacy = { ...written, managerToken: '' };
     await writeInstanceSecrets(secretsDir, legacy);
 
-    await expect(readInstanceSecrets(secretsDir)).rejects.toThrow(/SELFHELP_MANAGER_TOKEN/);
+    await expect(readInstanceSecrets(secretsDir)).rejects.toThrow(/TPFWB_MANAGER_TOKEN/);
   });
 });
 
@@ -213,7 +213,7 @@ describe('restore secret policy', () => {
 describe('secretEnvMap', () => {
   it('embeds passwords into DB/Redis URLs with a user component (so redaction matches)', () => {
     const env = secretEnvMap(generateInstanceSecrets(opts));
-    expect(env.DATABASE_URL).toMatch(/^mysql:\/\/selfhelp:[^@]+@mysql:3306\/selfhelp/);
+    expect(env.DATABASE_URL).toMatch(/^mysql:\/\/tpfwb:[^@]+@mysql:3306\/tpfwb/);
     expect(env.REDIS_URL).toMatch(/^redis:\/\/default:[^@]+@redis:6379/);
     expect(env.MERCURE_PUBLISHER_JWT_KEY).toBe(env.MERCURE_JWT_SECRET);
   });
@@ -227,7 +227,7 @@ describe('secretEnvMap', () => {
   it('injects the per-instance manager token so the backend update loop is enabled', () => {
     const secrets = generateInstanceSecrets(opts);
     const env = secretEnvMap(secrets);
-    expect(env.SELFHELP_MANAGER_TOKEN).toBe(secrets.managerToken);
+    expect(env.TPFWB_MANAGER_TOKEN).toBe(secrets.managerToken);
     expect(secrets.managerToken.length).toBeGreaterThan(0);
   });
 });
@@ -261,7 +261,7 @@ describe('mailer DSN override (operator SMTP)', () => {
   });
 
   it('survives the write -> read round-trip (preserved across retries/updates)', async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'shm-mailer-'));
+    const dir = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mailer-'));
     try {
       const secretsDir = path.join(dir, 'secrets');
       await writeInstanceSecrets(secretsDir, withMailerDsn(generateInstanceSecrets(opts), DSN));

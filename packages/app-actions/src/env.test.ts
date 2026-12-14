@@ -21,13 +21,13 @@ describe('containerised health-probe URL rewrite', () => {
 
   describe('probe host detection', () => {
     afterEach(() => {
-      delete process.env.SELFHELP_LOCALHOST_PROBE_HOST;
+      delete process.env.TPFWB_LOCALHOST_PROBE_HOST;
     });
 
     it('honours the explicit override and the "off" switch', () => {
-      process.env.SELFHELP_LOCALHOST_PROBE_HOST = 'gateway.docker.internal';
+      process.env.TPFWB_LOCALHOST_PROBE_HOST = 'gateway.docker.internal';
       expect(localhostProbeHost()).toBe('gateway.docker.internal');
-      process.env.SELFHELP_LOCALHOST_PROBE_HOST = 'off';
+      process.env.TPFWB_LOCALHOST_PROBE_HOST = 'off';
       expect(localhostProbeHost()).toBeUndefined();
     });
   });

@@ -11,7 +11,7 @@
  * operator. This module is the pure orchestration for that role:
  *
  * - {@link finalizePluginOperations} — drain parked operations: composer
- *   require/remove in the backend, `selfhelp:plugin:run-operation` finalize
+ *   require/remove in the backend, `tpfwb:plugin:run-operation` finalize
  *   (migrations, bundles file, lock), enable on install, then propagate the
  *   composer state to worker + scheduler and restart the Symfony services.
  * - {@link reinstallPluginsForCore} — after a core update recreated the
@@ -38,22 +38,22 @@ export type SymfonyService = 'backend' | 'worker' | 'scheduler';
 export const SYMFONY_SERVICES: readonly SymfonyService[] = ['backend', 'worker', 'scheduler'];
 
 /** Snapshot directory on the shared `plugin_artifacts` volume. */
-export const PLUGIN_STATE_DIR = '/app/var/plugins/.shm-composer-state';
+export const PLUGIN_STATE_DIR = '/app/var/plugins/.tpfwb-manager-composer-state';
 
 /**
  * Marker proving the container still carries the finalized plugin state.
  * Written by the backend's plugin finalize/repair; baked images do not have
  * it, so its absence after a recreate means the state must be restored.
  */
-export const PLUGIN_STATE_MARKER = '/app/selfhelp.plugins.lock.json';
+export const PLUGIN_STATE_MARKER = '/app/tpfwb.plugins.lock.json';
 
 /** Paths bundled into the composer-state snapshot (relative to /app). */
 const SNAPSHOT_PATHS = [
   'vendor',
   'composer.json',
   'composer.lock',
-  'selfhelp.plugins.lock.json',
-  'config/selfhelp_plugin_bundles.php',
+  'tpfwb.plugins.lock.json',
+  'config/tpfwb_plugin_bundles.php',
 ];
 
 export function pluginStateSnapshotPath(coreVersion: string): string {
@@ -76,7 +76,7 @@ export interface PendingPluginOperation {
   version: string | null;
   repository: { type?: string; url?: string } | null;
   /**
-   * For `.shplugin` archive installs: the signature-verified staging dir the
+   * For `.tpfwbplugin` archive installs: the signature-verified staging dir the
    * backend extracted (inside the backend container). The drain promotes its
    * runtime artifacts to the public web dir — the step the backend's worker
    * performs itself in non-managed modes.
@@ -167,7 +167,7 @@ async function composerRequire(deps: PluginExecDeps, op: PendingPluginOperation)
   if (op.repository?.url) {
     await deps.exec(
       'backend',
-      ['composer', 'config', `repositories.shm-${op.pluginId}`, repositoryConfigJson(op.repository)],
+      ['composer', 'config', `repositories.tpfwb-manager-${op.pluginId}`, repositoryConfigJson(op.repository)],
       { env: COMPOSER_ENV },
     );
   }
@@ -196,7 +196,7 @@ async function composerRemove(deps: PluginExecDeps, op: PendingPluginOperation):
 }
 
 /**
- * Promote the runtime artifacts of a signature-verified `.shplugin` staging
+ * Promote the runtime artifacts of a signature-verified `.tpfwbplugin` staging
  * dir (extracted by the backend before parking the operation) into
  * `var/plugins/<id>-<ver>/installed/` and `public/plugin-artifacts/<id>-<ver>/`
  * — the same locations the backend's own `PluginArchivePromoter` uses in
@@ -225,18 +225,18 @@ async function promoteStagedArtifacts(deps: PluginExecDeps, op: PendingPluginOpe
 /**
  * Finalize one parked operation via the backend's own CLI. A duplicate-entry
  * failure means an earlier finalize attempt died halfway (plugin row written,
- * lock/bundles not) — `selfhelp:plugin:repair` reconciles those artifacts from
+ * lock/bundles not) — `tpfwb:plugin:repair` reconciles those artifacts from
  * the database, which is exactly the documented recovery.
  */
 async function finalizeOperation(deps: PluginExecDeps, op: PendingPluginOperation): Promise<void> {
   await logLine(deps, `finalize plugin operation #${op.operationId} (${op.type} ${op.pluginId})`);
   try {
-    await deps.exec('backend', ['php', 'bin/console', 'selfhelp:plugin:run-operation', String(op.operationId)]);
+    await deps.exec('backend', ['php', 'bin/console', 'tpfwb:plugin:run-operation', String(op.operationId)]);
   } catch (err) {
     const message = errMessage(err);
     if (/Duplicate entry/i.test(message)) {
-      await logLine(deps, `operation #${op.operationId} partially finalized earlier — running selfhelp:plugin:repair`);
-      await deps.exec('backend', ['php', 'bin/console', 'selfhelp:plugin:repair']);
+      await logLine(deps, `operation #${op.operationId} partially finalized earlier — running tpfwb:plugin:repair`);
+      await deps.exec('backend', ['php', 'bin/console', 'tpfwb:plugin:repair']);
       return;
     }
     throw err;
@@ -276,7 +276,7 @@ async function extractSnapshot(deps: PluginExecDeps, service: SymfonyService, co
  * ("No route found for GET …/admin/plugins/<id>/…") and the host reports
  * "plugin could not be mounted" even though the row, vendor and bundles file
  * are all present. Recompiling here makes the post-restart kernel pick up the
- * new `selfhelp_plugin_bundles.php` + `api_routes` table.
+ * new `tpfwb_plugin_bundles.php` + `api_routes` table.
  *
  * Best-effort and self-healing: a transient `cache:clear` failure falls back to
  * deleting the compiled cache so the post-restart lazy warm still produces a
@@ -331,7 +331,7 @@ export async function finalizePluginOperations(
       }
       await finalizeOperation(deps, op);
       if (op.type === 'install') {
-        await deps.exec('backend', ['php', 'bin/console', 'selfhelp:plugin:enable', op.pluginId]);
+        await deps.exec('backend', ['php', 'bin/console', 'tpfwb:plugin:enable', op.pluginId]);
       }
       outcomes.push({ operationId: op.operationId, pluginId: op.pluginId, type: op.type, status: 'done' });
     } catch (err) {
@@ -347,7 +347,7 @@ export async function finalizePluginOperations(
       // poller does not retry (and re-fail) the same operation every tick —
       // the operator retries deliberately from the plugins page.
       try {
-        await deps.exec('backend', ['php', 'bin/console', 'selfhelp:plugin:cancel-operation', String(op.operationId)]);
+        await deps.exec('backend', ['php', 'bin/console', 'tpfwb:plugin:cancel-operation', String(op.operationId)]);
       } catch (cancelErr) {
         await logLine(deps, `could not cancel operation #${op.operationId}: ${errMessage(cancelErr)}`);
       }
@@ -413,7 +413,7 @@ export async function reinstallPluginsForCore(
     if (repository?.url) {
       await deps.exec(
         'backend',
-        ['composer', 'config', `repositories.shm-${plugin.pluginId}`, repositoryConfigJson(repository)],
+        ['composer', 'config', `repositories.tpfwb-manager-${plugin.pluginId}`, repositoryConfigJson(repository)],
         { env: COMPOSER_ENV },
       );
     }
@@ -428,7 +428,7 @@ export async function reinstallPluginsForCore(
 
   // Regenerate the bundles file + plugin lock from the database (covers
   // enabled state), then propagate + restart so the new kernel loads them.
-  await deps.exec('backend', ['php', 'bin/console', 'selfhelp:plugin:repair']);
+  await deps.exec('backend', ['php', 'bin/console', 'tpfwb:plugin:repair']);
   await snapshotPluginState(deps, input.coreVersion);
   await extractSnapshot(deps, 'worker', input.coreVersion);
   await extractSnapshot(deps, 'scheduler', input.coreVersion);

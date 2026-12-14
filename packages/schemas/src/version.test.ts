@@ -77,7 +77,7 @@ describe('checkSchemaCompatibility', () => {
     const r = checkSchemaCompatibility('registry', '2.0');
     expect(r.compatible).toBe(false);
     expect(r.reason).toMatch(/newer than supported major/);
-    expect(r.reason).toMatch(/Update SelfHelp Manager first/);
+    expect(r.reason).toMatch(/Update TPF Workbench Manager first/);
   });
 
   it('rejects older major versions like newer ones', () => {
@@ -107,7 +107,7 @@ describe('requiresManagerSatisfied', () => {
   it('fails and instructs to update when the manager is too old', () => {
     const r = requiresManagerSatisfied('>=1.1.0 <2.0.0', '0.1.0');
     expect(r.satisfied).toBe(false);
-    expect(r.reason).toMatch(/Update SelfHelp Manager first/);
+    expect(r.reason).toMatch(/Update TPF Workbench Manager first/);
   });
   it('treats invalid ranges as unsafe', () => {
     expect(requiresManagerSatisfied('not-a-range', '0.1.0').satisfied).toBe(false);

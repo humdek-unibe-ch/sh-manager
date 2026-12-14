@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
 import nacl from 'tweetnacl';
-import type { RegistryIndex, TrustedKeysFile } from '@shm/schemas';
+import type { RegistryIndex, TrustedKeysFile } from '@tpfwb/manager-schemas';
 import { canonicalize } from './canonical.js';
 import { RegistryClient, RegistryError, type Fetcher, type FetchResponse } from './client.js';
 
@@ -33,12 +33,12 @@ function buildFixtures(overrides: Partial<RegistryIndex> = {}) {
 
   const index: RegistryIndex = {
     schemaVersion: '1.0',
-    requiresManager: '>=0.1.0 <2.0.0',
+    requiresManager: '>=0.1.0',
     publishedAt: '2026-06-05T10:00:00Z',
     baseUrl: BASE,
     publisher: { name: 'Humdek', url: 'https://github.com/humdek-unibe-ch' },
     core: [
-      { id: 'selfhelp-core', version: '1.5.0', channel: 'stable', releaseUrl: 'core/releases/selfhelp-core-1.5.0.json' },
+      { id: 'tpfwb-core', version: '1.5.0', channel: 'stable', releaseUrl: 'core/releases/tpfwb-core-1.5.0.json' },
     ],
     frontend: [],
     scheduler: [],
@@ -49,8 +49,8 @@ function buildFixtures(overrides: Partial<RegistryIndex> = {}) {
   };
 
   const coreBody: Record<string, unknown> = {
-    kind: 'selfhelp-core-release',
-    id: 'selfhelp-core',
+    kind: 'tpfwb-core-release',
+    id: 'tpfwb-core',
     version: '1.5.0',
     channel: 'stable',
     minimumDirectUpgradeFrom: '1.3.0',
@@ -125,7 +125,7 @@ describe('RegistryClient.getCoreRelease', () => {
       trustedKeys,
       fetcher: new MapFetcher({
         [BASE + 'registry.json']: ok(JSON.stringify(index)),
-        [BASE + 'core/releases/selfhelp-core-1.5.0.json']: ok(JSON.stringify(coreRelease)),
+        [BASE + 'core/releases/tpfwb-core-1.5.0.json']: ok(JSON.stringify(coreRelease)),
       }),
       managerVersion: '0.1.0',
     });
@@ -143,7 +143,7 @@ describe('RegistryClient.getCoreRelease', () => {
       trustedKeys,
       fetcher: new MapFetcher({
         [BASE + 'registry.json']: ok(JSON.stringify(index)),
-        [BASE + 'core/releases/selfhelp-core-1.5.0.json']: ok(JSON.stringify(tampered)),
+        [BASE + 'core/releases/tpfwb-core-1.5.0.json']: ok(JSON.stringify(tampered)),
       }),
       managerVersion: '0.1.0',
     });

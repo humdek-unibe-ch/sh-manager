@@ -1,9 +1,9 @@
 {
-  "kind": "selfhelp-worker-release",
-  "id": "selfhelp-worker-0.1.0",
+  "kind": "tpfwb-worker-release",
+  "id": "tpfwb-worker-0.1.0",
   "version": "0.1.0",
   "channel": "stable",
-  "image": "ghcr.io/humdek-unibe-ch/selfhelp-worker:0.1.0",
+  "image": "ghcr.io/humdek-unibe-ch/tpfwb-worker:0.1.0",
   "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
   "builtFrom": {
     "coreVersion": "0.1.0"
@@ -12,8 +12,8 @@
     "requiredCoreRange": ">=0.1.0 <0.2.0"
   },
   "security": {
-    "signature": "JYFJII7kmJaVcxfuHFkGi3E4YmD0YNFkvsX9aBMScwSQNI1RWRm5SnsZpX3HWuxha5WUNi8eLRUTgZuG5xAVAw==",
-    "keyId": "selfhelp-dev-fixture",
-    "signedPayloadSha256": "sha256:9d8581be3b8c8d24e4a461daf05381a06d4d231ba7abd0ade608e514617dd1fb"
+    "signature": "W7OFBYxuMzkgGANhEr5r+/XNRc0ypJGKtngJ86B+2BjsB6Yu4enDGUFB6WCFsoAYI6eF+n2JtqcaRFEjzGiMBg==",
+    "keyId": "tpfwb-dev-fixture",
+    "signedPayloadSha256": "sha256:9b9747df33627557cb16c1109cc6d9690625718a881ae2d23b02868521ce89c6"
   }
 }

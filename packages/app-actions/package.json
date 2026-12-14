@@ -1,5 +1,5 @@
 {
-  "name": "@shm/app-actions",
+  "name": "@tpfwb/manager-app-actions",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -10,7 +10,7 @@ import { createOperator, emptyOperatorTable } from './operators.js';
 const tempDirs: string[] = [];
 
 async function makeTempFile(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'shm-operators-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-operators-'));
   tempDirs.push(dir);
   return path.join(dir, 'nested', 'operators.json');
 }

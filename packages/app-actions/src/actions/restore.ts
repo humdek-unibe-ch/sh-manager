@@ -7,16 +7,16 @@
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { formatTrustedKeysEnv } from '@shm/schemas';
-import type { BackupManifest, InstanceLock, InstanceManifest } from '@shm/schemas';
+import { formatTrustedKeysEnv } from '@tpfwb/manager-schemas';
+import type { BackupManifest, InstanceLock, InstanceManifest } from '@tpfwb/manager-schemas';
 import {
   buildInstanceRouting,
   composeCommands,
   composeProjectName,
   generateInstanceComposeYaml,
   toEnginePath,
-} from '@shm/docker';
-import { buildInstanceInstallArtifacts, evaluateHealth, installInstance, type HealthReport } from '@shm/core';
+} from '@tpfwb/manager-docker';
+import { buildInstanceInstallArtifacts, evaluateHealth, installInstance, type HealthReport } from '@tpfwb/manager-core';
 import {
   InventoryStore,
   LockStore,
@@ -26,7 +26,7 @@ import {
   secretsForRestore,
   writeFileAtomic,
   writeInstanceSecrets,
-} from '@shm/instances';
+} from '@tpfwb/manager-instances';
 import {
   REQUIRED_BACKUP_AREAS,
   planClone,
@@ -38,7 +38,7 @@ import {
   type RestoreMode,
   type RestorePlan,
   type RestoreRequest,
-} from '@shm/backup';
+} from '@tpfwb/manager-backup';
 import {
   APP_DB_DUMP_CMD,
   copyAdminPasswordToClone,
@@ -160,10 +160,10 @@ export async function instanceRestore(
 
   // Point-in-time manifest + lock captured in the backup.
   const restoredManifest = JSON.parse(
-    await readFile(path.join(backupDir, 'selfhelp.instance.json'), 'utf8'),
+    await readFile(path.join(backupDir, 'tpfwb.instance.json'), 'utf8'),
   ) as InstanceManifest;
   const restoredLock = JSON.parse(
-    await readFile(path.join(backupDir, 'selfhelp.lock.json'), 'utf8'),
+    await readFile(path.join(backupDir, 'tpfwb.lock.json'), 'utf8'),
   ) as InstanceLock;
   restoredManifest.instanceId = instanceId;
   restoredManifest.updatedAt = deps.now?.() ?? new Date().toISOString();
@@ -203,7 +203,7 @@ export async function instanceRestore(
     restoredManifest.routing = buildInstanceRouting({
       instanceId,
       mode: 'production',
-      selfhelpVersion: restoredManifest.versions.selfhelp,
+      tpfwbVersion: restoredManifest.versions.tpfwb,
       frontendVersion: restoredManifest.versions.frontend,
       publicFrontendUrl,
     });
@@ -273,7 +273,7 @@ export async function instanceRestore(
   const pluginsRemounted = await restorePluginStateAfterRecreate(
     deps,
     instanceId,
-    restoredManifest.versions.selfhelp,
+    restoredManifest.versions.tpfwb,
   );
 
   // 8. Health.

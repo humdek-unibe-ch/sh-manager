@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { ServerInventory } from '@shm/schemas';
+import type { ServerInventory } from '@tpfwb/manager-schemas';
 import { assertNoBlockingDrift, detectInventoryDrift, InventoryDriftError } from './drift.js';
 
 function inv(instances: ServerInventory['instances']): ServerInventory {
   return {
     inventoryVersion: 1,
     serverId: 'server-001',
-    manager: { name: 'SelfHelp Manager', repository: 'sh-manager', version: '0.1.0' },
-    proxy: { type: 'traefik', network: 'selfhelp_proxy', composePath: '/opt/selfhelp/proxy/compose.yaml' },
+    manager: { name: 'TPF Workbench Manager', repository: 'tpfwb-manager', version: '0.1.0' },
+    proxy: { type: 'traefik', network: 'tpfwb_proxy', composePath: '/opt/tpfwb/proxy/compose.yaml' },
     instances,
   };
 }
@@ -17,8 +17,8 @@ function inv(instances: ServerInventory['instances']): ServerInventory {
 const entry = (instanceId: string, domain: string) => ({
   instanceId,
   domain,
-  path: `/opt/selfhelp/instances/${instanceId}`,
-  composeProject: `selfhelp_${instanceId}`,
+  path: `/opt/tpfwb/instances/${instanceId}`,
+  composeProject: `tpfwb_${instanceId}`,
   status: 'active' as const,
 });
 

@@ -6,7 +6,7 @@
  * with automatic rollback to the pre-update snapshot/backup on any failure.
  * Volumes (DB/uploads/plugins) always survive.
  */
-import { composeCommands, type ComposeRunner } from '@shm/docker';
+import { composeCommands, type ComposeRunner } from '@tpfwb/manager-docker';
 import { isHealthy, type HealthReport } from '../health.js';
 import type { ApprovedUpdate } from '../instance-scope.js';
 import type { UpdatePlan } from './plan.js';

@@ -1,9 +1,9 @@
 {
-  "kind": "selfhelp-frontend-release",
-  "id": "selfhelp-frontend-0.1.0",
+  "kind": "tpfwb-frontend-release",
+  "id": "tpfwb-frontend-0.1.0",
   "version": "0.1.0",
   "channel": "stable",
-  "image": "ghcr.io/humdek-unibe-ch/selfhelp-frontend:0.1.0",
+  "image": "ghcr.io/humdek-unibe-ch/tpfwb-frontend:0.1.0",
   "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
   "builtFrom": {
     "nextStandalone": true,
@@ -14,8 +14,8 @@
     "requiredApiVersion": "0.1.0"
   },
   "security": {
-    "signature": "4fFnLnZHLJ/I4CpysoZBB8rsMhwayumef5xccypZZ+8tizDjG3NwerGdhLHkHHwS4rAO7N94IbxU8NGjZM77CA==",
-    "keyId": "selfhelp-dev-fixture",
-    "signedPayloadSha256": "sha256:6e2ac70ea81ad8ed0a966d5d9ab19c0065f0fbdc66885afc3c199aea8e8c04a0"
+    "signature": "WZ5HSIWip/tTJDdRxFA2Bdgr7rzJVZgoRg2hHyK3WXkpt964sLdDi6sMzl6sW7N97zq1/FoDplTgAZdB/sIfCQ==",
+    "keyId": "tpfwb-dev-fixture",
+    "signedPayloadSha256": "sha256:1dd3881edc29616b1b3c28089dce366352798de1a285f0454dbf07b6332a2897"
   }
 }

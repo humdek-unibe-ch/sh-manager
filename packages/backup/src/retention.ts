@@ -23,7 +23,7 @@
  *   - `maxAgeDays` is a hard cap that overrides slot membership (except the
  *     newest-scheduled invariant).
  */
-import type { BackupOrigin, BackupRetentionPolicy } from '@shm/schemas';
+import type { BackupOrigin, BackupRetentionPolicy } from '@tpfwb/manager-schemas';
 
 export interface BackupCandidate {
   backupId: string;

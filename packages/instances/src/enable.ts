@@ -17,7 +17,7 @@
  * the request against the inventory and computes the safe compose command + the
  * resulting inventory mutation, refusing states that must not be auto-started.
  */
-import type { InstanceStatus, ServerInventory } from '@shm/schemas';
+import type { InstanceStatus, ServerInventory } from '@tpfwb/manager-schemas';
 
 /** Inventory statuses a stopped instance can be re-enabled from. */
 export const ENABLEABLE_STATUSES: readonly InstanceStatus[] = ['disabled', 'removed_keep_data'];
@@ -69,7 +69,7 @@ function emptyPlan(req: EnableRequest, composeProject: string, fromStatus: Insta
 export function planEnable(req: EnableRequest, inventory: ServerInventory): EnablePlan {
   const entry = inventory.instances.find((i) => i.instanceId === req.instanceId);
   if (!entry) {
-    return emptyPlan(req, `selfhelp_${req.instanceId}`, null, [
+    return emptyPlan(req, `tpfwb_${req.instanceId}`, null, [
       `Instance "${req.instanceId}" is not in the server inventory; refusing to start unknown Docker resources.`,
     ]);
   }

@@ -10,7 +10,7 @@
  * 2026, the 1st and the 8th are Mondays; "now" is Friday 2026-06-12.
  */
 import { describe, expect, it } from 'vitest';
-import type { BackupOrigin, BackupRetentionPolicy } from '@shm/schemas';
+import type { BackupOrigin, BackupRetentionPolicy } from '@tpfwb/manager-schemas';
 import { estimateFootprint, planPrune, type BackupCandidate } from './retention.js';
 
 const NOW = new Date(2026, 5, 12, 12, 0, 0); // 2026-06-12 12:00 local

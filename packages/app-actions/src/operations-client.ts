@@ -10,7 +10,7 @@
  * - {@link ComposeExecBackendOperationsClient} — the production default:
  *   `docker compose exec -T backend php -r …` performs the HTTP call FROM
  *   INSIDE the backend container against its own localhost, using the
- *   container's own `SELFHELP_MANAGER_TOKEN` env. No published backend port,
+ *   container's own `TPFWB_MANAGER_TOKEN` env. No published backend port,
  *   no host-side token handling, works wherever the manager has Docker.
  *
  * Security model (both transports):
@@ -21,8 +21,8 @@
  *   re-checks the returned instance id as defense-in-depth and refuses a
  *   response for any other instance.
  */
-import type { ComposeRunner } from '@shm/docker';
-import { CrossInstanceError, type BackendOperationsClient, type OperationStatusUpdate, type PendingOperation } from '@shm/core';
+import type { ComposeRunner } from '@tpfwb/manager-docker';
+import { CrossInstanceError, type BackendOperationsClient, type OperationStatusUpdate, type PendingOperation } from '@tpfwb/manager-core';
 
 type FetchImpl = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -148,7 +148,7 @@ export class HttpBackendOperationsClient implements BackendOperationsClient {
   private headers(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.token}`,
-      'X-SelfHelp-Instance': this.instanceId,
+      'X-TPF Workbench-Instance': this.instanceId,
       'Content-Type': 'application/json',
       Accept: 'application/json',
     };
@@ -177,19 +177,19 @@ export class HttpBackendOperationsClient implements BackendOperationsClient {
   }
 }
 
-/** Backend HTTP port inside the container (see @shm/docker BACKEND_INTERNAL_PORT). */
+/** Backend HTTP port inside the container (see @tpfwb/manager-docker BACKEND_INTERNAL_PORT). */
 const EXEC_BACKEND_PORT = 8080;
 
 /**
  * PHP one-liner executed inside the backend container. Reads method/path/body
  * from argv (never interpolated into code), the bearer token from the
- * container's own SELFHELP_MANAGER_TOKEN env, performs the HTTP request
+ * container's own TPFWB_MANAGER_TOKEN env, performs the HTTP request
  * against localhost, and prints `<status>\n<body>` for the host to parse.
  * `ignore_errors` keeps non-2xx responses readable instead of failing the exec.
  */
 const EXEC_PHP_SCRIPT = [
   '$m=$argv[1];$p=$argv[2];$b=$argv[3]??null;',
-  "$t=getenv('SELFHELP_MANAGER_TOKEN')?:'';",
+  "$t=getenv('TPFWB_MANAGER_TOKEN')?:'';",
   "$h=\"Authorization: Bearer $t\\r\\nAccept: application/json\\r\\nContent-Type: application/json\\r\\n\";",
   "$c=stream_context_create(['http'=>['method'=>$m,'header'=>$h,'content'=>$b??'','ignore_errors'=>true,'timeout'=>30]]);",
   `$r=@file_get_contents('http://127.0.0.1:${EXEC_BACKEND_PORT}'.$p,false,$c);`,
@@ -232,7 +232,7 @@ export class ComposeExecBackendOperationsClient implements BackendOperationsClie
     if (!Number.isFinite(status) || status === 0) {
       throw new Error(
         `Backend did not answer the manager loop inside the container (is the backend running and ` +
-          `SELFHELP_MANAGER_TOKEN set in its environment?). Raw response: ${stdout.slice(0, 200)}`,
+          `TPFWB_MANAGER_TOKEN set in its environment?). Raw response: ${stdout.slice(0, 200)}`,
       );
     }
     return { status, body: newline >= 0 ? stdout.slice(newline + 1) : '' };
@@ -246,7 +246,7 @@ export class ComposeExecBackendOperationsClient implements BackendOperationsClie
     if (res.status === 401) {
       throw new Error(
         'Backend rejected the manager token (HTTP 401). The instance may predate the manager token — ' +
-          'run an update or `sh-manager instance repair <id>` to backfill it, then recreate the containers.',
+          'run an update or `tpfwb-manager instance repair <id>` to backfill it, then recreate the containers.',
       );
     }
     if (res.status < 200 || res.status >= 300) {

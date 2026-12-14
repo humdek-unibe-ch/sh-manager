@@ -14,7 +14,7 @@
  * week therefore takes exactly ONE catch-up backup when it comes back, never a
  * storm of seven.
  */
-import type { BackupRetentionPolicy, BackupSchedulePolicy } from '@shm/schemas';
+import type { BackupRetentionPolicy, BackupSchedulePolicy } from '@tpfwb/manager-schemas';
 
 export const DEFAULT_BACKUP_RETENTION: BackupRetentionPolicy = {
   daily: 7,

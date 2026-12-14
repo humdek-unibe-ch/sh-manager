@@ -1,22 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { ServerInventory } from '@shm/schemas';
+import type { ServerInventory } from '@tpfwb/manager-schemas';
 import { planRemove } from './remove.js';
 
-const ROOT = '/opt/selfhelp';
+const ROOT = '/opt/tpfwb';
 
 function inventory(...ids: string[]): ServerInventory {
   return {
     inventoryVersion: 1,
     serverId: 's1',
-    manager: { name: 'SelfHelp Manager', repository: 'sh-manager', version: '0.1.0' },
-    proxy: { type: 'traefik', network: 'selfhelp_proxy', composePath: '/opt/selfhelp/proxy/compose.yaml' },
+    manager: { name: 'TPF Workbench Manager', repository: 'tpfwb-manager', version: '0.1.0' },
+    proxy: { type: 'traefik', network: 'tpfwb_proxy', composePath: '/opt/tpfwb/proxy/compose.yaml' },
     instances: ids.map((id) => ({
       instanceId: id,
       domain: `${id}.example.ch`,
-      path: `/opt/selfhelp/instances/${id}`,
-      composeProject: `selfhelp_${id}`,
+      path: `/opt/tpfwb/instances/${id}`,
+      composeProject: `tpfwb_${id}`,
       status: 'active',
     })),
   };
@@ -63,11 +63,11 @@ describe('planRemove', () => {
     expect(plan.deleteInstanceDir).toBe(true);
     expect(plan.preserveBackups).toBe(true);
     expect(plan.deleteVolumes).toEqual([
-      'selfhelp_website1_mysql_data',
-      'selfhelp_website1_plugin_artifacts',
-      'selfhelp_website1_plugin_artifacts_public',
-      'selfhelp_website1_form_files',
-      'selfhelp_website1_assets',
+      'tpfwb_website1_mysql_data',
+      'tpfwb_website1_plugin_artifacts',
+      'tpfwb_website1_plugin_artifacts_public',
+      'tpfwb_website1_form_files',
+      'tpfwb_website1_assets',
     ]);
   });
 
@@ -93,8 +93,8 @@ describe('planRemove', () => {
     inv.instances.push({
       instanceId: 'website2',
       domain: 'website2.example.ch',
-      path: '/opt/selfhelp/instances/website2',
-      composeProject: 'selfhelp_website1', // deliberately shared
+      path: '/opt/tpfwb/instances/website2',
+      composeProject: 'tpfwb_website1', // deliberately shared
       status: 'active',
     });
     const plan = planRemove({ instanceId: 'website1', mode: 'full_delete', typedConfirmation: 'delete website1' }, inv, ROOT);

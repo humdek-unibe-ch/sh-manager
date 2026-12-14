@@ -7,7 +7,7 @@ import type {
   SchedulerRelease,
   SecurityAdvisory,
   WorkerRelease,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 import {
   pickFrontendForCore,
   pickSchedulerForCore,
@@ -18,8 +18,8 @@ import {
 
 function core(version: string, minFrom = '1.3.0', blocked = false): CoreRelease {
   return {
-    kind: 'selfhelp-core-release',
-    id: 'selfhelp-core',
+    kind: 'tpfwb-core-release',
+    id: 'tpfwb-core',
     version,
     channel: 'stable',
     releasedAt: '2026-06-05T10:00:00Z',
@@ -42,8 +42,8 @@ function semverNextMinor(v: string): string {
 
 function frontend(version: string, requiredCoreRange: string): FrontendRelease {
   return {
-    kind: 'selfhelp-frontend-release',
-    id: 'selfhelp-frontend',
+    kind: 'tpfwb-frontend-release',
+    id: 'tpfwb-frontend',
     version,
     channel: 'stable',
     image: 'f',
@@ -83,8 +83,8 @@ describe('resolveCoreTarget', () => {
       {
         id: 'SHSA-2026-0009',
         severity: 'critical',
-        affected: [{ kind: 'core', id: 'selfhelp-core', versions: '1.6.0' }],
-        fixed: [{ kind: 'core', id: 'selfhelp-core', version: '1.6.1' }],
+        affected: [{ kind: 'core', id: 'tpfwb-core', versions: '1.6.0' }],
+        fixed: [{ kind: 'core', id: 'tpfwb-core', version: '1.6.1' }],
         recommendedAction: 'Avoid 1.6.0.',
         blocked: true,
       },
@@ -176,8 +176,8 @@ describe('resolveFrontendUpdate', () => {
       {
         id: 'SHSA-2026-0010',
         severity: 'high',
-        affected: [{ kind: 'frontend', id: 'selfhelp-frontend', versions: '0.1.7' }],
-        fixed: [{ kind: 'frontend', id: 'selfhelp-frontend', version: '0.1.8' }],
+        affected: [{ kind: 'frontend', id: 'tpfwb-frontend', versions: '0.1.7' }],
+        fixed: [{ kind: 'frontend', id: 'tpfwb-frontend', version: '0.1.8' }],
         recommendedAction: 'Avoid frontend 0.1.7.',
         blocked: true,
       },
@@ -215,7 +215,7 @@ describe('resolveFrontendUpdate – running-core requiredFrontendRange enforceme
     });
     expect(r.status).toBe('blocked');
     expect(r.selected).toBeNull();
-    expect(r.reasons.join(' ')).toMatch(/not accepted by the running SelfHelp core 0\.1\.11/i);
+    expect(r.reasons.join(' ')).toMatch(/not accepted by the running TPF Workbench core 0\.1\.11/i);
     expect(r.reasons.join(' ')).toContain(CORE_RANGE);
   });
 
@@ -320,8 +320,8 @@ describe('resolveFrontendUpdate – running-core requiredFrontendRange enforceme
 
 function scheduler(version: string, requiredCoreRange: string, blocked = false): SchedulerRelease {
   return {
-    kind: 'selfhelp-scheduler-release',
-    id: 'selfhelp-scheduler',
+    kind: 'tpfwb-scheduler-release',
+    id: 'tpfwb-scheduler',
     version,
     channel: 'stable',
     image: 's',
@@ -334,8 +334,8 @@ function scheduler(version: string, requiredCoreRange: string, blocked = false):
 
 function worker(version: string, requiredCoreRange: string, blocked = false): WorkerRelease {
   return {
-    kind: 'selfhelp-worker-release',
-    id: 'selfhelp-worker',
+    kind: 'tpfwb-worker-release',
+    id: 'tpfwb-worker',
     version,
     channel: 'stable',
     image: 'w',

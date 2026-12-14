@@ -31,12 +31,12 @@ const validManifest: InstanceManifest = {
   createdAt: '2026-06-05T10:00:00+00:00',
   updatedAt: '2026-06-05T10:00:00+00:00',
   registry: {
-    id: 'selfhelp-official',
-    url: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+    id: 'tpfwb-official',
+    url: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
     channel: 'stable',
   },
   versions: {
-    selfhelp: '0.1.0',
+    tpfwb: '0.1.0',
     backend: '0.1.0',
     frontend: '0.1.0',
     scheduler: '0.1.0',
@@ -44,10 +44,10 @@ const validManifest: InstanceManifest = {
     pluginApi: '0.1.0',
   },
   images: {
-    backend: 'ghcr.io/humdek-unibe-ch/selfhelp-backend:0.1.0',
-    frontend: 'ghcr.io/humdek-unibe-ch/selfhelp-frontend:0.1.0',
-    scheduler: 'ghcr.io/humdek-unibe-ch/selfhelp-scheduler:0.1.0',
-    worker: 'ghcr.io/humdek-unibe-ch/selfhelp-worker:0.1.0',
+    backend: 'ghcr.io/humdek-unibe-ch/tpfwb-backend:0.1.0',
+    frontend: 'ghcr.io/humdek-unibe-ch/tpfwb-frontend:0.1.0',
+    scheduler: 'ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.1.0',
+    worker: 'ghcr.io/humdek-unibe-ch/tpfwb-worker:0.1.0',
     mysql: 'mysql:8.4',
     redis: 'redis:7.2',
     mercure: 'dunglas/mercure:0.18',
@@ -65,8 +65,8 @@ const validLock: InstanceLock = {
   lockfileVersion: 1,
   generatedAt: '2026-06-05T10:00:00+00:00',
   registry: {
-    id: 'selfhelp-official',
-    url: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+    id: 'tpfwb-official',
+    url: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
     metadataSha256: 'sha256:abc',
   },
   core: {
@@ -98,24 +98,24 @@ const validLock: InstanceLock = {
 
 const validRegistry: RegistryIndex = {
   schemaVersion: '1.0',
-  requiresManager: '>=0.1.0 <2.0.0',
+  requiresManager: '>=0.1.0',
   publishedAt: '2026-06-05T10:00:00Z',
-  baseUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+  baseUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
   publisher: { name: 'Humdek', url: 'https://github.com/humdek-unibe-ch' },
   core: [
     {
-      id: 'selfhelp-core',
+      id: 'tpfwb-core',
       version: '0.1.0',
       channel: 'stable',
-      releaseUrl: 'core/releases/selfhelp-core-0.1.0.json',
+      releaseUrl: 'core/releases/tpfwb-core-0.1.0.json',
     },
   ],
   frontend: [
     {
-      id: 'selfhelp-frontend',
+      id: 'tpfwb-frontend',
       version: '0.1.0',
       channel: 'stable',
-      releaseUrl: 'frontend/releases/selfhelp-frontend-0.1.0.json',
+      releaseUrl: 'frontend/releases/tpfwb-frontend-0.1.0.json',
     },
   ],
   scheduler: [],
@@ -215,15 +215,15 @@ describe('validateRegistryIndex', () => {
   it('accepts an index with populated scheduler/worker arrays', () => {
     const idx: RegistryIndex = {
       ...validRegistry,
-      scheduler: [{ id: 'selfhelp-scheduler-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/scheduler/selfhelp-scheduler-0.1.0.json' }],
-      worker: [{ id: 'selfhelp-worker-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/worker/selfhelp-worker-0.1.0.json' }],
+      scheduler: [{ id: 'tpfwb-scheduler-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/scheduler/tpfwb-scheduler-0.1.0.json' }],
+      worker: [{ id: 'tpfwb-worker-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/worker/tpfwb-worker-0.1.0.json' }],
     };
     expect(validateRegistryIndex(idx).valid).toBe(true);
   });
   it('accepts the test (staging/rehearsal) channel on release refs', () => {
     const idx: RegistryIndex = {
       ...validRegistry,
-      core: [{ id: 'selfhelp-core-0.1.0', version: '0.1.0', channel: 'test', releaseUrl: 'releases/core/selfhelp-core-0.1.0.json' }],
+      core: [{ id: 'tpfwb-core-0.1.0', version: '0.1.0', channel: 'test', releaseUrl: 'releases/core/tpfwb-core-0.1.0.json' }],
     };
     expect(validateRegistryIndex(idx).valid).toBe(true);
   });
@@ -237,21 +237,21 @@ describe('validateRegistryIndex', () => {
 });
 
 const validScheduler: SchedulerRelease = {
-  kind: 'selfhelp-scheduler-release',
-  id: 'selfhelp-scheduler-0.1.0',
+  kind: 'tpfwb-scheduler-release',
+  id: 'tpfwb-scheduler-0.1.0',
   version: '0.1.0',
   channel: 'stable',
-  image: 'ghcr.io/humdek-unibe-ch/selfhelp-scheduler:0.1.0',
+  image: 'ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.1.0',
   digest: 'sha256:3333333333333333333333333333333333333333333333333333333333333333',
   backendCompatibility: { requiredCoreRange: '>=0.1.0 <0.2.0' },
-  security: { signature: 's', keyId: 'selfhelp-dev-fixture' },
+  security: { signature: 's', keyId: 'tpfwb-dev-fixture' },
 };
 
 const validWorker: WorkerRelease = {
   ...validScheduler,
-  kind: 'selfhelp-worker-release',
-  id: 'selfhelp-worker-0.1.0',
-  image: 'ghcr.io/humdek-unibe-ch/selfhelp-worker:0.1.0',
+  kind: 'tpfwb-worker-release',
+  id: 'tpfwb-worker-0.1.0',
+  image: 'ghcr.io/humdek-unibe-ch/tpfwb-worker:0.1.0',
   digest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222',
 };
 
@@ -262,7 +262,7 @@ const validBackup: BackupManifest = {
   createdAt: '2026-06-05T10:00:00Z',
   mode: 'maintenance',
   origin: 'scheduled',
-  selfhelpVersion: '0.1.0',
+  tpfwbVersion: '0.1.0',
   migrationVersion: 'Version20260605081254',
   plugins: [],
   includedAreas: ['database', 'uploads', 'plugin_artifacts', 'manifest', 'lock'],
@@ -314,20 +314,20 @@ describe('formatTrustedKeysEnv (plugin verification chain, security)', () => {
 });
 
 const validMobilePreview: MobilePreviewRelease = {
-  kind: 'selfhelp-mobile-preview-release',
-  id: 'selfhelp-mobile-preview-0.2.0',
+  kind: 'tpfwb-mobile-preview-release',
+  id: 'tpfwb-mobile-preview-0.2.0',
   version: '0.2.0',
   channel: 'stable',
-  image: 'ghcr.io/humdek-unibe-ch/selfhelp-mobile-preview:0.2.0',
+  image: 'ghcr.io/humdek-unibe-ch/tpfwb-mobile-preview:0.2.0',
   digest: `sha256:${'a'.repeat(64)}`,
   backendCompatibility: { requiredCoreRange: '>=0.1.19 <0.2.0', requiredApiVersion: '0.1.0' },
   mobileRendererVersion: '0.1.0',
   reactNativeVersion: '0.83.0',
   expoSdkVersion: '55.0.0',
   bundledPlugins: [
-    { id: 'sh2-shp-survey-js', version: '0.2.23', mobilePackage: '@humdek/sh2-shp-survey-js-mobile', mobilePackageVersion: '0.2.23' },
+    { id: 'tpfwb-pl-survey_js', version: '0.2.23', mobilePackage: '@tpfwb/pl-survey_js-mobile', mobilePackageVersion: '0.2.23' },
   ],
-  security: { signature: 's', keyId: 'selfhelp-dev-fixture' },
+  security: { signature: 's', keyId: 'tpfwb-dev-fixture' },
 };
 
 describe('validateMobilePreviewRelease', () => {
@@ -340,7 +340,7 @@ describe('validateMobilePreviewRelease', () => {
   });
 
   it('rejects the wrong kind', () => {
-    expect(validateMobilePreviewRelease({ ...validMobilePreview, kind: 'selfhelp-frontend-release' }).valid).toBe(false);
+    expect(validateMobilePreviewRelease({ ...validMobilePreview, kind: 'tpfwb-frontend-release' }).valid).toBe(false);
   });
 
   it('rejects a release missing the mobile renderer contract', () => {
@@ -361,7 +361,7 @@ describe('mobile-preview optional manifest/lock/index fields (additive)', () => 
     const r = validateInstanceManifest({
       ...validManifest,
       versions: { ...validManifest.versions, mobilePreview: '0.2.0' },
-      images: { ...validManifest.images, mobilePreview: 'ghcr.io/humdek-unibe-ch/selfhelp-mobile-preview:0.2.0' },
+      images: { ...validManifest.images, mobilePreview: 'ghcr.io/humdek-unibe-ch/tpfwb-mobile-preview:0.2.0' },
     });
     expect(r.valid).toBe(true);
   });
@@ -379,7 +379,7 @@ describe('mobile-preview optional manifest/lock/index fields (additive)', () => 
       ...validRegistry,
       schemaVersion: '1.1',
       mobilePreview: [
-        { id: 'selfhelp-mobile-preview-0.2.0', version: '0.2.0', channel: 'stable', releaseUrl: 'releases/mobile-preview/selfhelp-mobile-preview-0.2.0.json' },
+        { id: 'tpfwb-mobile-preview-0.2.0', version: '0.2.0', channel: 'stable', releaseUrl: 'releases/mobile-preview/tpfwb-mobile-preview-0.2.0.json' },
       ],
     };
     expect(validateRegistryIndex(idx).valid).toBe(true);
@@ -393,8 +393,8 @@ describe('validateSchedulerRelease / validateWorkerRelease', () => {
   });
 
   it('rejects the wrong kind', () => {
-    expect(validateSchedulerRelease({ ...validScheduler, kind: 'selfhelp-worker-release' }).valid).toBe(false);
-    expect(validateWorkerRelease({ ...validWorker, kind: 'selfhelp-scheduler-release' }).valid).toBe(false);
+    expect(validateSchedulerRelease({ ...validScheduler, kind: 'tpfwb-worker-release' }).valid).toBe(false);
+    expect(validateWorkerRelease({ ...validWorker, kind: 'tpfwb-scheduler-release' }).valid).toBe(false);
   });
 
   it('rejects a release missing backendCompatibility.requiredCoreRange', () => {

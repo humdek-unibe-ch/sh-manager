@@ -12,13 +12,13 @@
  * DATABASE_URL), so nothing is exposed on the host network and no extra
  * credential exists: the manager only uses what it already has (the socket).
  */
-import type { ComposeRunner } from '@shm/docker';
+import type { ComposeRunner } from '@tpfwb/manager-docker';
 import type {
   InstalledPluginRecord,
   PendingPluginOperation,
   PluginExecDeps,
   SymfonyService,
-} from '@shm/core';
+} from '@tpfwb/manager-core';
 
 export interface PluginStateClient {
   /** Managed-mode operations parked by the backend and waiting for the operator. */
@@ -168,7 +168,7 @@ export class ComposeExecPluginStateClient implements PluginStateClient {
  * {@link PluginExecDeps} implementation over the instance's compose project:
  * `exec` runs inside the named Symfony service, `restart` restarts the listed
  * services in one invocation. Used by the plugin-state orchestration in
- * @shm/core for drains, post-update reinstalls, and recreate restores.
+ * @tpfwb/manager-core for drains, post-update reinstalls, and recreate restores.
  */
 export function composePluginExecDeps(
   runner: ComposeRunner,

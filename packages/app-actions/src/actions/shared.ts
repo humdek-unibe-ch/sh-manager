@@ -24,11 +24,11 @@ import type {
   MobilePreviewRelease,
   RegistryReleaseRef,
   TrustedKeysFile,
-} from '@shm/schemas';
-import type { ComposeRunner } from '@shm/docker';
-import { DEFAULT_PROXY_NETWORK, composeCommands, composeProjectName } from '@shm/docker';
-import type { Fetcher } from '@shm/registry';
-import { RegistryClient } from '@shm/registry';
+} from '@tpfwb/manager-schemas';
+import type { ComposeRunner } from '@tpfwb/manager-docker';
+import { DEFAULT_PROXY_NETWORK, composeCommands, composeProjectName } from '@tpfwb/manager-docker';
+import type { Fetcher } from '@tpfwb/manager-registry';
+import { RegistryClient } from '@tpfwb/manager-registry';
 import {
   buildServerBootstrap,
   restorePluginStateIfNeeded,
@@ -36,7 +36,7 @@ import {
   type PluginExecDeps,
   type PreflightResourceFacts,
   type ServiceProbeResult,
-} from '@shm/core';
+} from '@tpfwb/manager-core';
 import {
   InventoryStore,
   ManifestStore,
@@ -52,7 +52,7 @@ import {
   type GenerateSecretsOptions,
   type InstancePaths,
   type SecretIO,
-} from '@shm/instances';
+} from '@tpfwb/manager-instances';
 import { ComposeExecPluginStateClient, composePluginExecDeps, type PluginStateClient } from '../plugin-state-client.js';
 
 export interface ActionDeps {
@@ -138,7 +138,7 @@ export function dbCredentialMismatchError(instanceId: string, lastErr: unknown):
       `usually a volume left over from an earlier install attempt whose secrets were since regenerated. ` +
       `Waiting longer cannot fix this. Either restore the original secrets/secrets.env, or remove the ` +
       `instance INCLUDING its volumes and reinstall:\n` +
-      `  sh-manager instance remove ${instanceId} --mode full_delete --delete-volumes --confirm "delete ${instanceId}"\n` +
+      `  tpfwb-manager instance remove ${instanceId} --mode full_delete --delete-volumes --confirm "delete ${instanceId}"\n` +
       `Underlying error: ${errMessage(lastErr)}`,
   );
 }
@@ -326,7 +326,7 @@ export async function readManifestFriendly(deps: ActionDeps, instanceId: string)
         (known.length > 0
           ? `Known instances: ${known.join(', ')}.`
           : 'No instances are registered on this server.') +
-        ` If the instance's files exist but its manifest is missing or damaged, run: sh-manager instance repair ${instanceId}`,
+        ` If the instance's files exist but its manifest is missing or damaged, run: tpfwb-manager instance repair ${instanceId}`,
     );
   }
 }
@@ -339,7 +339,7 @@ export async function fetchAllFrontends(client: RegistryClient, refs: RegistryRe
 }
 
 /**
- * Fetch + verify every published `selfhelp-mobile-preview` release on a channel.
+ * Fetch + verify every published `tpfwb-mobile-preview` release on a channel.
  * The registry index requires `mobilePreview` (an empty array means none published).
  */
 export async function fetchAllMobilePreviews(
@@ -457,8 +457,8 @@ export function releaseShapesFromLock(
 ): { core: CoreRelease; frontend: FrontendRelease; mobilePreview: MobilePreviewRelease | null } {
   const channel = manifest.registry.channel;
   const core: CoreRelease = {
-    kind: 'selfhelp-core-release',
-    id: `selfhelp-core-${lock.core.version}`,
+    kind: 'tpfwb-core-release',
+    id: `tpfwb-core-${lock.core.version}`,
     version: lock.core.version,
     channel,
     releasedAt: lock.generatedAt,
@@ -486,8 +486,8 @@ export function releaseShapesFromLock(
     },
   };
   const frontend: FrontendRelease = {
-    kind: 'selfhelp-frontend-release',
-    id: `selfhelp-frontend-${manifest.versions.frontend}`,
+    kind: 'tpfwb-frontend-release',
+    id: `tpfwb-frontend-${manifest.versions.frontend}`,
     version: manifest.versions.frontend,
     channel,
     image: manifest.images.frontend,
@@ -504,8 +504,8 @@ export function releaseShapesFromLock(
   const mobilePreview: MobilePreviewRelease | null =
     manifest.images.mobilePreview && manifest.versions.mobilePreview
       ? {
-          kind: 'selfhelp-mobile-preview-release',
-          id: `selfhelp-mobile-preview-${manifest.versions.mobilePreview}`,
+          kind: 'tpfwb-mobile-preview-release',
+          id: `tpfwb-mobile-preview-${manifest.versions.mobilePreview}`,
           version: manifest.versions.mobilePreview,
           channel,
           image: manifest.images.mobilePreview,
@@ -628,7 +628,7 @@ export async function assertInstallableDomain(
  * stayed down: instances install fine but are unreachable and health is
  * `unhealthy` with no command to bring just the proxy back. Calling this on every
  * production bring-up (install, set-address, enable) self-heals that state, and
- * `sh-manager server start` exposes it as an explicit repair. A no-op when the
+ * `tpfwb-manager server start` exposes it as an explicit repair. A no-op when the
  * proxy compose has not been written yet (server not bootstrapped).
  */
 export async function ensureProxyRunning(deps: ActionDeps, mode: InstanceMode): Promise<void> {
@@ -653,7 +653,7 @@ export async function ensureProxyRunning(deps: ActionDeps, mode: InstanceMode): 
   const letsencryptEmail = (/acme\.email=([^\s'"]+)/.exec(existing))?.[1];
   if (letsencryptEmail) {
     const boot = buildServerBootstrap({
-      serverId: inventory?.serverId ?? 'selfhelp',
+      serverId: inventory?.serverId ?? 'tpfwb',
       managerVersion: deps.managerVersion,
       mode: 'production',
       root: deps.root,

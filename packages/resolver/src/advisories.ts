@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
-import type { SecurityAdvisory } from '@shm/schemas';
+import type { SecurityAdvisory } from '@tpfwb/manager-schemas';
 import { satisfiesLoose } from './semver-util.js';
 
 export interface AdvisoryMatch {

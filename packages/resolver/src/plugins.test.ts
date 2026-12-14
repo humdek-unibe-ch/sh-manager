@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { PluginRelease, SecurityAdvisory } from '@shm/schemas';
+import type { PluginRelease, SecurityAdvisory } from '@tpfwb/manager-schemas';
 import { evaluatePluginAgainstTargetCore, resolveLatestCompatiblePlugin } from './plugins.js';
 
 // Reconciled pre-release ecosystem: every axis starts at 0.1.0 and, per SemVer,
@@ -12,7 +12,7 @@ import { evaluatePluginAgainstTargetCore, resolveLatestCompatiblePlugin } from '
 //   survey-js 0.3.0  ->  >=0.3.0 <0.4.0
 function plugin(version: string, core: string, pluginApi = '0.1.0', blocked = false): PluginRelease {
   return {
-    kind: 'selfhelp-plugin-release',
+    kind: 'tpfwb-plugin-release',
     id: 'survey-js',
     version,
     channel: 'stable',
@@ -75,11 +75,11 @@ describe('resolveLatestCompatiblePlugin', () => {
 
 describe('official plugin resolves against the reconciled 0.1.x core', () => {
   // The registry core release is 0.1.0 and the official SurveyJS plugin declares
-  // compatibility selfhelp ">=0.1.0 <0.2.0" + pluginApi "0.1.0". The two MUST
+  // compatibility tpfwb ">=0.1.0 <0.2.0" + pluginApi "0.1.0". The two MUST
   // resolve together — the registry never mixes core and plugin version axes.
   const surveyJsOfficial = (): PluginRelease => ({
-    kind: 'selfhelp-plugin-release',
-    id: 'sh2-shp-survey-js',
+    kind: 'tpfwb-plugin-release',
+    id: 'tpfwb-pl-survey_js',
     version: '0.1.0',
     channel: 'stable',
     official: true,
@@ -96,7 +96,7 @@ describe('official plugin resolves against the reconciled 0.1.x core', () => {
       available: [surveyJsOfficial()],
     });
     expect(r.selected?.version).toBe('0.1.0');
-    expect(r.message).toMatch(/compatible with SelfHelp 0\.1\.0/);
+    expect(r.message).toMatch(/compatible with TPF Workbench 0\.1\.0/);
   });
 
   it('also resolves against a 0.1.x core patch backend', () => {
@@ -133,7 +133,7 @@ describe('evaluatePluginAgainstTargetCore (core-update preflight)', () => {
     expect(r.blocked).toBe(true);
     const updateOption = r.options.find((o) => o.type === 'update_plugin');
     expect(updateOption?.value).toBe('0.2.0');
-    expect(r.message).toMatch(/not compatible with SelfHelp 0\.2\.0/);
+    expect(r.message).toMatch(/not compatible with TPF Workbench 0\.2\.0/);
   });
 
   it('keeps a pinned older-but-compatible plugin valid across a core patch', () => {

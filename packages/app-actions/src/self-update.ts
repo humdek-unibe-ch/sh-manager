@@ -8,16 +8,16 @@
  * update for the detected runtime:
  *
  * - **docker** (the published image): pull the new image tags through the
- *   mounted Docker socket, then recreate the long-running `sh-manager-web`
+ *   mounted Docker socket, then recreate the long-running `tpfwb-manager-web`
  *   GUI container on the new image with its original ports/mounts/arguments
  *   (one-shot CLI containers pick the new image up on their next run).
  *   A container cannot replace ITSELF mid-process, so when the updater runs
- *   inside `sh-manager-web` it pulls and reports instead of self-killing.
+ *   inside `tpfwb-manager-web` it pulls and reports instead of self-killing.
  * - **source** (a git checkout): run `git pull --ff-only && npm ci &&
  *   npm run build` in the checkout.
  *
  * All process/Docker access is injected ({@link ExecLike}) so every path is
- * unit-testable offline. Both the CLI (`sh-manager self-update`) and the web
+ * unit-testable offline. Both the CLI (`tpfwb-manager self-update`) and the web
  * UI (`GET /api/manager/update-check`) surface the same check result.
  */
 import { execFile } from 'node:child_process';
@@ -28,11 +28,11 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import semver from 'semver';
 
-export const MANAGER_RELEASES_LATEST_URL = 'https://api.github.com/repos/humdek-unibe-ch/sh-manager/releases/latest';
-export const MANAGER_IMAGE = 'ghcr.io/humdek-unibe-ch/sh-manager';
-export const MANAGER_REPO_URL = 'https://github.com/humdek-unibe-ch/sh-manager';
+export const MANAGER_RELEASES_LATEST_URL = 'https://api.github.com/repos/humdek-unibe-ch/tpfwb-manager/releases/latest';
+export const MANAGER_IMAGE = 'ghcr.io/humdek-unibe-ch/tpfwb-manager';
+export const MANAGER_REPO_URL = 'https://github.com/humdek-unibe-ch/tpfwb-manager';
 /** Name the wrapper script gives the long-running GUI container. */
-export const WEB_CONTAINER_NAME = 'sh-manager-web';
+export const WEB_CONTAINER_NAME = 'tpfwb-manager-web';
 
 /** How this manager process is being run. */
 export type ManagerRuntime = 'docker' | 'source';
@@ -50,7 +50,7 @@ export interface SelfUpdateCheck {
   runtime: ManagerRuntime;
   /** Release page of the latest version (when known). */
   releaseUrl?: string;
-  /** What `sh-manager self-update` will do / the manual fallback commands. */
+  /** What `tpfwb-manager self-update` will do / the manual fallback commands. */
   instructions: string[];
   /** Human-readable reason when the latest version could not be determined. */
   error?: string;
@@ -61,12 +61,12 @@ export function selfUpdateInstructions(runtime: ManagerRuntime, latestVersion: s
   if (runtime === 'docker') {
     const tag = latestVersion ? `v${latestVersion}` : 'latest';
     return [
-      'sh-manager self-update   (pulls the new image and restarts the sh-manager-web GUI container)',
+      'tpfwb-manager self-update   (pulls the new image and restarts the tpfwb-manager-web GUI container)',
       `manual: docker pull ${MANAGER_IMAGE}:${tag} && docker pull ${MANAGER_IMAGE}:latest, then restart the GUI container`,
     ];
   }
   return [
-    'sh-manager self-update   (runs git pull --ff-only, npm ci, npm run build in the checkout)',
+    'tpfwb-manager self-update   (runs git pull --ff-only, npm ci, npm run build in the checkout)',
     'manual: git pull && npm ci && npm run build',
   ];
 }
@@ -108,7 +108,7 @@ export async function checkSelfUpdate(opts: SelfUpdateOptions): Promise<SelfUpda
 
   let body: unknown;
   try {
-    const res = await doFetch(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'sh-manager' } });
+    const res = await doFetch(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'tpfwb-manager' } });
     if (!res.ok) return unresolved(`Release feed returned HTTP ${res.status}.`);
     body = await res.json();
   } catch (err) {
@@ -134,7 +134,7 @@ export async function checkSelfUpdate(opts: SelfUpdateOptions): Promise<SelfUpda
 
 /** Renders the CLI output lines for a check result. */
 export function formatSelfUpdate(check: SelfUpdateCheck): string {
-  const lines: string[] = [`SelfHelp Manager ${check.currentVersion} (${check.runtime === 'docker' ? 'Docker image' : 'source checkout'})`];
+  const lines: string[] = [`TPF Workbench Manager ${check.currentVersion} (${check.runtime === 'docker' ? 'Docker image' : 'source checkout'})`];
   if (check.error) {
     lines.push(`Could not determine the latest release: ${check.error}`);
     lines.push(`Check ${MANAGER_REPO_URL}/releases manually.`);
@@ -178,7 +178,7 @@ export interface ApplySelfUpdateOptions {
   exec?: ExecLike;
   /** Manager image repository (default: the official GHCR image). */
   image?: string;
-  /** GUI container name (default: `sh-manager-web`, as created by the wrapper). */
+  /** GUI container name (default: `tpfwb-manager-web`, as created by the wrapper). */
   webContainerName?: string;
   /** Source checkout root for source-runtime updates (default: this repo). */
   repoRoot?: string;
@@ -195,7 +195,7 @@ export interface ApplySelfUpdateResult {
   applied: boolean;
   /** Ordered human-readable record of what ran. */
   steps: string[];
-  /** True when the `sh-manager-web` GUI container was recreated on the new image. */
+  /** True when the `tpfwb-manager-web` GUI container was recreated on the new image. */
   webRestarted: boolean;
   /** Set when the GUI container exists but was deliberately not (or could not be) restarted. */
   webRestartHint?: string;
@@ -281,7 +281,7 @@ export function webRunArgs(info: WebContainerInfo, name: string, newImage: strin
   // Only operator-intent env survives the recreate; everything else comes from
   // the (new) image itself.
   for (const e of info.env) {
-    if (e.startsWith('SHM_') || e.startsWith('SELFHELP_')) args.push('-e', e);
+    if (e.startsWith('TPFWB_MANAGER_') || e.startsWith('TPFWB_')) args.push('-e', e);
   }
   args.push(newImage, ...info.cmd);
   return args;
@@ -308,7 +308,7 @@ export async function applySelfUpdate(check: SelfUpdateCheck, opts: ApplySelfUpd
       applied: true,
       steps,
       webRestarted: false,
-      webRestartHint: 'Restart any running `sh-manager web` process to load the new version.',
+      webRestartHint: 'Restart any running `tpfwb-manager web` process to load the new version.',
     };
   }
 

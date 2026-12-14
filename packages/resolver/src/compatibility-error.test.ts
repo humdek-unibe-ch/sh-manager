@@ -5,14 +5,14 @@
  *
  * The compatibility error is a cross-repo contract: the SAME object is rendered
  * by the backend (`CompatibilityError::toArray()`), the shared SDK
- * (`@selfhelp/shared` `ICompatibilityError`), the frontend
- * (`IPluginCompatibilityError`), and the SelfHelp Manager (`@shm/resolver`
+ * (`@tpfwb/shared` `ICompatibilityError`), the frontend
+ * (`IPluginCompatibilityError`), and the TPF Workbench Manager (`@tpfwb/manager-resolver`
  * `CompatibilityError`). An operator must see the SAME fields no matter which
  * installer raised it. This test pins the canonical field set and proves the
  * Manager resolver emits exactly that shape when a plugin blocks a core update.
  */
 import { describe, expect, it } from 'vitest';
-import type { PluginRelease } from '@shm/schemas';
+import type { PluginRelease } from '@tpfwb/manager-schemas';
 import { evaluatePluginAgainstTargetCore, type CompatibilityError } from './plugins.js';
 
 /** The exact keys `CompatibilityError::toArray()` (backend) emits. Snake_case wire contract. */
@@ -28,7 +28,7 @@ const CANONICAL_KEYS = [
 
 function plugin(version: string, core: string, pluginApi = '0.1.0'): PluginRelease {
   return {
-    kind: 'selfhelp-plugin-release',
+    kind: 'tpfwb-plugin-release',
     id: 'survey-js',
     version,
     channel: 'stable',

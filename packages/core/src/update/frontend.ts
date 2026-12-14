@@ -6,9 +6,9 @@
  * apply -> pull -> recreate the frontend -> health, with a config rollback on
  * failure. No backup, no migrations, no maintenance window; volumes untouched.
  */
-import type { CoreRelease, FrontendRelease, ReleaseChannel, SecurityAdvisory } from '@shm/schemas';
-import { resolveFrontendUpdate } from '@shm/resolver';
-import { composeCommands, type ComposeRunner } from '@shm/docker';
+import type { CoreRelease, FrontendRelease, ReleaseChannel, SecurityAdvisory } from '@tpfwb/manager-schemas';
+import { resolveFrontendUpdate } from '@tpfwb/manager-resolver';
+import { composeCommands, type ComposeRunner } from '@tpfwb/manager-docker';
 import { isHealthy, type HealthReport } from '../health.js';
 import type { UpdateStatus } from './plan.js';
 import { emitStep, errMessage, type UpdateStepResult } from './shared.js';
@@ -175,7 +175,7 @@ export async function executeFrontendUpdate(
     await emitStep(steps, deps.onStep, { name: 'pull', status: 'done', detail: plan.targetFrontendVersion });
 
     // `up -d` recreates the frontend (new image) AND any app service whose env
-    // changed — notably the backend, which reads SELFHELP_FRONTEND_VERSION. A
+    // changed — notably the backend, which reads TPFWB_FRONTEND_VERSION. A
     // `--no-deps frontend` swap leaves the backend on the old version env, so
     // the CMS system page keeps reporting the previous frontend version even
     // though the container was swapped. Recreating refreshes that stamp.

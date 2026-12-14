@@ -44,10 +44,10 @@ describe('buildProxyCompose', () => {
   });
 
   it('declares the shared proxy network as external so compose reuses the manager-created one', () => {
-    // Regression: server init creates `selfhelp_proxy` via `docker network
+    // Regression: server init creates `tpfwb_proxy` via `docker network
     // create` (so it exists in local mode too) and then runs `docker compose
     // up -d` for the proxy. A non-external network declaration made compose try
-    // to OWN that pre-existing network and abort with "network selfhelp_proxy
+    // to OWN that pre-existing network and abort with "network tpfwb_proxy
     // was found but has incorrect label com.docker.compose.network set to ...".
     for (const mode of ['production', 'local'] as const) {
       const doc = buildProxyCompose(
@@ -63,10 +63,10 @@ describe('buildProxyCompose', () => {
     const doc = buildProxyCompose({
       mode: 'production',
       letsencryptEmail: 'ops@example.ch',
-      hostBindDir: '/run/desktop/mnt/host/d/selfhelp/proxy',
+      hostBindDir: '/run/desktop/mnt/host/d/tpfwb/proxy',
     });
     const traefik = (doc.services as { traefik: { volumes: string[] } }).traefik;
-    expect(traefik.volumes).toContain('/run/desktop/mnt/host/d/selfhelp/proxy/letsencrypt:/letsencrypt');
+    expect(traefik.volumes).toContain('/run/desktop/mnt/host/d/tpfwb/proxy/letsencrypt:/letsencrypt');
     expect(traefik.volumes).not.toContain('./letsencrypt:/letsencrypt');
   });
 

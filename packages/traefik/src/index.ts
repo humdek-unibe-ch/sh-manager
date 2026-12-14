@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Shared SelfHelp-managed Traefik reverse proxy. Exactly one proxy per server;
+ * Shared TPF Workbench-managed Traefik reverse proxy. Exactly one proxy per server;
  * it is the only shared runtime component between instances.
  *
  * Traefik mounts the Docker socket read-only to discover instance routing
- * labels. This is the proxy infrastructure container, not a SelfHelp instance
+ * labels. This is the proxy infrastructure container, not a TPF Workbench instance
  * runtime container, so the "no docker socket in runtime containers" rule
  * (enforced on instance compose docs) does not apply here.
  */
 import { stringify } from 'yaml';
 
-export const PROXY_NETWORK = 'selfhelp_proxy';
+export const PROXY_NETWORK = 'tpfwb_proxy';
 
 /**
  * Pinned Traefik image for the shared proxy.
@@ -68,7 +68,7 @@ export function buildProxyCompose(opts: ProxyComposeOptions): Record<string, unk
   }
 
   return {
-    name: 'selfhelp_proxy',
+    name: 'tpfwb_proxy',
     services: {
       traefik: {
         image: TRAEFIK_IMAGE,
@@ -85,7 +85,7 @@ export function buildProxyCompose(opts: ProxyComposeOptions): Record<string, unk
     // no proxy container runs) and referenced as `external` by every instance
     // compose. The proxy compose must declare it `external` too: otherwise
     // `docker compose up -d` tries to *own* a network it did not create and
-    // aborts with "network selfhelp_proxy was found but has incorrect label
+    // aborts with "network tpfwb_proxy was found but has incorrect label
     // com.docker.compose.network set to "" (expected: ...)".
     networks: { [network]: { external: true, name: network } },
   };

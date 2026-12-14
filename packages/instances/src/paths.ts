@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import path from 'node:path';
 
-export const DEFAULT_ROOT = '/opt/selfhelp';
+export const DEFAULT_ROOT = '/opt/tpfwb';
 
 export interface InstancePaths {
   dir: string;
@@ -20,7 +20,7 @@ export interface InstancePaths {
 }
 
 export function serverInventoryPath(root: string = DEFAULT_ROOT): string {
-  return path.join(root, 'selfhelp.server.json');
+  return path.join(root, 'tpfwb.server.json');
 }
 
 export function proxyDir(root: string = DEFAULT_ROOT): string {
@@ -38,8 +38,8 @@ export function instancePaths(instanceId: string, root: string = DEFAULT_ROOT): 
     composePath: path.join(dir, 'compose.yaml'),
     envPath: path.join(dir, '.env'),
     secretsDir: path.join(dir, 'secrets'),
-    manifestPath: path.join(dir, 'selfhelp.instance.json'),
-    lockPath: path.join(dir, 'selfhelp.lock.json'),
+    manifestPath: path.join(dir, 'tpfwb.instance.json'),
+    lockPath: path.join(dir, 'tpfwb.lock.json'),
     uploadsDir: path.join(dir, 'uploads'),
     pluginsDir: path.join(dir, 'plugins'),
     backupsDir: path.join(dir, 'backups'),

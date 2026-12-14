@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Mobile-preview-only update (plan + execute). The `selfhelp-mobile-preview`
+ * Mobile-preview-only update (plan + execute). The `tpfwb-mobile-preview`
  * image is released on the mobile repo's own tags, independently of the core,
  * and is a stateless front door (Expo web export + a thin `/cms-api` proxy to
  * the PRIVATE backend). So this is the lightweight path — a peer of the
@@ -9,13 +9,13 @@
  * `up -d` -> health, with a config rollback on failure. No backup, no
  * migrations, no maintenance window; volumes are never touched. The full
  * `up -d` is intentional: the backend reads the stamped
- * `SELFHELP_MOBILE_PREVIEW_VERSION` from the rewritten env file, so a
+ * `TPFWB_MOBILE_PREVIEW_VERSION` from the rewritten env file, so a
  * `--no-deps mobile-preview` swap leaves the CMS reporting the old preview
  * version even though Docker is already running the new image.
  */
-import type { MobilePreviewRelease, ReleaseChannel } from '@shm/schemas';
-import { resolveMobilePreviewUpdate } from '@shm/resolver';
-import { composeCommands, type ComposeRunner } from '@shm/docker';
+import type { MobilePreviewRelease, ReleaseChannel } from '@tpfwb/manager-schemas';
+import { resolveMobilePreviewUpdate } from '@tpfwb/manager-resolver';
+import { composeCommands, type ComposeRunner } from '@tpfwb/manager-docker';
 import { isHealthy, type HealthReport } from '../health.js';
 import type { UpdateStatus } from './plan.js';
 import { emitStep, errMessage, type UpdateStepResult } from './shared.js';
@@ -88,7 +88,7 @@ function buildMobilePreviewSteps(current: string, preview: MobilePreviewRelease)
     'snapshot the current compose/manifest/lock (for rollback)',
     `write new manifest + lock + compose (mobile preview ${current} -> ${preview.version})`,
     `pull mobile-preview image (${preview.version})`,
-    'recreate changed services (docker compose up -d) so the backend rereads SELFHELP_MOBILE_PREVIEW_VERSION',
+    'recreate changed services (docker compose up -d) so the backend rereads TPFWB_MOBILE_PREVIEW_VERSION',
     're-mount any installed plugins lost to a Symfony container recreate (no-op when none are installed)',
     'run health checks',
     'on failure: restore the previous config and recreate the previous containers',
@@ -173,7 +173,7 @@ export async function executeMobilePreviewUpdate(
     });
 
     // Pull only the preview image, then let Compose recreate changed services.
-    // The backend reads SELFHELP_MOBILE_PREVIEW_VERSION from the rewritten env,
+    // The backend reads TPFWB_MOBILE_PREVIEW_VERSION from the rewritten env,
     // so a `--no-deps mobile-preview` swap leaves the CMS on a stale version.
     await deps.runner.run(deps.instanceDir, composeCommands.upDetached());
     await emitStep(steps, deps.onStep, { name: 'up', status: 'done', detail: MOBILE_PREVIEW_UPDATE_SERVICE });

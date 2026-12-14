@@ -1,9 +1,9 @@
 {
-  "kind": "selfhelp-scheduler-release",
-  "id": "selfhelp-scheduler-0.1.0",
+  "kind": "tpfwb-scheduler-release",
+  "id": "tpfwb-scheduler-0.1.0",
   "version": "0.1.0",
   "channel": "stable",
-  "image": "ghcr.io/humdek-unibe-ch/selfhelp-scheduler:0.1.0",
+  "image": "ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.1.0",
   "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
   "builtFrom": {
     "coreVersion": "0.1.0"
@@ -12,8 +12,8 @@
     "requiredCoreRange": ">=0.1.0 <0.2.0"
   },
   "security": {
-    "signature": "dh6YK+AT0oKe2gBHWjEGifRUHrCSnESKrFqtLOhrqtgSh6I/xPgLeUoX0cfIYLLWhibuOJDva+HXT1Sa8DHeBg==",
-    "keyId": "selfhelp-dev-fixture",
-    "signedPayloadSha256": "sha256:79bff732ee5de6159d3e6c697cc53f1ba4a5835bfd199c5be8ad16729bd11881"
+    "signature": "rtbBgSdvjzc8jV8DUEwLaRNA6S/AhIcqT0jv8VIoD770VnT7bQUpljDrpTJb2E1hmRZOyFCaWIGCt+DeOTvVDg==",
+    "keyId": "tpfwb-dev-fixture",
+    "signedPayloadSha256": "sha256:8b7ab034149a3d36e32f1d2313680ed74b592952fe45206c8717cf34135f24d2"
   }
 }

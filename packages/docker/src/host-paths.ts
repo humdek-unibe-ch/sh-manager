@@ -8,7 +8,7 @@
  * (compose bind-mount sources, `docker run -v` backup mounts) is interpreted
  * by the ENGINE, not by the manager container. Historically that forced the
  * state folder to be mounted at the identical path on both sides
- * (`-v /opt/selfhelp:/opt/selfhelp`) — impossible to express nicely on
+ * (`-v /opt/tpfwb:/opt/tpfwb`) — impossible to express nicely on
  * Windows, where the engine lives in the Docker Desktop VM and host drives
  * appear under `/run/desktop/mnt/host/<drive>/…`.
  *
@@ -85,7 +85,7 @@ export function mappingFromMounts(root: string, mountsJson: string): HostPathMap
 }
 
 export interface EngineRootDiscoveryOptions {
-  /** State root as this process sees it (e.g. `/opt/selfhelp`). */
+  /** State root as this process sees it (e.g. `/opt/tpfwb`). */
   root: string;
   /** Env source (tests inject; defaults to process.env). */
   env?: Record<string, string | undefined>;
@@ -105,14 +105,14 @@ async function realInspectSelfMounts(): Promise<string> {
 /**
  * Discovers how the engine sees the state root.
  *
- * Order: `SELFHELP_ENGINE_ROOT` override (`off` disables translation), then —
+ * Order: `TPFWB_ENGINE_ROOT` override (`off` disables translation), then —
  * only when containerized — self-inspection through the Docker socket. Any
  * failure degrades to "no mapping", which preserves the long-standing
  * same-path-mount behaviour.
  */
 export async function discoverEngineRoot(opts: EngineRootDiscoveryOptions): Promise<HostPathMapping | undefined> {
   const env = opts.env ?? process.env;
-  const override = env.SELFHELP_ENGINE_ROOT;
+  const override = env.TPFWB_ENGINE_ROOT;
   if (override !== undefined && override !== '') {
     if (override === 'off') return undefined;
     if (normalizePath(override) === normalizePath(opts.root)) return undefined;

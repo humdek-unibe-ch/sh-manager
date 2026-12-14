@@ -4,7 +4,7 @@
  * Update planning + execution, split by concern behind this stable barrel:
  * `plan` (core dry-run), `execute` (core update), `frontend` (frontend-only
  * update), `mysql` (runtime images + major-upgrade gate) and the shared step
- * plumbing. Importers keep using `@shm/core` / `./update.js` unchanged.
+ * plumbing. Importers keep using `@tpfwb/manager-core` / `./update.js` unchanged.
  */
 export * from './update/shared.js';
 export * from './update/plan.js';

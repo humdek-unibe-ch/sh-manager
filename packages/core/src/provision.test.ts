@@ -43,7 +43,7 @@ describe('provisionInstance', () => {
       seed: vi.fn(async () => void calls.push('seed')),
       createAdmin: vi.fn(async () => {
         calls.push('admin');
-        return { created: true, detail: 'qa.admin@selfhelp.test' };
+        return { created: true, detail: 'qa.admin@tpfwb.test' };
       }),
       installPlugins: vi.fn(async () => {
         calls.push('plugins');
@@ -58,7 +58,7 @@ describe('provisionInstance', () => {
     const report = await provisionInstance({ instanceId: 'i1', version: '0.1.0' }, deps);
     expect(report.ok).toBe(true);
     expect(calls).toEqual(['wait_db', 'migrations', 'seed', 'admin', 'plugins', 'cache_warm', 'health']);
-    expect(report.steps.find((s) => s.name === 'admin')?.detail).toBe('qa.admin@selfhelp.test');
+    expect(report.steps.find((s) => s.name === 'admin')?.detail).toBe('qa.admin@tpfwb.test');
     expect(report.steps.find((s) => s.name === 'plugins')?.detail).toBe('surveyjs');
   });
 

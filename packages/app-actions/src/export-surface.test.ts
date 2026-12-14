@@ -6,7 +6,7 @@
  * `apps/cli/src/actions.ts` (and its sibling env/self-update/clients) is consumed
  * by name from the CLI (`bin.ts`), the web BFF (`apps/web/src/instances.ts`,
  * `main.ts`) and the e2e harness. The maintainability refactor splits this layer
- * into submodules and later relocates it into `@shm/app-actions`; this test pins
+ * into submodules and later relocates it into `@tpfwb/manager-app-actions`; this test pins
  * the exact set of runtime (value) exports so any drop/rename during the move
  * fails loudly instead of silently breaking a consumer. Type-only exports are
  * covered by `tsc` (consumers would not typecheck without them).

@@ -45,7 +45,7 @@ function fake(opts: FakeOptions = {}): { deps: PluginExecDeps; calls: RecordedCa
       if (joined.includes(`test -f ${PLUGIN_STATE_MARKER}`)) {
         return (opts.markerPresent ?? true) ? 'yes' : 'no';
       }
-      if (joined.includes('test -f ') && joined.includes('.shm-composer-state')) {
+      if (joined.includes('test -f ') && joined.includes('.tpfwb-manager-composer-state')) {
         return (opts.snapshotPresent ?? false) ? 'yes' : 'no';
       }
       if (joined.includes('test -d ') && joined.includes('installed/backend/package')) {
@@ -65,12 +65,12 @@ function fake(opts: FakeOptions = {}): { deps: PluginExecDeps; calls: RecordedCa
 
 const installOp: PendingPluginOperation = {
   operationId: 7,
-  pluginId: 'sh2-shp-survey-js',
+  pluginId: 'tpfwb-pl-survey_js',
   type: 'install',
-  package: 'humdek/sh2-shp-survey-js',
+  package: 'humdek/tpfwb-pl-survey_js',
   version: '0.2.22',
-  repository: { type: 'vcs', url: 'https://github.com/humdek-unibe-ch/sh2-shp-survey-js.git' },
-  archiveStagingDir: '/app/var/plugins/sh2-shp-survey-js-0.2.22/staging',
+  repository: { type: 'vcs', url: 'https://github.com/humdek-unibe-ch/tpfwb-pl-survey_js.git' },
+  archiveStagingDir: '/app/var/plugins/tpfwb-pl-survey_js-0.2.22/staging',
 };
 
 describe('finalizePluginOperations', () => {
@@ -79,7 +79,7 @@ describe('finalizePluginOperations', () => {
     const report = await finalizePluginOperations({ operations: [installOp], coreVersion: '0.4.2' }, deps);
 
     expect(report.outcomes).toEqual([
-      { operationId: 7, pluginId: 'sh2-shp-survey-js', type: 'install', status: 'done' },
+      { operationId: 7, pluginId: 'tpfwb-pl-survey_js', type: 'install', status: 'done' },
     ]);
     expect(report.restarted).toBe(true);
 
@@ -93,11 +93,11 @@ describe('finalizePluginOperations', () => {
 
     const backendCmds = calls.filter((c) => c.service === 'backend').map((c) => c.cmd);
     const gitIdx = backendCmds.findIndex((c) => c.includes('command -v git'));
-    const repoIdx = backendCmds.findIndex((c) => c.startsWith('composer config repositories.shm-sh2-shp-survey-js'));
-    const requireIdx = backendCmds.findIndex((c) => c.startsWith('composer require humdek/sh2-shp-survey-js:0.2.22'));
-    const promoteIdx = backendCmds.findIndex((c) => c.includes('/app/public/plugin-artifacts/sh2-shp-survey-js-0.2.22'));
-    const finalizeIdx = backendCmds.findIndex((c) => c.includes('selfhelp:plugin:run-operation 7'));
-    const enableIdx = backendCmds.findIndex((c) => c.includes('selfhelp:plugin:enable sh2-shp-survey-js'));
+    const repoIdx = backendCmds.findIndex((c) => c.startsWith('composer config repositories.tpfwb-manager-tpfwb-pl-survey_js'));
+    const requireIdx = backendCmds.findIndex((c) => c.startsWith('composer require humdek/tpfwb-pl-survey_js:0.2.22'));
+    const promoteIdx = backendCmds.findIndex((c) => c.includes('/app/public/plugin-artifacts/tpfwb-pl-survey_js-0.2.22'));
+    const finalizeIdx = backendCmds.findIndex((c) => c.includes('tpfwb:plugin:run-operation 7'));
+    const enableIdx = backendCmds.findIndex((c) => c.includes('tpfwb:plugin:enable tpfwb-pl-survey_js'));
     const snapshotIdx = backendCmds.findIndex((c) => c.includes('tar -cf'));
     expect(gitIdx).toBeGreaterThanOrEqual(0);
     expect(repoIdx).toBeGreaterThan(gitIdx);
@@ -106,7 +106,7 @@ describe('finalizePluginOperations', () => {
     // promoted to the public web dir BEFORE finalize, so the plugin row never
     // exists without its importable frontend bundle.
     expect(promoteIdx).toBeGreaterThan(requireIdx);
-    expect(backendCmds[promoteIdx]).toContain('/app/var/plugins/sh2-shp-survey-js-0.2.22/staging');
+    expect(backendCmds[promoteIdx]).toContain('/app/var/plugins/tpfwb-pl-survey_js-0.2.22/staging');
     expect(finalizeIdx).toBeGreaterThan(promoteIdx);
     expect(enableIdx).toBeGreaterThan(finalizeIdx);
     expect(snapshotIdx).toBeGreaterThan(enableIdx);
@@ -175,9 +175,9 @@ describe('finalizePluginOperations', () => {
   it('uses composer remove for uninstalls and tolerates an already-removed package', async () => {
     const uninstall: PendingPluginOperation = {
       operationId: 9,
-      pluginId: 'sh2-shp-survey-js',
+      pluginId: 'tpfwb-pl-survey_js',
       type: 'uninstall',
-      package: 'humdek/sh2-shp-survey-js',
+      package: 'humdek/tpfwb-pl-survey_js',
       version: null,
       repository: null,
     };
@@ -186,17 +186,17 @@ describe('finalizePluginOperations', () => {
 
     // The remove failure is tolerated; finalize is the authoritative cleanup.
     expect(report.outcomes[0]).toMatchObject({ operationId: 9, type: 'uninstall', status: 'done' });
-    expect(calls.some((c) => c.cmd.includes('selfhelp:plugin:run-operation 9'))).toBe(true);
+    expect(calls.some((c) => c.cmd.includes('tpfwb:plugin:run-operation 9'))).toBe(true);
     // No enable for uninstalls.
-    expect(calls.some((c) => c.cmd.includes('selfhelp:plugin:enable'))).toBe(false);
+    expect(calls.some((c) => c.cmd.includes('tpfwb:plugin:enable'))).toBe(false);
   });
 
   it('treats a purge like an uninstall on the composer side (remove + finalize, never enable)', async () => {
     const purge: PendingPluginOperation = {
       operationId: 11,
-      pluginId: 'sh2-shp-survey-js',
+      pluginId: 'tpfwb-pl-survey_js',
       type: 'purge',
-      package: 'humdek/sh2-shp-survey-js',
+      package: 'humdek/tpfwb-pl-survey_js',
       version: null,
       repository: null,
     };
@@ -205,11 +205,11 @@ describe('finalizePluginOperations', () => {
 
     expect(report.outcomes[0]).toMatchObject({ operationId: 11, type: 'purge', status: 'done' });
     // Composer REMOVE (not require) — a purge must never try to install.
-    expect(calls.some((c) => c.cmd.startsWith('composer remove humdek/sh2-shp-survey-js'))).toBe(true);
+    expect(calls.some((c) => c.cmd.startsWith('composer remove humdek/tpfwb-pl-survey_js'))).toBe(true);
     expect(calls.some((c) => c.cmd.startsWith('composer require'))).toBe(false);
-    expect(calls.some((c) => c.cmd.includes('selfhelp:plugin:run-operation 11'))).toBe(true);
+    expect(calls.some((c) => c.cmd.includes('tpfwb:plugin:run-operation 11'))).toBe(true);
     // Purge removes; it must never enable the plugin.
-    expect(calls.some((c) => c.cmd.includes('selfhelp:plugin:enable'))).toBe(false);
+    expect(calls.some((c) => c.cmd.includes('tpfwb:plugin:enable'))).toBe(false);
   });
 
   it('stops at the first failed operation, cancels it in the CMS, and does not restart when nothing finalized', async () => {
@@ -222,21 +222,21 @@ describe('finalizePluginOperations', () => {
     expect(report.restarted).toBe(false);
     // The row leaves `running` so the poller does not re-fail it every tick;
     // the operator retries deliberately from the CMS plugins page.
-    expect(calls.some((c) => c.cmd.includes('selfhelp:plugin:cancel-operation 7'))).toBe(true);
+    expect(calls.some((c) => c.cmd.includes('tpfwb:plugin:cancel-operation 7'))).toBe(true);
     // Second operation never attempted; no snapshot/sync/restart of a broken state.
     expect(calls.some((c) => c.cmd.includes('humdek/other'))).toBe(false);
     expect(calls.some((c) => c.cmd.includes('tar -cf'))).toBe(false);
     expect(restarts).toEqual([]);
   });
 
-  it('self-heals a half-finalized operation (duplicate entry) via selfhelp:plugin:repair', async () => {
+  it('self-heals a half-finalized operation (duplicate entry) via tpfwb:plugin:repair', async () => {
     const { deps, calls } = fake({
-      failMatching: { pattern: /run-operation 7/, message: "SQLSTATE[23000]: Duplicate entry 'sh2-shp-survey-js'" },
+      failMatching: { pattern: /run-operation 7/, message: "SQLSTATE[23000]: Duplicate entry 'tpfwb-pl-survey_js'" },
     });
     const report = await finalizePluginOperations({ operations: [installOp], coreVersion: '0.4.2' }, deps);
 
     expect(report.outcomes[0]).toMatchObject({ operationId: 7, status: 'done' });
-    expect(calls.some((c) => c.service === 'backend' && c.cmd.includes('selfhelp:plugin:repair'))).toBe(true);
+    expect(calls.some((c) => c.service === 'backend' && c.cmd.includes('tpfwb:plugin:repair'))).toBe(true);
   });
 
   it('restores the previous snapshot into the backend first when a recreate wiped its state', async () => {
@@ -265,11 +265,11 @@ describe('finalizePluginOperations', () => {
 describe('reinstallPluginsForCore', () => {
   const installed: InstalledPluginRecord[] = [
     {
-      pluginId: 'sh2-shp-survey-js',
+      pluginId: 'tpfwb-pl-survey_js',
       version: '0.2.22',
       enabled: true,
-      package: 'humdek/sh2-shp-survey-js',
-      repository: { type: 'vcs', url: 'https://github.com/humdek-unibe-ch/sh2-shp-survey-js.git' },
+      package: 'humdek/tpfwb-pl-survey_js',
+      repository: { type: 'vcs', url: 'https://github.com/humdek-unibe-ch/tpfwb-pl-survey_js.git' },
     },
   ];
 
@@ -277,10 +277,10 @@ describe('reinstallPluginsForCore', () => {
     const { deps, calls, restarts } = fake();
     const res = await reinstallPluginsForCore({ plugins: installed, coreVersion: '0.5.0' }, deps);
 
-    expect(res).toEqual({ reinstalled: ['sh2-shp-survey-js'], restarted: true });
+    expect(res).toEqual({ reinstalled: ['tpfwb-pl-survey_js'], restarted: true });
     const backendCmds = calls.filter((c) => c.service === 'backend').map((c) => c.cmd);
-    const requireIdx = backendCmds.findIndex((c) => c.startsWith('composer require humdek/sh2-shp-survey-js:0.2.22'));
-    const repairIdx = backendCmds.findIndex((c) => c.includes('selfhelp:plugin:repair'));
+    const requireIdx = backendCmds.findIndex((c) => c.startsWith('composer require humdek/tpfwb-pl-survey_js:0.2.22'));
+    const repairIdx = backendCmds.findIndex((c) => c.includes('tpfwb:plugin:repair'));
     const snapshotIdx = backendCmds.findIndex((c) => c.includes('tar -cf'));
     expect(requireIdx).toBeGreaterThanOrEqual(0);
     expect(repairIdx).toBeGreaterThan(requireIdx);
@@ -314,7 +314,7 @@ describe('reinstallPluginsForCore', () => {
     const res = await reinstallPluginsForCore({ plugins: archivePlugin, coreVersion: '0.5.0' }, deps);
 
     expect(res.reinstalled).toEqual(['qa-archive-plugin']);
-    const repoConfig = calls.find((c) => c.cmd.startsWith('composer config repositories.shm-qa-archive-plugin'));
+    const repoConfig = calls.find((c) => c.cmd.startsWith('composer config repositories.tpfwb-manager-qa-archive-plugin'));
     expect(repoConfig?.cmd).toContain('"type":"path"');
     expect(repoConfig?.cmd).toContain('/app/var/plugins/qa-archive-plugin-1.2.0/installed/backend/package');
     expect(calls.some((c) => c.cmd.startsWith('composer require humdek/qa-archive-plugin:1.2.0'))).toBe(true);
@@ -329,7 +329,7 @@ describe('reinstallPluginsForCore', () => {
 
     // No repo registered — composer resolves from its default channels (and a
     // failure surfaces through the update flow's normal rollback).
-    expect(calls.some((c) => c.cmd.startsWith('composer config repositories.shm-qa-orphan-plugin'))).toBe(false);
+    expect(calls.some((c) => c.cmd.startsWith('composer config repositories.tpfwb-manager-qa-orphan-plugin'))).toBe(false);
     expect(calls.some((c) => c.cmd.startsWith('composer require humdek/qa-orphan-plugin:2.0.0'))).toBe(true);
   });
 });

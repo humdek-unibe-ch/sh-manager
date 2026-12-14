@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { InstanceImages } from '@shm/schemas';
+import type { InstanceImages } from '@tpfwb/manager-schemas';
 import {
   buildInstanceCompose,
   composeProjectName,
@@ -35,8 +35,8 @@ describe('buildInstanceCompose (production)', () => {
   const doc = buildInstanceCompose(prodSpec);
 
   it('uses a unique compose project name', () => {
-    expect(doc.name).toBe('selfhelp_website1');
-    expect(composeProjectName('website1')).toBe('selfhelp_website1');
+    expect(doc.name).toBe('tpfwb_website1');
+    expect(composeProjectName('website1')).toBe('tpfwb_website1');
   });
 
   it('includes every required per-instance service incl. a scheduler', () => {
@@ -47,8 +47,8 @@ describe('buildInstanceCompose (production)', () => {
   });
 
   it('attaches only edge-routed services (frontend, mercure) to the shared proxy network', () => {
-    expect(svc(doc, 'frontend').networks).toContain('selfhelp_proxy');
-    expect(svc(doc, 'mercure').networks).toContain('selfhelp_proxy');
+    expect(svc(doc, 'frontend').networks).toContain('tpfwb_proxy');
+    expect(svc(doc, 'mercure').networks).toContain('tpfwb_proxy');
     for (const name of ['backend', 'worker', 'scheduler', 'mysql', 'redis']) {
       expect(svc(doc, name).networks).toEqual(['instance']);
     }
@@ -69,7 +69,7 @@ describe('buildInstanceCompose (production)', () => {
   it('keeps MySQL data in a per-instance persistent volume', () => {
     expect(svc(doc, 'mysql').volumes).toContain('mysql_data:/var/lib/mysql');
     const volumes = doc.volumes as Record<string, { name: string }>;
-    expect(volumes.mysql_data!.name).toBe('selfhelp_website1_mysql_data');
+    expect(volumes.mysql_data!.name).toBe('tpfwb_website1_mysql_data');
   });
 
   it('trusts function creators so the baseline migration can install routines as the app user', () => {
@@ -165,10 +165,10 @@ describe('buildInstanceCompose (production)', () => {
   it('declares per-instance named volumes for uploads + both plugin-artifact paths', () => {
     const volumes = doc.volumes as Record<string, { name: string }>;
     expect(volumes.uploads).toBeUndefined();
-    expect(volumes.plugin_artifacts!.name).toBe('selfhelp_website1_plugin_artifacts');
-    expect(volumes.plugin_artifacts_public!.name).toBe('selfhelp_website1_plugin_artifacts_public');
-    expect(volumes.form_files!.name).toBe('selfhelp_website1_form_files');
-    expect(volumes.assets!.name).toBe('selfhelp_website1_assets');
+    expect(volumes.plugin_artifacts!.name).toBe('tpfwb_website1_plugin_artifacts');
+    expect(volumes.plugin_artifacts_public!.name).toBe('tpfwb_website1_plugin_artifacts_public');
+    expect(volumes.form_files!.name).toBe('tpfwb_website1_form_files');
+    expect(volumes.assets!.name).toBe('tpfwb_website1_assets');
   });
 
   it('hands the data volumes to www-data before any Symfony service starts', () => {
@@ -244,7 +244,7 @@ describe('buildInstanceCompose (production)', () => {
 
   it('serialises to YAML', () => {
     const yaml = generateInstanceComposeYaml(prodSpec);
-    expect(yaml).toContain('selfhelp_website1');
+    expect(yaml).toContain('tpfwb_website1');
     expect(yaml).toContain('mercure');
   });
 });
@@ -270,7 +270,7 @@ describe('buildInstanceCompose (local)', () => {
 
   it('still isolates networks/volumes per instance', () => {
     const volumes = doc.volumes as Record<string, { name: string }>;
-    expect(volumes.mysql_data!.name).toBe('selfhelp_localtest_mysql_data');
+    expect(volumes.mysql_data!.name).toBe('tpfwb_localtest_mysql_data');
     expect(findProxyNetworkViolations(doc)).toHaveLength(0);
   });
 });
@@ -279,7 +279,7 @@ describe('engine-side bind sources (hostBindDir)', () => {
   // Docker Desktop / non-default mounts: the engine sees the state folder at a
   // different path than the manager container, so bind sources must be emitted
   // absolute from the ENGINE's point of view.
-  const engineDir = '/run/desktop/mnt/host/d/selfhelp/instances/website1';
+  const engineDir = '/run/desktop/mnt/host/d/tpfwb/instances/website1';
   const doc = buildInstanceCompose({ ...prodSpec, hostBindDir: engineDir });
 
   it('emits the JWT bind absolute for the engine on every Symfony service', () => {
@@ -311,7 +311,7 @@ describe('engine-side bind sources (hostBindDir)', () => {
 describe('optional mobile-preview service', () => {
   const previewImages: InstanceImages = {
     ...images,
-    mobilePreview: 'ghcr.io/x/selfhelp-mobile-preview:0.2.0@sha256:m',
+    mobilePreview: 'ghcr.io/x/tpfwb-mobile-preview:0.2.0@sha256:m',
   };
 
   it('is omitted entirely when the instance did not opt in', () => {
@@ -343,7 +343,7 @@ describe('optional mobile-preview service', () => {
     });
 
     it('attaches to the proxy network yet still passes the edge-only guard', () => {
-      expect(svc(doc, 'mobile-preview').networks).toEqual(['instance', 'selfhelp_proxy']);
+      expect(svc(doc, 'mobile-preview').networks).toEqual(['instance', 'tpfwb_proxy']);
       expect(findProxyNetworkViolations(doc)).toHaveLength(0);
       expect(() => assertComposeSafe(doc)).not.toThrow();
     });
@@ -352,8 +352,8 @@ describe('optional mobile-preview service', () => {
       const preview = svc(doc, 'mobile-preview');
       expect(preview.environment).toEqual({
         PORT: '8080',
-        SELFHELP_PREVIEW_BASE_URL: '/mobile-preview',
-        SELFHELP_BACKEND_INTERNAL_URL: 'http://backend:8080',
+        TPFWB_PREVIEW_BASE_URL: '/mobile-preview',
+        TPFWB_BACKEND_INTERNAL_URL: 'http://backend:8080',
       });
       // No env_file: the preview must never read .env / secrets.env.
       expect(preview.env_file).toBeUndefined();

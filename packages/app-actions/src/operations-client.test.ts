@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it, vi } from 'vitest';
-import { CrossInstanceError } from '@shm/core';
-import { RecordingComposeRunner } from '@shm/docker';
+import { CrossInstanceError } from '@tpfwb/manager-core';
+import { RecordingComposeRunner } from '@tpfwb/manager-docker';
 import { ComposeExecBackendOperationsClient, HttpBackendOperationsClient } from './operations-client.js';
 
 interface Captured {
@@ -52,7 +52,7 @@ describe('HttpBackendOperationsClient', () => {
     expect(captured[0]?.url).toBe('http://backend.internal:8080/cms-api/v1/manager/system/update/pending');
     const headers = captured[0]?.init?.headers as Record<string, string>;
     expect(headers.Authorization).toBe('Bearer tok-secret');
-    expect(headers['X-SelfHelp-Instance']).toBe('inst-a');
+    expect(headers['X-TPF Workbench-Instance']).toBe('inst-a');
     expect(op).toMatchObject({ operationId: 'op_9', targetVersion: '8.0.1', acceptedMigrationRisk: true });
   });
 
@@ -126,7 +126,7 @@ describe('HttpBackendOperationsClient', () => {
 });
 
 describe('ComposeExecBackendOperationsClient', () => {
-  const INSTANCE_DIR = '/opt/selfhelp/instances/inst-a';
+  const INSTANCE_DIR = '/opt/tpfwb/instances/inst-a';
 
   function execClient(respond: (args: string[]) => { stdout: string }) {
     const runner = new RecordingComposeRunner((args) => ({ ...respond(args), stderr: '' }));

@@ -4,17 +4,17 @@ import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { CoreRelease, FrontendRelease } from '@shm/schemas';
-import { RecordingComposeRunner } from '@shm/docker';
-import { InventoryStore, LockStore, ManifestStore, type InstanceSecrets } from '@shm/instances';
+import type { CoreRelease, FrontendRelease } from '@tpfwb/manager-schemas';
+import { RecordingComposeRunner } from '@tpfwb/manager-docker';
+import { InventoryStore, LockStore, ManifestStore, type InstanceSecrets } from '@tpfwb/manager-instances';
 import { buildInstanceInstallArtifacts, buildServerBootstrap, installInstance } from './bootstrap.js';
 
 // Deterministic secrets so install tests stay fast (real generation is covered
 // by secrets.test.ts; RSA keygen would otherwise dominate the suite runtime).
 const fakeSecrets: InstanceSecrets = {
   appSecret: 'a'.repeat(64),
-  databaseName: 'selfhelp',
-  databaseUser: 'selfhelp',
+  databaseName: 'tpfwb',
+  databaseUser: 'tpfwb',
   databasePassword: 'db-password-value',
   databaseRootPassword: 'db-root-password-value',
   redisPassword: 'redis-password-value',
@@ -27,33 +27,33 @@ const fakeSecrets: InstanceSecrets = {
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-core-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-core-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
 const core: CoreRelease = {
-  kind: 'selfhelp-core-release',
-  id: 'selfhelp-core-1.5.0',
+  kind: 'tpfwb-core-release',
+  id: 'tpfwb-core-1.5.0',
   version: '1.5.0',
   channel: 'stable',
   releasedAt: '2026-06-01T00:00:00Z',
   minimumDirectUpgradeFrom: '1.0.0',
   pluginApiVersion: '2.1',
-  backend: { image: 'ghcr.io/selfhelp/backend:1.5.0', digest: 'sha256:b' },
-  worker: { image: 'ghcr.io/selfhelp/worker:1.5.0', digest: 'sha256:w' },
-  scheduler: { image: 'ghcr.io/selfhelp/scheduler:1.5.0', digest: 'sha256:s' },
+  backend: { image: 'ghcr.io/tpfwb/backend:1.5.0', digest: 'sha256:b' },
+  worker: { image: 'ghcr.io/tpfwb/worker:1.5.0', digest: 'sha256:w' },
+  scheduler: { image: 'ghcr.io/tpfwb/scheduler:1.5.0', digest: 'sha256:s' },
   frontendCompatibility: { requiredFrontendRange: '>=1.5.0 <1.6.0' },
   database: { migrationRange: 'Version20260605081254', destructive: false, requiresBackup: true, manualConfirmationRequired: false },
   security: { signature: 'sig', keyId: 'official-2026', signedPayloadSha256: 'sha256:p' },
 };
 const frontend: FrontendRelease = {
-  kind: 'selfhelp-frontend-release',
-  id: 'selfhelp-frontend-1.5.0',
+  kind: 'tpfwb-frontend-release',
+  id: 'tpfwb-frontend-1.5.0',
   version: '1.5.0',
   channel: 'stable',
-  image: 'ghcr.io/selfhelp/frontend:1.5.0',
+  image: 'ghcr.io/tpfwb/frontend:1.5.0',
   digest: 'sha256:f',
   backendCompatibility: { requiredCoreRange: '>=1.5.0 <1.6.0', requiredApiVersion: '2.1' },
   security: { signature: 'sig', keyId: 'official-2026' },
@@ -68,7 +68,7 @@ function installInput(mode: 'production' | 'local') {
     localPort: mode === 'local' ? 3001 : undefined,
     root,
     managerVersion: '0.1.0',
-    registry: { id: 'selfhelp-official', url: 'https://registry.example/', metadataSha256: 'sha256:idx' },
+    registry: { id: 'tpfwb-official', url: 'https://registry.example/', metadataSha256: 'sha256:idx' },
     core,
     frontend,
     services: {
@@ -87,11 +87,11 @@ describe('buildServerBootstrap', () => {
   it('builds a proxy compose + inventory skeleton', () => {
     const b = buildServerBootstrap({ serverId: 's1', managerVersion: '0.1.0', mode: 'production', root, letsencryptEmail: 'ops@example.ch' });
     expect(b.proxyComposeYaml).toContain('traefik');
-    expect(b.inventory.proxy.network).toBe('selfhelp_proxy');
+    expect(b.inventory.proxy.network).toBe('tpfwb_proxy');
     expect(b.inventory.instances).toHaveLength(0);
   });
   it('emits the Let\'s Encrypt bind engine-side when the engine sees the root elsewhere', () => {
-    const engineRoot = '/run/desktop/mnt/host/d/selfhelp';
+    const engineRoot = '/run/desktop/mnt/host/d/tpfwb';
     const b = buildServerBootstrap({
       serverId: 's1',
       managerVersion: '0.1.0',
@@ -108,8 +108,8 @@ describe('buildServerBootstrap', () => {
 describe('buildInstanceInstallArtifacts', () => {
   it('builds a valid manifest + lock with correct images/versions', () => {
     const a = buildInstanceInstallArtifacts(installInput('production'));
-    expect(a.manifest.versions.selfhelp).toBe('1.5.0');
-    expect(a.manifest.images.frontend).toBe('ghcr.io/selfhelp/frontend:1.5.0');
+    expect(a.manifest.versions.tpfwb).toBe('1.5.0');
+    expect(a.manifest.images.frontend).toBe('ghcr.io/tpfwb/frontend:1.5.0');
     expect(a.lock.core.backendImageDigest).toBe('sha256:b');
     expect(a.lock.core.migrationVersion).toBe('Version20260605081254');
   });
@@ -128,7 +128,7 @@ describe('buildInstanceInstallArtifacts', () => {
 
   it('only routes the frontend through the proxy (compose)', () => {
     const a = buildInstanceInstallArtifacts(installInput('production'));
-    expect(a.composeYaml).toContain('selfhelp_proxy');
+    expect(a.composeYaml).toContain('tpfwb_proxy');
     expect(a.composeYaml).toContain('traefik.enable=true');
   });
 
@@ -162,7 +162,7 @@ describe('buildInstanceInstallArtifacts', () => {
   // at a different path than the manager container, so compose bind sources
   // must be absolute from the ENGINE's point of view.
   it('emits engine-side bind sources when the engine sees the root elsewhere', () => {
-    const engineRoot = '/run/desktop/mnt/host/d/selfhelp';
+    const engineRoot = '/run/desktop/mnt/host/d/tpfwb';
     const a = buildInstanceInstallArtifacts({ ...installInput('production'), engineRoot });
     expect(a.composeYaml).toContain(`${engineRoot}/instances/website1/secrets/jwt:/app/config/jwt:ro`);
     expect(a.composeYaml).not.toContain('./secrets/jwt');
@@ -182,7 +182,7 @@ describe('installInstance', () => {
     const inventory = await new InventoryStore(root).read();
     expect(manifest.instanceId).toBe('website1');
     expect(lock.core.version).toBe('1.5.0');
-    expect(inventory.instances[0]?.composeProject).toBe('selfhelp_website1');
+    expect(inventory.instances[0]?.composeProject).toBe('tpfwb_website1');
 
     const compose = await readFile(path.join(root, 'instances', 'website1', 'compose.yaml'), 'utf8');
     expect(compose).toContain('mysql_data');
@@ -201,13 +201,13 @@ describe('installInstance', () => {
     expect(jwtPrivate).toContain('PRIVATE KEY');
 
     // No artifact that is committed/inventoried may contain a raw secret value.
-    for (const file of ['selfhelp.instance.json', 'selfhelp.lock.json', 'README.md', '.env']) {
+    for (const file of ['tpfwb.instance.json', 'tpfwb.lock.json', 'README.md', '.env']) {
       const text = await readFile(path.join(dir, file), 'utf8');
       expect(text).not.toContain(fakeSecrets.appSecret);
       expect(text).not.toContain(fakeSecrets.databasePassword);
       expect(text).not.toContain(fakeSecrets.jwtPassphrase);
     }
-    const inventory = await readFile(path.join(root, 'selfhelp.server.json'), 'utf8');
+    const inventory = await readFile(path.join(root, 'tpfwb.server.json'), 'utf8');
     expect(inventory).not.toContain(fakeSecrets.appSecret);
   });
 

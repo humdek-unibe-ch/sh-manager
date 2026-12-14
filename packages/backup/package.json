@@ -1,5 +1,5 @@
 {
-  "name": "@shm/backup",
+  "name": "@tpfwb/manager-backup",
   "version": "0.1.0",
   "private": true,
   "type": "module",

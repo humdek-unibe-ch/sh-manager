@@ -22,18 +22,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import nacl from 'tweetnacl';
-import type { TrustedKeysFile } from '@shm/schemas';
-import { RecordingComposeRunner, type ComposeResult } from '@shm/docker';
-import { canonicalize, sha256Hex, type Fetcher, type FetchResponse } from '@shm/registry';
-import { LockStore, ManifestStore } from '@shm/instances';
+import type { TrustedKeysFile } from '@tpfwb/manager-schemas';
+import { RecordingComposeRunner, type ComposeResult } from '@tpfwb/manager-docker';
+import { canonicalize, sha256Hex, type Fetcher, type FetchResponse } from '@tpfwb/manager-registry';
+import { LockStore, ManifestStore } from '@tpfwb/manager-instances';
 import type { ActionDeps } from './actions.js';
 import { instanceFrontendUpdate, instanceInstall, serverInit } from './actions.js';
 
 const examplesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'packages', 'schemas', 'examples');
 const readExample = (n: string): Promise<string> => readFile(path.join(examplesDir, n), 'utf8');
 
-const DEV_KEY_ID = 'selfhelp-dev-fixture';
-const devSeed = createHash('sha256').update('selfhelp-dev-registry-signing-key-v1').digest();
+const DEV_KEY_ID = 'tpfwb-dev-fixture';
+const devSeed = createHash('sha256').update('tpfwb-dev-registry-signing-key-v1').digest();
 const devKeyPair = nacl.sign.keyPair.fromSeed(new Uint8Array(devSeed));
 
 /** Sign a release body (without its `security` block) with the dev key. */
@@ -56,7 +56,7 @@ class FixtureFetcher implements Fetcher {
   }
 }
 
-const REGISTRY_URL = 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/';
+const REGISTRY_URL = 'https://humdek-unibe-ch.github.io/tpfwb-registry/';
 
 interface FrontendSpec {
   version: string;
@@ -67,13 +67,13 @@ interface FrontendSpec {
 async function mintFrontend(spec: FrontendSpec): Promise<{ filename: string; body: string; ref: Record<string, string> }> {
   const base = JSON.parse(await readExample('frontend-release.json')) as Record<string, unknown> & { security?: unknown };
   const { security: _drop, ...body } = base;
-  body.id = `selfhelp-frontend-${spec.version}`;
+  body.id = `tpfwb-frontend-${spec.version}`;
   body.version = spec.version;
-  body.image = `ghcr.io/humdek-unibe-ch/selfhelp-frontend:${spec.version}`;
+  body.image = `ghcr.io/humdek-unibe-ch/tpfwb-frontend:${spec.version}`;
   body.digest = `sha256:${createHash('sha256').update(`frontend-${spec.version}`).digest('hex')}`;
   body.backendCompatibility = { requiredCoreRange: spec.requiredCoreRange, requiredApiVersion: '0.1.0' };
   const signed = JSON.stringify({ ...body, security: sign(body) });
-  const filename = `selfhelp-frontend-${spec.version}.json`;
+  const filename = `tpfwb-frontend-${spec.version}.json`;
   return {
     filename,
     body: signed,
@@ -95,9 +95,9 @@ async function buildRegistry(opts: { includeCore010: boolean; frontends: Fronten
     requiresManager: '>=0.1.0',
     publishedAt: '2026-06-05T12:00:00Z',
     baseUrl: REGISTRY_URL,
-    publisher: { name: 'SelfHelp (University of Bern)', url: 'https://www.unibe.ch/' },
+    publisher: { name: 'TPF Workbench (University of Bern)', url: 'https://www.unibe.ch/' },
     core: opts.includeCore010
-      ? [{ id: 'selfhelp-core-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/core/selfhelp-core-0.1.0.json' }]
+      ? [{ id: 'tpfwb-core-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/core/tpfwb-core-0.1.0.json' }]
       : [],
     frontend: minted.map((m) => m.ref),
     scheduler: [],
@@ -108,7 +108,7 @@ async function buildRegistry(opts: { includeCore010: boolean; frontends: Fronten
 
   const map: Record<string, string> = {
     'registry.json': JSON.stringify(index),
-    'selfhelp-core-0.1.0.json': core010,
+    'tpfwb-core-0.1.0.json': core010,
   };
   for (const m of minted) map[m.filename] = m.body;
   return map;
@@ -118,7 +118,7 @@ let root: string;
 let trustedKeys: TrustedKeysFile;
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-feupd-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-feupd-'));
   trustedKeys = JSON.parse(await readExample('trusted-keys.json')) as TrustedKeysFile;
 });
 afterEach(async () => {
@@ -200,7 +200,7 @@ describe('instanceFrontendUpdate – running-core compatibility enforcement (off
     expect(res.executed).toBe(false);
     expect(res.plan.status).toBe('blocked');
     expect(res.plan.frontend).toBeNull();
-    expect(res.plan.reasons.join(' ')).toMatch(/not accepted by the running SelfHelp core 0\.1\.0/i);
+    expect(res.plan.reasons.join(' ')).toMatch(/not accepted by the running TPF Workbench core 0\.1\.0/i);
 
     // The frontend version on disk is unchanged.
     const manifest = await new ManifestStore('feupd-block', root).read();
@@ -257,6 +257,6 @@ describe('instanceFrontendUpdate – running-core compatibility enforcement (off
     const res = await instanceFrontendUpdate(updateDeps, 'feupd-live', { target: '0.2.0' });
     expect(res.executed).toBe(false);
     expect(res.plan.status).toBe('blocked');
-    expect(res.plan.reasons.join(' ')).toMatch(/not accepted by the running SelfHelp core 0\.1\.0/i);
+    expect(res.plan.reasons.join(' ')).toMatch(/not accepted by the running TPF Workbench core 0\.1\.0/i);
   });
 });
