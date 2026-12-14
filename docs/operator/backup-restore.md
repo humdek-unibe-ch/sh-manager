@@ -2,8 +2,8 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.9.0+`)
-Last verified: 2026-12-04
+Applies to: `tpfwb-manager` (manager tool `0.1.0+`)
+Last verified: 2026-12-12
 Source of truth: `apps/cli/src/bin.ts`, `packages/backup/src`
 
 Backups are **checksummed** and cover every required area. Restores are
@@ -20,8 +20,8 @@ backups with GFS retention**, see
 ## Create a backup
 
 ```bash
-sh-manager instance backup website1
-# Backup backup-20260608-website1-001 -> /opt/selfhelp/instances/website1/backups/backup-20260608-website1-001
+tpfwb-manager instance backup website1
+# Backup backup-20260608-website1-001 -> /opt/tpfwb/instances/website1/backups/backup-20260608-website1-001
 # Areas: database, uploads, plugin-artifacts, secrets, config  Files: N
 ```
 
@@ -60,7 +60,7 @@ Restore is a two-phase command: by default it **validates** the backup and print
 the **plan**; nothing is materialised until you pass `--apply`.
 
 ```bash
-sh-manager instance restore website1 backup-20260608-website1-001
+tpfwb-manager instance restore website1 backup-20260608-website1-001
 ```
 
 If validation fails (checksum mismatch, missing area, unknown backup id) the
@@ -73,7 +73,7 @@ command prints the errors and exits non-zero — no changes are made.
 Restores in place. Existing secrets are **preserved**:
 
 ```bash
-sh-manager instance restore website1 backup-20260608-website1-001 --apply
+tpfwb-manager instance restore website1 backup-20260608-website1-001 --apply
 # "Same-instance restore: existing secrets preserved in place."
 ```
 
@@ -83,7 +83,7 @@ Restore a backup into a **different** instance identity, with **fresh** secrets
 that share nothing with the source:
 
 ```bash
-sh-manager instance restore website1 backup-20260608-website1-001 \
+tpfwb-manager instance restore website1 backup-20260608-website1-001 \
   --mode restore_as_clone --new-domain website1-copy.example.ch --apply
 # "Fresh secrets written: N files (source secrets never reused)."
 ```
@@ -94,7 +94,7 @@ Importing a backup that came from a **different** instance is blocked unless you
 explicitly acknowledge it:
 
 ```bash
-sh-manager instance restore website1 <backupId> --disaster-recovery-import --apply
+tpfwb-manager instance restore website1 <backupId> --disaster-recovery-import --apply
 ```
 
 ## Restore modes at a glance
@@ -107,7 +107,7 @@ sh-manager instance restore website1 <backupId> --disaster-recovery-import --app
 ## Verify
 
 ```bash
-sh-manager instance health website1
+tpfwb-manager instance health website1
 ```
 
 ## Related

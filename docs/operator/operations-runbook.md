@@ -2,7 +2,7 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`, manages the SelfHelp 0.x pre-release platform line)
+Applies to: `tpfwb-manager` (manager tool `0.1.6+`, manages the TPF Workbench 0.x pre-release platform line)
 Last verified: 2026-06-12
 Source of truth: `apps/cli/src/bin.ts`, `apps/cli/src/actions.ts`, `apps/web/src/bin.ts`
 
@@ -25,7 +25,7 @@ If something is broken, jump to [troubleshooting](troubleshooting.md).
 
 The hard rules that hold across every phase:
 
-- `sh-manager` is the **only** tool that talks to Docker. The CMS records
+- `tpfwb-manager` is the **only** tool that talks to Docker. The CMS records
   instance-scoped requests; it never drives Docker itself.
 - Releases are **signed** and pulled from the **one** official registry. Nothing
   is compiled on the server.
@@ -33,8 +33,8 @@ The hard rules that hold across every phase:
   Docker volumes that **survive** updates and removals unless you run an
   explicit, confirmed full delete.
 
-Everywhere below, `<root>` is the SelfHelp root (default `/opt/selfhelp`,
-override with `--root` or `SELFHELP_ROOT`) and `website1` is an example instance
+Everywhere below, `<root>` is the TPF Workbench root (default `/opt/tpfwb`,
+override with `--root` or `TPFWB_ROOT`) and `website1` is an example instance
 id.
 
 ## Phase 1 — Install
@@ -44,14 +44,14 @@ fully provision the first instance.
 
 ```bash
 # 1. host preflight (disk, memory, CPU, ports 80/443, Docker + Compose)
-sh-manager doctor
+tpfwb-manager doctor
 
 # 2. bootstrap the server (once)
-sh-manager server init --server-id srv-001 --mode production --email ops@example.ch
+tpfwb-manager server init --server-id srv-001 --mode production --email ops@example.ch
 
 # 3. install + provision an instance (DB → migrate → admin → plugins → caches → health)
-sh-manager instance install --id website1 --domain website1.example.ch \
-  --registry https://humdek-unibe-ch.github.io/sh2-plugin-registry/ \
+tpfwb-manager instance install --id website1 --domain website1.example.ch \
+  --registry https://humdek-unibe-ch.github.io/tpfwb-registry/ \
   --version latest --provision --admin-email ops@example.ch
 ```
 
@@ -67,7 +67,7 @@ the server on the way).
 
 Do the post-install tasks before going live: store the admin password, create
 least-privilege operators, configure outbound mail
-(`sh-manager instance mailer <id> --set <dsn>` or the instance's **Email…**
+(`tpfwb-manager instance mailer <id> --set <dsn>` or the instance's **Email…**
 action in the GUI), schedule backups, and (for CMS-driven updates) wire the
 per-instance operation processor.
 
@@ -80,9 +80,9 @@ Day-to-day is mostly observation. Check health and look at logs; change config
 only through the manager.
 
 ```bash
-sh-manager instance list                 # what is installed + status
-sh-manager instance health website1      # backend + frontend probes
-sh-manager doctor                        # host resources / ports / Docker
+tpfwb-manager instance list                 # what is installed + status
+tpfwb-manager instance health website1      # backend + frontend probes
+tpfwb-manager doctor                        # host resources / ports / Docker
 
 # transient inspection / restart (read-only host access; not a config change)
 docker compose -f <root>/instances/website1/compose.yaml ps
@@ -99,9 +99,9 @@ health, security advisories, maintenance/safe-mode state).
 Always dry-run first; applying is backup-first and rolls back on failure.
 
 ```bash
-sh-manager instance update website1 --dry-run     # plan + preflight, no changes
-sh-manager instance update website1               # apply (auto backup + rollback)
-sh-manager instance health website1               # verify
+tpfwb-manager instance update website1 --dry-run     # plan + preflight, no changes
+tpfwb-manager instance update website1               # apply (auto backup + rollback)
+tpfwb-manager instance health website1               # verify
 ```
 
 For CMS-requested updates, the manager claims the instance-scoped operation. A
@@ -110,7 +110,7 @@ default transport execs into the backend container using the token generated at
 install — no URL or token to configure:
 
 ```bash
-sh-manager instance process-operations website1
+tpfwb-manager instance process-operations website1
 ```
 
 The same drain also finalizes **in-CMS plugin installs/updates/uninstalls**.
@@ -131,13 +131,13 @@ the snapshot if the recreate dropped it.
 A CMS-requested update only leaves `requested` until something drains it. Two
 supported setups:
 
-- **Web console (simplest)** — while `sh-manager web` (wrapper: `./shm.sh up`)
+- **Web console (simplest)** — while `tpfwb-manager web` (wrapper: `./shm.sh up`)
   runs, a background poller drains all inventory instances every 15 s
-  (`SHM_CMS_POLL_SECONDS` overrides) and journals each run — see
+  (`TPFWB_MANAGER_CMS_POLL_SECONDS` overrides) and journals each run — see
   [GUI instance management](gui-instance-management.md).
 - **Headless** — wire one of the supervised triggers shipped in
   [`deploy/`](../../deploy/README.md): **systemd (recommended)**,
-  `sh-manager-operations@<id>.service` running
+  `tpfwb-manager-operations@<id>.service` running
   `process-operations <id> --watch` (`Restart=always`, drains every
   `--interval` seconds, default 15 s); or **cron**, a one-shot drain every
   minute per instance.
@@ -155,10 +155,10 @@ schedule so every instance always has a recent automatic backup (GFS retention
 keeps the set bounded; copy backups off-box).
 
 ```bash
-sh-manager instance backup website1                       # checksummed backup
-sh-manager instance backup-schedule website1 --enable     # nightly + retention
-sh-manager instance restore website1 <backupId>           # validate + show plan
-sh-manager instance restore website1 <backupId> --apply   # restore in place
+tpfwb-manager instance backup website1                       # checksummed backup
+tpfwb-manager instance backup-schedule website1 --enable     # nightly + retention
+tpfwb-manager instance restore website1 <backupId>           # validate + show plan
+tpfwb-manager instance restore website1 <backupId> --apply   # restore in place
 ```
 
 → Detail: [backup & restore](backup-restore.md) and
@@ -172,9 +172,9 @@ diagnose (`doctor`, `instance health`, support bundle), then roll back or
 restore.
 
 ```bash
-sh-manager instance safe-mode enable website1    # boot with no plugins
-sh-manager instance support-bundle website1      # redacted diagnostics to share
-sh-manager instance safe-mode disable website1   # back to normal once healthy
+tpfwb-manager instance safe-mode enable website1    # boot with no plugins
+tpfwb-manager instance support-bundle website1      # redacted diagnostics to share
+tpfwb-manager instance safe-mode disable website1   # back to normal once healthy
 ```
 
 → Detail: [troubleshooting](troubleshooting.md) and

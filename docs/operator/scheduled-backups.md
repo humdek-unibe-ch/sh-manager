@@ -2,7 +2,7 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.4.0+`)
+Applies to: `tpfwb-manager` (manager tool `1.4.0+`)
 Last verified: 2026-06-13
 Source of truth: `packages/backup/src/schedule.ts`, `packages/backup/src/retention.ts`, `apps/cli/src/actions.ts`, `apps/web/src/backup-scheduler.ts`
 
@@ -19,11 +19,11 @@ a built-in guard prevents double runs:
 
 1. **The web console process** (when it is running) ticks an internal
    scheduler loop and takes due backups automatically. Disable with the env
-   var `SHM_BACKUP_SCHEDULER=0`.
+   var `TPFWB_MANAGER_BACKUP_SCHEDULER=0`.
 2. **A one-shot command** for headless servers (cron / systemd timer):
 
 ```bash
-sh-manager server run-scheduled-backups
+tpfwb-manager server run-scheduled-backups
 ```
 
 Both paths are journaled and audited, run under the per-instance operation
@@ -42,18 +42,18 @@ CLI:
 
 ```bash
 # defaults: time 02:00, keep 7 dailies / 5 weeklies / 12 monthlies, max age 365 days
-sh-manager instance backup-schedule website1 --enable
+tpfwb-manager instance backup-schedule website1 --enable
 
 # everything explicit:
-sh-manager instance backup-schedule website1 \
+tpfwb-manager instance backup-schedule website1 \
   --enable --time 02:30 \
   --keep-daily 7 --keep-weekly 5 --keep-monthly 12 --max-age-days 365
 
 # show the current schedule, last/next run and disk footprint:
-sh-manager instance backup-schedule website1
+tpfwb-manager instance backup-schedule website1
 
 # turn it off (existing backups stay):
-sh-manager instance backup-schedule website1 --disable
+tpfwb-manager instance backup-schedule website1 --disable
 ```
 
 Web console: open the instance's **Backups** panel — the schedule card shows
@@ -93,8 +93,8 @@ Hard safety invariants (these hold no matter what the policy says):
 Preview and apply retention manually at any time:
 
 ```bash
-sh-manager instance backup-prune website1 --dry-run   # plan only, deletes nothing
-sh-manager instance backup-prune website1             # apply the plan
+tpfwb-manager instance backup-prune website1 --dry-run   # plan only, deletes nothing
+tpfwb-manager instance backup-prune website1             # apply the plan
 ```
 
 Every keep/prune decision carries an explicit reason (`daily`, `weekly`,
@@ -119,10 +119,10 @@ The schedule status (CLI and GUI) projects disk usage:
 When the web console is not running permanently, trigger the one-shot from the
 host scheduler. Ready-made examples live in [deploy/](../../deploy/README.md):
 
-- systemd: `deploy/systemd/sh-manager-scheduled-backups.service` +
+- systemd: `deploy/systemd/tpfwb-manager-scheduled-backups.service` +
   `…-scheduled-backups.timer` (every 15 minutes, `Persistent=true` for
   catch-up after downtime).
-- cron: `deploy/cron/sh-manager-scheduled-backups.crontab.example`
+- cron: `deploy/cron/tpfwb-manager-scheduled-backups.crontab.example`
   (`*/15 * * * *`).
 
 The 15-minute cadence is intentional: the command itself decides per instance
@@ -134,8 +134,8 @@ close to the configured time.
 1. Set a due-now schedule (a time already passed today):
 
 ```bash
-sh-manager instance backup-schedule website1 --enable --time 00:00
-sh-manager server run-scheduled-backups
+tpfwb-manager instance backup-schedule website1 --enable --time 00:00
+tpfwb-manager server run-scheduled-backups
 ```
 
 2. Expect the run to report `backup_taken` plus a prune summary. The new
@@ -143,7 +143,7 @@ sh-manager server run-scheduled-backups
 3. Validate it is restorable (validation re-hashes every file):
 
 ```bash
-sh-manager instance restore website1 <backupId>   # plan only
+tpfwb-manager instance restore website1 <backupId>   # plan only
 ```
 
 4. Run the one-shot again: the instance reports `skipped_not_due` (double-run
@@ -157,7 +157,7 @@ sh-manager instance restore website1 <backupId>   # plan only
 | Run reports `skipped_low_disk` | Free space below 2× the newest backup. Free disk or prune (`instance backup-prune`), then re-run. |
 | Run reports `skipped_not_active` | The instance is disabled/removed. Re-enable it or disable its schedule. |
 | Run reports `failed` | The backup itself failed; the detail names the step. The journal + `instance health` show more. Nothing was pruned for that instance in the failed run. |
-| Nothing runs automatically | Is the web console process up (or a cron/systemd trigger installed)? Is `SHM_BACKUP_SCHEDULER` unset/`1`? Is the schedule `enabled`? |
+| Nothing runs automatically | Is the web console process up (or a cron/systemd trigger installed)? Is `TPFWB_MANAGER_BACKUP_SCHEDULER` unset/`1`? Is the schedule `enabled`? |
 | A backup you expected to keep was pruned | Check the dry-run plan reasons; only `scheduled` backups beyond the slot set or past max age are pruned. Manual backups are never touched — take a manual backup (or copy a scheduled one) to pin a state forever. |
 | Backups grow beyond the projection | Instance data grew; the projection follows recent sizes. Lower the slot counts or move old manual backups elsewhere. |
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: QA testers and release engineers
 Status: Template (copy per release; do not fill in this file)
-Applies to: `sh-manager` (manager tool `1.4.0+`)
+Applies to: `tpfwb-manager` (manager tool `1.4.0+`)
 Last verified: 2026-06-13
 Source of truth: [manual-test-plan.md](manual-test-plan.md)
 

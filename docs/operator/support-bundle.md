@@ -2,18 +2,18 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.0`)
+Applies to: `tpfwb-manager` (manager tool `0.1.0`)
 Last verified: 2026-06-08
 Source of truth: `apps/cli/src/bin.ts`, `packages/support/src`
 
 A support bundle is a **redacted** snapshot of an instance's configuration and
-diagnostics that is safe to share with the SelfHelp team.
+diagnostics that is safe to share with the TPF Workbench team.
 
 ## Create a bundle
 
 ```bash
-sh-manager instance support-bundle website1
-# Support bundle: /opt/selfhelp/instances/website1/support/<timestamp>
+tpfwb-manager instance support-bundle website1
+# Support bundle: /opt/tpfwb/instances/website1/support/<timestamp>
 # Files: manifest.json, compose.redacted.yml, env.redacted, health.json, ...
 ```
 
@@ -37,4 +37,4 @@ the bundle is not produced. Even so:
 
 - The support bundle directory (zip it up).
 - What you were doing (install / update / restore / clone) and the exact command.
-- The output of `sh-manager instance health <id>` and `sh-manager doctor`.
+- The output of `tpfwb-manager instance health <id>` and `tpfwb-manager doctor`.

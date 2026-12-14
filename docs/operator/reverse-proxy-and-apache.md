@@ -7,17 +7,17 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.5.5+`, production mode with real domains + TLS)
+Applies to: `tpfwb-manager` (manager tool `1.5.5+`, production mode with real domains + TLS)
 Last verified: 2026-06-16
 Source of truth: `packages/traefik/src/index.ts`, `packages/docker/src/compose.ts`, `apps/cli/src/actions.ts` (`serverInit`, `ensureProxyRunning`, `serverStartProxy`, `serverProxyLogs`), `packages/core/src/preflight.ts`
 
 > Command names: on a Docker-only install you run the manager through the `shm`
 > alias/wrapper from [install](install.md) (e.g. `shm server start`). The
-> in-image binary is `sh-manager`; this page writes `shm` for the commands you
-> type and `sh-manager` only when naming the tool itself. `docker ...` and
+> in-image binary is `tpfwb-manager`; this page writes `shm` for the commands you
+> type and `tpfwb-manager` only when naming the tool itself. `docker ...` and
 > system commands are unaffected.
 
-Short version: **SelfHelp ships its own reverse proxy** (a shared
+Short version: **TPF Workbench ships its own reverse proxy** (a shared
 [Traefik](https://traefik.io/) container) that terminates TLS and routes every
 instance by domain. In production it **must own ports 80 and 443** on the host.
 You do **not** need Apache (or nginx), and if one of them is already listening
@@ -42,17 +42,17 @@ If **Apache or nginx already listens on 80/443**, two ports cannot be shared:
 - Apache/nginx answers the request itself (its default page or a 404) and, with
   no certificate for your domain, the browser shows a TLS error or plain HTTP.
 
-Either way the symptom is the one you saw: **the SelfHelp instance does not
-appear and HTTPS is not set up.** `sh-manager doctor` reports ports 80/443 as
+Either way the symptom is the one you saw: **the TPF Workbench instance does not
+appear and HTTPS is not set up.** `tpfwb-manager doctor` reports ports 80/443 as
 in use in this situation.
 
 ## Do you need Apache at all?
 
-For a host dedicated to SelfHelp: **no.** Traefik is the web server and the
+For a host dedicated to Tpfwb: **no.** Traefik is the web server and the
 reverse proxy. Remove or disable Apache and let Traefik own 80/443. This is the
 supported, recommended setup.
 
-Keep Apache only if this host **also** serves other, non-SelfHelp sites that
+Keep Apache only if this host **also** serves other, non-TPF Workbench sites that
 you cannot move. See [Option B](#option-b-you-must-keep-apache-on-this-host).
 
 ## Option A (recommended): let Traefik own 80/443
@@ -86,13 +86,13 @@ you cannot move. See [Option B](#option-b-you-must-keep-apache-on-this-host).
 
    ```bash
    shm server start
-   # → "Shared Traefik proxy (re)started on network \"selfhelp_proxy\"."
+   # → "Shared Traefik proxy (re)started on network \"tpfwb_proxy\"."
    ```
 
    Then confirm it is running and serving 80/443:
 
    ```bash
-   docker compose -f /opt/selfhelp/proxy/compose.yaml ps   # traefik should be Up
+   docker compose -f /opt/tpfwb/proxy/compose.yaml ps   # traefik should be Up
    ```
 
    If the instance itself also needs recreating, re-apply its address (this now
@@ -109,7 +109,7 @@ you cannot move. See [Option B](#option-b-you-must-keep-apache-on-this-host).
 > `server init`. If that first bring-up failed (an older manager's network bug,
 > or Apache holding 80/443 at the time), the server still recorded itself as
 > initialized, so later installs skipped init and the proxy never came up —
-> `docker compose -f /opt/selfhelp/proxy/compose.yaml ps` shows nothing and every
+> `docker compose -f /opt/tpfwb/proxy/compose.yaml ps` shows nothing and every
 > instance is unreachable. Manager `1.5.3+` self-heals this on every production
 > `instance install` / `set-address` / `enable`; `shm server start` is the
 > explicit repair.
@@ -117,7 +117,7 @@ you cannot move. See [Option B](#option-b-you-must-keep-apache-on-this-host).
 ## Option B: you must keep Apache on this host
 
 The manager's Traefik proxy always binds **80 and 443** and those ports are not
-currently configurable, so Apache and SelfHelp **cannot both use them on the
+currently configurable, so Apache and TPF Workbench **cannot both use them on the
 same IP**. Pick one of these instead — in order of preference:
 
 1. **Move the other sites behind Traefik and drop Apache.** Traefik already
@@ -125,15 +125,15 @@ same IP**. Pick one of these instead — in order of preference:
    to Traefik file-provider routes) lets one proxy serve everything and is the
    cleanest long-term answer.
 
-2. **Run SelfHelp on its own host or VM.** Give SelfHelp a server (or a small
-   VM/LXC) where Traefik can own 80/443, and point the SelfHelp domain's DNS at
+2. **Run TPF Workbench on its own host or VM.** Give TPF Workbench a server (or a small
+   VM/LXC) where Traefik can own 80/443, and point the TPF Workbench domain's DNS at
    that host. Apache keeps its current server untouched. This is the simplest
    reliable separation when the existing Apache must not change.
 
-3. **Give the host a second public IP for SelfHelp.** Bind Apache to its
-   current IP and route the SelfHelp domain's DNS to the second IP. This keeps
+3. **Give the host a second public IP for TPF Workbench.** Bind Apache to its
+   current IP and route the TPF Workbench domain's DNS to the second IP. This keeps
    both on one box but needs careful, host-specific networking and is **not**
-   managed by `sh-manager`; treat it as advanced/manual.
+   managed by `tpfwb-manager`; treat it as advanced/manual.
 
 Putting Apache **in front** of Traefik as a TLS-terminating reverse proxy is
 **not supported today**: it would require Traefik on alternate, non-TLS ports
@@ -153,7 +153,7 @@ dig +short your-domain.example.org    # must return THIS server's public IP
   the server's public IP.
 - DNS can take minutes to propagate. The install/address change **warns** (not
   blocks) on a mismatch unless you pass `--strict-dns`.
-- Optionally set `SELFHELP_PUBLIC_IP` so the manager compares against a known
+- Optionally set `TPFWB_PUBLIC_IP` so the manager compares against a known
   IP instead of guessing.
 
 ## TLS / Let's Encrypt checklist
@@ -170,7 +170,7 @@ dig +short your-domain.example.org    # must return THIS server's public IP
   command remains:
 
   ```bash
-  docker compose -f /opt/selfhelp/proxy/compose.yaml logs --tail=200 | grep -i acme
+  docker compose -f /opt/tpfwb/proxy/compose.yaml logs --tail=200 | grep -i acme
   ```
 
 - On **Docker Engine 29+** the proxy must run **`traefik:v3.7.5`** (manager
@@ -185,28 +185,28 @@ dig +short your-domain.example.org    # must return THIS server's public IP
 The web console is a single-page app **already loaded in your browser**, so it
 does not change until the page reloads. Manager `1.5.2+` serves the app shell
 with `Cache-Control: no-cache` (and content-hashed assets as immutable), so a
-`sh-manager self-update` is picked up on the next load.
+`tpfwb-manager self-update` is picked up on the next load.
 
 1. **Reload the page.** Do **one** hard refresh to drop any previously cached
    shell: `Ctrl`+`Shift`+`R` (macOS: `Cmd`+`Shift`+`R`).
 
 2. **You do NOT need to stop the SSH tunnel.** A common worry is that the tunnel
    "breaks" the update — it does not. The tunnel (`ssh -L 8765:127.0.0.1:8765
-   you@your-server`) forwards to the host port that the recreated `sh-manager-web`
+   you@your-server`) forwards to the host port that the recreated `tpfwb-manager-web`
    container re-publishes on `127.0.0.1:8765`. `self-update` briefly drops
    in-flight connections while it recreates the container; just reconnect the
    tunnel if your client dropped it and reload `http://127.0.0.1:8765`. Tearing
    the tunnel down is unnecessary and does not change the GUI version.
 
 3. **Make sure the GUI container was actually recreated.** `self-update`
-   recreates `sh-manager-web` on the new image **only when it runs in a separate
+   recreates `tpfwb-manager-web` on the new image **only when it runs in a separate
    container** — use the wrapper from a normal shell (`./shm.sh update` or
-   `.\shm.ps1 update`) or `sh-manager self-update`. A `self-update` started
-   *inside* the `sh-manager-web` container cannot remove itself mid-run; it prints
+   `.\shm.ps1 update`) or `tpfwb-manager self-update`. A `self-update` started
+   *inside* the `tpfwb-manager-web` container cannot remove itself mid-run; it prints
    a note asking you to restart it (`./shm.sh up`). After the recreate the CLI
    reminds you to reload the browser.
 
-4. **Only one `sh-manager web` process may run.** An old container left bound to
+4. **Only one `tpfwb-manager web` process may run.** An old container left bound to
    `127.0.0.1:8765` keeps serving the previous version — stop it (`./shm.sh down`)
    before starting the new one.
 

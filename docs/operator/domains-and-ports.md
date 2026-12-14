@@ -2,7 +2,7 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.2.0+`)
+Applies to: `tpfwb-manager` (manager tool `1.2.0+`)
 Last verified: 2026-06-25
 Source of truth: `apps/cli/src/actions.ts` (`instanceSetAddress`), `packages/docker/src/compose.ts`, `packages/docker/src/env.ts`, `apps/web/src/ui/features/manager/SetAddressDialog.tsx`
 
@@ -76,16 +76,16 @@ issued automatically on first traffic.
 
 ```bash
 # production: move to a new domain (DNS must already point here)
-sh-manager instance set-address website1 --domain new.example.org
+tpfwb-manager instance set-address website1 --domain new.example.org
 
 # local: publish on a different localhost port
-sh-manager instance set-address localtest --port 9200
+tpfwb-manager instance set-address localtest --port 9200
 
 # write the new config only; apply later with docker compose up -d
-sh-manager instance set-address website1 --domain new.example.org --no-restart
+tpfwb-manager instance set-address website1 --domain new.example.org --no-restart
 
 # block (instead of warn) when DNS does not resolve to this server
-sh-manager instance set-address website1 --domain new.example.org --strict-dns
+tpfwb-manager instance set-address website1 --domain new.example.org --strict-dns
 ```
 
 The command prints the previous and the new address, whether the containers
@@ -111,7 +111,7 @@ network.
 
 When the optional **mobile preview** service is enabled, the CMS page editor
 embeds `/mobile-preview` on the **same domain/port**. Production Traefik routes
-that path directly to the `selfhelp-mobile-preview` container; in local mode the
+that path directly to the `tpfwb-mobile-preview` container; in local mode the
 Next.js frontend proxies it to `http://mobile-preview:8080` over the instance
 network. The preview container's in-process proxy reaches the backend over the
 same private network, so neither the preview nor the backend needs an extra
@@ -125,7 +125,7 @@ public port.
 - **Browser warns about an invalid certificate right after the change** —
   Let's Encrypt issuance takes a few seconds after the first request; reload.
   If it persists, check the proxy container logs:
-  `docker logs selfhelp-proxy 2>&1 | grep -i acme | tail -20`.
+  `docker logs tpfwb-proxy 2>&1 | grep -i acme | tail -20`.
 - **`/api/auth/events` fails on a local instance** — run a health check from
   the instance page; if the Mercure container is down, restart the instance
   (`Change address…` with the same port, or `docker compose up -d` in the

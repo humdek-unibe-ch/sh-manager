@@ -2,7 +2,7 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`, manages the SelfHelp 0.x pre-release platform line)
+Applies to: `tpfwb-manager` (manager tool `0.1.6+`, manages the TPF Workbench 0.x pre-release platform line)
 Last verified: 2026-06-16 (scheduler row: 2026-11-28)
 Source of truth: `apps/cli/src/actions.ts`, `packages/core/src`, `packages/docker/src`, backend `src/EventListener`, `docker/Dockerfile`, `docker/scheduler/prod-entrypoint.sh`
 
@@ -12,12 +12,12 @@ jump to the matching section. For a plugin-broke-the-CMS situation go straight t
 collect a [support bundle](support-bundle.md).
 
 ```bash
-sh-manager doctor                      # host: disk, memory, CPU, ports 80/443, Docker + Compose
-sh-manager instance health website1    # instance: backend + frontend probes
+tpfwb-manager doctor                      # host: disk, memory, CPU, ports 80/443, Docker + Compose
+tpfwb-manager instance health website1    # instance: backend + frontend probes
 docker compose -f <root>/instances/website1/compose.yaml ps   # container states
 ```
 
-`<root>` defaults to `/opt/selfhelp`. Replace `website1` with your instance id.
+`<root>` defaults to `/opt/tpfwb`. Replace `website1` with your instance id.
 
 ## An instance won't start / is unhealthy
 
@@ -32,9 +32,9 @@ docker compose -f <root>/instances/website1/compose.yaml logs --tail=200 backend
 
 | Symptom in logs | Likely cause | Fix |
 | --- | --- | --- |
-| `mkdir /data/caddy/pki: permission denied` (backend/frontend) | Old image booted as non-root without writable `/data` `/config` | Update to a current image (`sh-manager instance update`); the backend image pre-creates these as `www-data`. |
+| `mkdir /data/caddy/pki: permission denied` (backend/frontend) | Old image booted as non-root without writable `/data` `/config` | Update to a current image (`tpfwb-manager instance update`); the backend image pre-creates these as `www-data`. |
 | `Unable to read the "/app/.env" environment file` (backend/worker/scheduler, install stops at `wait_db`) | Core images up to 0.1.2 bake no `/app/.env`, which Symfony requires on every boot | Fixed in manager >= 1.0.10: the instance compose bind-mounts the instance `.env` at `/app/.env`. Update the manager image and reinstall/re-run the install — it resumes where it stopped. |
-| `SQLSTATE[HY000] [1045] Access denied for user 'selfhelp'@...` (install stops at `wait_db`) | The instance's `mysql_data` volume was initialised by an **earlier** install attempt with different generated secrets (MySQL only applies `MYSQL_USER`/`MYSQL_PASSWORD` the first time an empty volume initialises). Typical with a manager < 1.0.10 that regenerated secrets on retry, or after deleting the instance folder while keeping its volumes. | Retrying can never succeed; the manager (>= 1.0.11) detects this and stops after a few attempts with this remediation: remove the instance **including volumes** and reinstall — `sh-manager instance remove <id> --mode full_delete --delete-volumes --confirm "delete <id>"` — or restore the original `secrets/secrets.env` if you still have it. Manager >= 1.0.10 reuses on-disk secrets on retry, so fresh installs no longer get into this state. |
+| `SQLSTATE[HY000] [1045] Access denied for user 'tpfwb'@...` (install stops at `wait_db`) | The instance's `mysql_data` volume was initialised by an **earlier** install attempt with different generated secrets (MySQL only applies `MYSQL_USER`/`MYSQL_PASSWORD` the first time an empty volume initialises). Typical with a manager < 1.0.10 that regenerated secrets on retry, or after deleting the instance folder while keeping its volumes. | Retrying can never succeed; the manager (>= 1.0.11) detects this and stops after a few attempts with this remediation: remove the instance **including volumes** and reinstall — `tpfwb-manager instance remove <id> --mode full_delete --delete-volumes --confirm "delete <id>"` — or restore the original `secrets/secrets.env` if you still have it. Manager >= 1.0.10 reuses on-disk secrets on retry, so fresh installs no longer get into this state. |
 | `1419 ... SUPER privilege and binary logging is enabled` during migrate | MySQL won't let the app user create stored routines | Current installs start MySQL with `--log-bin-trust-function-creators=1`; update the instance so its compose includes it, then re-run provisioning/migrate. |
 | `table already exists` / `1050` on first boot | The worker created `messenger_messages` before migrations (fresh-provision race) | Harmless on current builds (idempotent create); re-run `instance install --provision` or the migrate step. |
 | `mysql` unhealthy / connection refused | DB still starting, or volume problem | Wait for the healthcheck; check `logs mysql`; ensure the `mysql_data` volume exists. |
@@ -42,7 +42,7 @@ docker compose -f <root>/instances/website1/compose.yaml logs --tail=200 backend
 | `volume-init` shows `Exited (0)` / `Completed` | **Not a fault.** It is a one-shot init container that chowns the data volumes for the Symfony user and then exits; the long-running services gate on its success. The manager's own health verdict ignores it. | Nothing to do — leave it. It re-runs (idempotently) on every `compose up`. |
 
 3. **If it started failing right after a change you made by hand**, restore the
-   pre-change backup: `sh-manager instance restore website1 <backupId> --apply`
+   pre-change backup: `tpfwb-manager instance restore website1 <backupId> --apply`
    (see [backup & restore](backup-restore.md)). A failed *update* already rolled
    back automatically.
 
@@ -53,11 +53,11 @@ blocks; the site is unreachable or TLS never issues.
 
 - Confirm the record points here: `dig +short website1.example.ch` should return
   this server's public IP.
-- For a hard server-IP comparison, set `SELFHELP_PUBLIC_IP` so the manager
+- For a hard server-IP comparison, set `TPFWB_PUBLIC_IP` so the manager
   compares against it instead of guessing.
 - DNS still propagating? Install without `--strict-dns` (it warns instead of
   blocking), finish setup, and verify once DNS lands. Re-check with
-  `sh-manager instance health website1`.
+  `tpfwb-manager instance health website1`.
 
 ## TLS certificate not issued (HTTPS fails)
 
@@ -66,9 +66,9 @@ Certificates are issued by the shared Traefik proxy via Let's Encrypt.
 - **The proxy must actually be running.** Check:
   `docker compose -f <root>/proxy/compose.yaml ps` — if it lists nothing, the
   proxy never started (e.g. a failed first bootstrap). Start it with
-  `sh-manager server start` (`1.5.3+`), then re-check. An installed-but-down
+  `tpfwb-manager server start` (`1.5.3+`), then re-check. An installed-but-down
   proxy is the usual cause of `backend fetch failed` / `frontend unreachable`.
-- **Ports 80 and 443 must be free and reachable** from the internet — `sh-manager
+- **Ports 80 and 443 must be free and reachable** from the internet — `tpfwb-manager
   doctor` checks they are free locally; also confirm no upstream firewall blocks
   them. An existing Apache/nginx on 80/443 is the usual blocker — see
   [reverse proxy & Apache](reverse-proxy-and-apache.md).
@@ -77,7 +77,7 @@ Certificates are issued by the shared Traefik proxy via Let's Encrypt.
 - A bootstrap `--email` must have been provided to `server init` for production.
 - Inspect the proxy logs without SSH: open the manager web console → **Server
   operations** → the **Reverse proxy (TLS & routing)** card → **View proxy logs**
-  (filter by `acme` for certificate activity), or run `sh-manager server logs`
+  (filter by `acme` for certificate activity), or run `tpfwb-manager server logs`
   (`1.5.5+`). The raw command is still
   `docker compose -f <root>/proxy/compose.yaml logs --tail=200`.
 - Let's Encrypt rate-limits repeated failures; fix DNS/ports first, then retry
@@ -96,30 +96,30 @@ ACME/TLS challenge) returns a Traefik `404 page not found`. This is the
   and 404s everything.
 - **Fix:** update the manager to **`1.5.5+`** (the shared proxy now pins
   `traefik:v3.7.5`, which auto-negotiates the Docker API), then recreate the
-  proxy once: `sh-manager server start`. Verify with
-  `sh-manager server logs` (or the GUI **View proxy logs**) — the "client version
+  proxy once: `tpfwb-manager server start`. Verify with
+  `tpfwb-manager server logs` (or the GUI **View proxy logs**) — the "client version
   1.24 is too old" lines stop and routers appear.
 - Setting `DOCKER_API_VERSION` does **not** help — Traefik ignores it; the image
   version is the fix.
 
 ## Ports 80/443 already in use (often Apache/nginx)
 
-`sh-manager doctor` reports the port check as failed, and a production domain
+`tpfwb-manager doctor` reports the port check as failed, and a production domain
 does not load / has no TLS. The most common cause is an existing **Apache or
-nginx** holding 80/443 — the shared SelfHelp Traefik proxy must own them.
+nginx** holding 80/443 — the shared TPF Workbench Traefik proxy must own them.
 
 - Find the holder: `sudo ss -ltnp 'sport = :80'` (and `:443`).
-- If it is Apache/nginx and this host is dedicated to SelfHelp, disable it:
+- If it is Apache/nginx and this host is dedicated to TPF Workbench, disable it:
   `sudo systemctl disable --now apache2` (or `nginx`), then re-run `doctor`.
 - If you must keep the other web server, you cannot share 80/443 — see the
   options in [reverse proxy & Apache](reverse-proxy-and-apache.md).
-- After freeing the ports, start the shared proxy: `sh-manager server start`
+- After freeing the ports, start the shared proxy: `tpfwb-manager server start`
   (`1.5.3+`), then verify with
   `docker compose -f <root>/proxy/compose.yaml ps`.
 
 ## Out of disk space
 
-Backups, images, logs, and volumes accumulate. `sh-manager doctor` flags low disk.
+Backups, images, logs, and volumes accumulate. `tpfwb-manager doctor` flags low disk.
 
 - **See what's large:** `df -h` then `du -sh <root>/instances/*/backups` and
   `docker system df`.
@@ -136,7 +136,7 @@ Backups, images, logs, and volumes accumulate. `sh-manager doctor` flags low dis
 ## An update is blocked or failed
 
 - **Blocked at preflight:** re-read the dry-run reasons
-  (`sh-manager instance update website1 --dry-run`). Typical blocks: an
+  (`tpfwb-manager instance update website1 --dry-run`). Typical blocks: an
   incompatible plugin, an open security advisory, or a destructive migration.
   Resolve the named cause; destructive migrations require
   `--accept-migration-risk` *after* a verified backup.
@@ -164,10 +164,10 @@ sets it around updates; the readiness probe, auth, the manager loop, and
 
 ```bash
 docker compose -f <root>/instances/website1/compose.yaml \
-  exec backend php bin/console selfhelp:maintenance --disable
+  exec backend php bin/console tpfwb:maintenance --disable
 ```
 
-- If `SELFHELP_MAINTENANCE_MODE` is set in the instance `.env`, the env switch
+- If `TPFWB_MAINTENANCE_MODE` is set in the instance `.env`, the env switch
   wins — clear it there and restart the backend.
 
 ## CMS admin shows safe mode / plugins missing
@@ -176,10 +176,10 @@ Safe mode boots the backend with core bundles only (no plugins). It's the
 recovery switch for a bad plugin.
 
 ```bash
-sh-manager instance safe-mode disable website1   # re-enable plugins once healthy
+tpfwb-manager instance safe-mode disable website1   # re-enable plugins once healthy
 ```
 
-If `SELFHELP_DISABLE_PLUGINS` is set in `.env`, that env switch forces safe mode
+If `TPFWB_DISABLE_PLUGINS` is set in `.env`, that env switch forces safe mode
 on regardless — clear it there. Detail: [safe mode & recovery](safe-mode-and-recovery.md).
 
 ## "Could not check advisories" in the CMS
@@ -192,7 +192,7 @@ reached. This **does not block** the instance.
 
 ## Health reports a degraded component
 
-`/admin/system` and `sh-manager instance health` aggregate per-component status.
+`/admin/system` and `tpfwb-manager instance health` aggregate per-component status.
 Components reported `not_configured` are optional and not failures.
 
 | Component | If degraded |
@@ -201,7 +201,7 @@ Components reported `not_configured` are optional and not failures.
 | cache / redis | Check the `redis` container; confirm the instance points at it. The "Memory overcommit must be enabled" line is a host warning, not a failure — see [Redis logs "Memory overcommit must be enabled"](#redis-logs-memory-overcommit-must-be-enabled). |
 | mercure | Realtime hub; `not_configured` is fine if you don't use realtime. |
 | worker (messenger) | Check the `worker` container logs; it consumes `plugin_ops`. |
-| scheduler | Check the `scheduler` container logs. A current scheduler starts with `selfhelp-scheduler: due-job loop every 60s (limit=50, concurrency=4, …)`: it runs due jobs every `SCHEDULED_JOBS_TICK_SECONDS` seconds, starts a job that is due at once within about two seconds, and runs up to `SCHEDULED_JOBS_CONCURRENCY` jobs together (both are in the instance environment). No such line means an older loop that runs jobs one after the other and ignores `SCHEDULED_JOBS_CONCURRENCY`; the manager replaces it with the next core update or change of address (saving the environment alone does not rewrite `compose.yaml`). |
+| scheduler | Check the `scheduler` container logs. A current scheduler starts with `tpfwb-scheduler: due-job loop every 60s (limit=50, concurrency=4, …)`: it runs due jobs every `SCHEDULED_JOBS_TICK_SECONDS` seconds, starts a job that is due at once within about two seconds, and runs up to `SCHEDULED_JOBS_CONCURRENCY` jobs together (both are in the instance environment). No such line means an older loop that runs jobs one after the other and ignores `SCHEDULED_JOBS_CONCURRENCY`; the manager replaces it with the next core update or change of address (saving the environment alone does not rewrite `compose.yaml`). |
 | mailer | `not_configured` means no SMTP; configure it to send mail — see [Sending email / Mailpit](#sending-email-mailpit-vs-a-real-smtp-relay). |
 
 ## Sending email / Mailpit vs a real SMTP relay
@@ -226,7 +226,7 @@ from the server's network by IP, no credentials):
 - Web console: open the instance → **Outbound email** → set the DSN to
   `smtp://smtp.unibe.ch:25` (use the "Use this example" link) → **Apply &
   restart**. Replace the host/port with your relay if it differs.
-- CLI: `sh-manager instance set-mailer <id> --dsn "smtp://smtp.unibe.ch:25"`.
+- CLI: `tpfwb-manager instance set-mailer <id> --dsn "smtp://smtp.unibe.ch:25"`.
 
 The DSN is stored in the instance's restricted `secrets/secrets.env` (mode
 `0600`), overrides the Mailpit default, and the instance restarts so every
@@ -248,7 +248,7 @@ WARNING Memory overcommit must be enabled! ... add 'vm.overcommit_memory = 1' to
 /etc/sysctl.conf and then reboot or run 'sysctl vm.overcommit_memory=1' ...
 ```
 
-This is a **host kernel** setting (`vm.overcommit_memory`), not a SelfHelp bug,
+This is a **host kernel** setting (`vm.overcommit_memory`), not a TPF Workbench bug,
 and it is a **warning, not a failure** — the instance and its cache work without
 it. It only matters if Redis ever does a background save / replication fork under
 memory pressure. Neither the container nor the manager image can change a host
@@ -256,10 +256,10 @@ sysctl at runtime, so fix it **on the host** (once, for all instances):
 
 ```bash
 sudo sysctl vm.overcommit_memory=1                                   # apply now
-echo 'vm.overcommit_memory = 1' | sudo tee /etc/sysctl.d/99-selfhelp-redis.conf   # persist across reboots
+echo 'vm.overcommit_memory = 1' | sudo tee /etc/sysctl.d/99-tpfwb-redis.conf   # persist across reboots
 ```
 
-`sh-manager doctor` reports this as a warning (`resources.overcommit`) with the
+`tpfwb-manager doctor` reports this as a warning (`resources.overcommit`) with the
 same fix when it detects `vm.overcommit_memory=0`. No restart of the instances is
 required; the warning stops the next time Redis starts.
 
@@ -285,7 +285,7 @@ Fix:
    address:
 
    ```bash
-   sh-manager instance set-address <id> --domain <your-domain>   # same domain is a valid repair
+   tpfwb-manager instance set-address <id> --domain <your-domain>   # same domain is a valid repair
    ```
 
    (An `instance update`, an env change, or `set-address` all regenerate `.env`.)
@@ -311,7 +311,7 @@ point at the **backend container being down or restarting**, not at the frontend
 - A continuous flood means the backend is **crash-looping**. Check it:
 
   ```bash
-  sh-manager instance health <id>
+  tpfwb-manager instance health <id>
   docker compose -f <root>/instances/<id>/compose.yaml ps
   docker compose -f <root>/instances/<id>/compose.yaml logs --tail=200 backend
   ```
@@ -337,7 +337,7 @@ cannot boot at all (even `bin/console` fatals). The instance 500s every request.
 Fix (manager `1.5.8+`):
 
 ```bash
-sh-manager instance plugin-recover <id>
+tpfwb-manager instance plugin-recover <id>
 ```
 
 It boots the backend in safe mode (creating the safe-mode marker directly, since
@@ -357,7 +357,7 @@ operation (install/update/backup/**plugin drain**) is in progress — see below.
   `ssh -L 8765:127.0.0.1:8765 you@your-server`.
 - Sign-in fails / no account yet? The **first** operator is created on the
   console's one-time setup screen (only while zero operators exist) or with
-  `sh-manager admin create` (see
+  `tpfwb-manager admin create` (see
   [security hardening](security-hardening.md)).
 - A blocked request may be the Host-header (DNS-rebinding) guard — use the tunnel
   and `http://127.0.0.1:8765`, not a public hostname.
@@ -373,8 +373,8 @@ operation (install/update/backup/**plugin drain**) is in progress — see below.
     the tunnel down.
   - **The GUI container must actually be recreated.** Run the update from a
     *separate* shell with the wrapper (`./shm.sh update` / `.\shm.ps1 update`) or
-    `sh-manager self-update`; this recreates `sh-manager-web` on the new image. A
-    `self-update` run *inside* the `sh-manager-web` container cannot restart
+    `tpfwb-manager self-update`; this recreates `tpfwb-manager-web` on the new image. A
+    `self-update` run *inside* the `tpfwb-manager-web` container cannot restart
     itself — it prints a note telling you to restart it (`./shm.sh up`).
   - **Still old after a reload?** Then the running container is on an **old
     image**, and no browser cache-clearing can fix it. Force a clean recreate:
@@ -386,7 +386,7 @@ operation (install/update/backup/**plugin drain**) is in progress — see below.
     source of truth: features land in the image only once that version is built
     and published (or, in a source checkout, after `npm run build`). A version
     bump in the changelog alone does not change a running image.
-  - Make sure only **one** `sh-manager web` process is running (a leftover
+  - Make sure only **one** `tpfwb-manager web` process is running (a leftover
     container still bound to `127.0.0.1:8765` keeps serving the old version).
   - See [reverse proxy & Apache](reverse-proxy-and-apache.md#i-updated-the-manager-but-still-see-the-old-gui).
 
@@ -404,14 +404,14 @@ Nothing is draining the operations queue. The CMS System page shows the
 **manager loop** component ("last seen") — `down` or stale means no drain loop
 has contacted this instance recently. Start one:
 
-- the web console (`sh-manager web`, wrapper: `./shm.sh up`) drains all
+- the web console (`tpfwb-manager web`, wrapper: `./shm.sh up`) drains all
   instances automatically — see
   [GUI instance management](gui-instance-management.md);
-- or run `sh-manager instance process-operations <id>` once / wire the
+- or run `tpfwb-manager instance process-operations <id>` once / wire the
   systemd-or-cron trigger from [`deploy/`](../../deploy/README.md);
 - `not_configured` means the instance has no manager token (installed by a
-  manager `< 0.1.6`): run `sh-manager instance update <id>` or
-  `sh-manager instance repair <id>` to backfill it, which recreates the
+  manager `< 0.1.6`): run `tpfwb-manager instance update <id>` or
+  `tpfwb-manager instance repair <id>` to backfill it, which recreates the
   backend with the token injected.
 
 ## Instance shows `broken` / "Instance not found in this state root"
@@ -419,12 +419,12 @@ has contacted this instance recently. Start one:
 A `broken` badge in `instance list` (or an error naming the state root and the
 known instances) means the instance's manifest is missing or unreadable while
 other state (lock file, compose file, backups) still exists.
-`sh-manager instance repair <id>` reconstructs the manifest from the newest
+`tpfwb-manager instance repair <id>` reconstructs the manifest from the newest
 backup snapshot, or from the inventory + lock + compose files when no backup
 exists, and re-registers the instance in the inventory if needed.
 
 ## Still stuck
 
 Collect a redacted [support bundle](support-bundle.md) and include what you were
-doing, the exact command, and the output of `sh-manager instance health <id>` and
-`sh-manager doctor`.
+doing, the exact command, and the output of `tpfwb-manager instance health <id>` and
+`tpfwb-manager doctor`.

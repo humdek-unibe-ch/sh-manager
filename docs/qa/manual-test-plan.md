@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: QA testers and server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.4.0+`)
+Applies to: `tpfwb-manager` (manager tool `1.4.0+`)
 Last verified: 2026-06-15
 Source of truth: `apps/cli/src/bin.ts`, `apps/web/src`, `e2e/docker-e2e.test.ts`
 
@@ -39,7 +39,7 @@ Severity legend:
 Conventions used in the steps:
 
 - `website1`, `website2` … are example instance ids; any `[a-z0-9-]` id works.
-- Commands are shown as `sh-manager …`; on wrapper installs use
+- Commands are shown as `tpfwb-manager …`; on wrapper installs use
   `./shm.sh <args>` / `.\shm.ps1 <args>` instead (same arguments).
 - The web console is `http://127.0.0.1:8765` (wrapper default port).
 - Never paste real secrets/DSNs into results files — redact like the UI does.
@@ -76,11 +76,11 @@ Conventions used in the steps:
 - **Severity**: Critical
 - **Preconditions**: Docker Engine + Compose v2 installed; empty install root.
 - **Steps**:
-  1. Run `sh-manager server init --server-id qa-test --mode local`.
-  2. Run `sh-manager server status`.
+  1. Run `tpfwb-manager server init --server-id qa-test --mode local`.
+  2. Run `tpfwb-manager server status`.
 - **Expected**: Init reports the created proxy config + inventory.
   `server status` shows the server id, mode `local`, and zero instances. The
-  install root contains `selfhelp.server.json` and a `proxy/` folder.
+  install root contains `tpfwb.server.json` and a `proxy/` folder.
 - **Automated equivalent**: `apps/cli/src/cli.test.ts` (server init),
   `e2e/docker-e2e.test.ts` scenario 1.
 
@@ -89,7 +89,7 @@ Conventions used in the steps:
 - **Severity**: High
 - **Preconditions**: QA-BOOT-001 done.
 - **Steps**:
-  1. Run `sh-manager server init --server-id qa-test --mode local` again.
+  1. Run `tpfwb-manager server init --server-id qa-test --mode local` again.
 - **Expected**: The command refuses with "already bootstrapped" and changes
   nothing. With `--import` it reconciles instead and keeps registered
   instances.
@@ -100,7 +100,7 @@ Conventions used in the steps:
 
 - **Severity**: Critical
 - **Preconditions**: Fresh server, no operator created yet; web GUI running
-  (`./shm.sh up` or `npm -w @shm/web run dev` on a dev machine).
+  (`./shm.sh up` or `npm -w @tpfwb/manager-web run dev` on a dev machine).
 - **Steps**:
   1. Open `http://127.0.0.1:8765` in a browser.
   2. Complete the one-time operator creation form (e-mail + password).
@@ -135,10 +135,10 @@ Conventions used in the steps:
   1. Run:
 
 ```bash
-sh-manager instance install \
+tpfwb-manager instance install \
   --id website1 --name "QA Website 1" \
   --mode local --port 8081 \
-  --provision --admin-email qa.admin@selfhelp.test --admin-name "QA Admin"
+  --provision --admin-email qa.admin@tpfwb.test --admin-name "QA Admin"
 ```
 
   2. Note the one-time admin password printed at the end.
@@ -175,7 +175,7 @@ sh-manager instance install \
 - **Steps**:
   1. Serve a registry whose release JSON was modified after signing (flip one
      byte in an image digest).
-  2. Run `sh-manager instance install --id tampered … --registry <url>`.
+  2. Run `tpfwb-manager instance install --id tampered … --registry <url>`.
 - **Expected**: Signature verification fails; the install aborts before
   anything is pulled or created. The error names the failed verification.
 - **Automated equivalent**: `packages/registry/src/*.test.ts`
@@ -201,8 +201,8 @@ These cases target the bug where several instances served on the same host
 (`localhost:<port>`) shared ONE browser cookie jar (cookies are scoped by host,
 not port), so logging into — or updating — one instance silently logged the
 operator out of the others. Each instance now namespaces its httpOnly session
-cookies (`sh_auth_<id>`, `sh_refresh_<id>`, `sh_impersonate_<id>`) by
-`SELFHELP_INSTANCE_ID`. Run these with at least two instances on different ports
+cookies (`tpfwb_auth_<id>`, `tpfwb_refresh_<id>`, `tpfwb_impersonate_<id>`) by
+`TPFWB_INSTANCE_ID`. Run these with at least two instances on different ports
 (reuse `website1` from QA-INST-001 and `website2` from QA-INST-004), each with
 an admin account.
 
@@ -216,8 +216,8 @@ an admin account.
   3. Return to the `website1` tab and open an admin page.
   4. In DevTools → Application → Cookies, inspect both origins.
 - **Expected**: Both sessions stay logged in. `website1` carries
-  `sh_auth_website1` and `website2` carries `sh_auth_website2` (distinct names);
-  neither overwrites the other. (`sh_csrf` may be shared across ports — that is
+  `tpfwb_auth_website1` and `website2` carries `tpfwb_auth_website2` (distinct names);
+  neither overwrites the other. (`tpfwb_csrf` may be shared across ports — that is
   expected and harmless.)
 - **Automated equivalent**: `src/config/cookie-names.test.ts` (frontend).
 
@@ -256,7 +256,7 @@ an admin account.
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager instance health website1`.
+  1. Run `tpfwb-manager instance health website1`.
   2. Open the instance detail in the web console.
 - **Expected**: CLI prints per-service probes (backend, frontend, …) all OK
   and `overall: healthy`. The console shows the same verdict (it probes
@@ -269,7 +269,7 @@ an admin account.
 - **Severity**: High
 - **Steps**:
   1. Stop one service manually: `docker stop <project>-backend-1`.
-  2. Run `sh-manager instance health website1`.
+  2. Run `tpfwb-manager instance health website1`.
   3. Start it again (`docker start …`) and re-check.
 - **Expected**: Health degrades with the failing probe named; after restart
   the verdict returns to healthy.
@@ -281,7 +281,7 @@ an admin account.
 - **Steps**:
   1. Run `docker ps -a` (or open Docker Desktop) for an instance project.
   2. Note the `…-volume-init-1` container's status.
-  3. Run `sh-manager instance health website1`.
+  3. Run `tpfwb-manager instance health website1`.
 - **Expected**: `…-volume-init-1` shows `Exited (0)` — it is a one-shot that
   hands ownership of the data volumes to the app user and then exits; the
   Symfony services gate on its successful completion. An `Exited (0)` init
@@ -300,7 +300,7 @@ an admin account.
 - **Severity**: Critical
 - **Steps**:
   1. Create some content in the CMS (a page or a form entry).
-  2. Run `sh-manager instance backup website1`.
+  2. Run `tpfwb-manager instance backup website1`.
   3. Inspect `instances/website1/backups/<backupId>/`.
 - **Expected**: The backup directory contains `backup-manifest.json`,
   `database.sql`, volume archives and secrets/config copies. The manifest
@@ -312,7 +312,7 @@ an admin account.
 
 - **Severity**: Critical (regression)
 - **Steps**:
-  1. Run `sh-manager instance backup website1` twice on the same day.
+  1. Run `tpfwb-manager instance backup website1` twice on the same day.
 - **Expected**: Two distinct backup directories exist (`…-1`, `…-2`); the
   first is not overwritten.
 - **Automated equivalent**: `apps/cli/src/cli.test.ts`
@@ -340,9 +340,9 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager instance backup-schedule website1 --enable --time 02:30
+  1. Run `tpfwb-manager instance backup-schedule website1 --enable --time 02:30
      --keep-daily 7 --keep-weekly 5 --keep-monthly 12 --max-age-days 365`.
-  2. Run `sh-manager instance backup-schedule website1` (no flags = show).
+  2. Run `tpfwb-manager instance backup-schedule website1` (no flags = show).
   3. Open the Backups panel in the web console.
 - **Expected**: CLI and GUI show the same policy, the next planned run time,
   and the projected disk footprint. The policy is stored in the instance
@@ -356,9 +356,9 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Steps**:
   1. Set the schedule time to a minute that has already passed today
      (`--time 00:00` works before midnight).
-  2. Run `sh-manager server run-scheduled-backups`.
+  2. Run `tpfwb-manager server run-scheduled-backups`.
   3. Inspect the newest backup's `backup-manifest.json` and validate it:
-     `sh-manager instance restore website1 <backupId>` (plan only).
+     `tpfwb-manager instance restore website1 <backupId>` (plan only).
 - **Expected**: A new backup is created with `origin: "scheduled"`; the
   restore validation re-hashes every file and reports OK.
 - **Automated equivalent**: `e2e/docker-e2e.test.ts` scenario 5.
@@ -367,7 +367,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: High
 - **Steps**:
-  1. Immediately re-run `sh-manager server run-scheduled-backups`.
+  1. Immediately re-run `tpfwb-manager server run-scheduled-backups`.
 - **Expected**: The instance is reported as "skipped (not due)" — the same
   daily occurrence is never taken twice, including when the web GUI's
   internal scheduler loop and a cron/systemd timer overlap.
@@ -385,9 +385,9 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
      10 days ago; rename the directories to match
      (`backup-YYYYMMDD-<id>-001`); set `origin` to `"scheduled"` on the three
      newest and `"manual"` on the 10-day-old one.
-  3. Run `sh-manager instance backup-prune website-tmp --dry-run`, review the
+  3. Run `tpfwb-manager instance backup-prune website-tmp --dry-run`, review the
      keep/delete plan and reasons.
-  4. Run `sh-manager instance backup-prune website-tmp` (apply).
+  4. Run `tpfwb-manager instance backup-prune website-tmp` (apply).
 - **Expected**: Dry-run deletes nothing. The apply deletes exactly the
   scheduled backups beyond the 2 newest distinct days; the newest scheduled
   backup and the manual backup are NEVER deleted, with a reason recorded per
@@ -400,7 +400,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Severity**: High
 - **Steps**:
   1. On a host (or filesystem/quota) with less free space than roughly twice
-     the last backup size, run `sh-manager server run-scheduled-backups`.
+     the last backup size, run `tpfwb-manager server run-scheduled-backups`.
 - **Expected**: The run skips the backup with a journaled "low disk" warning
   instead of producing a truncated/corrupt backup. Nothing is deleted.
 - **Automated equivalent**: `apps/cli/src/cli.test.ts` (disk-low skip path).
@@ -410,7 +410,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Severity**: Medium
 - **Preconditions**: Linux host installed per [deploy/README.md](../../deploy/README.md).
 - **Steps**:
-  1. Install `deploy/systemd/sh-manager-scheduled-backups.{service,timer}`
+  1. Install `deploy/systemd/tpfwb-manager-scheduled-backups.{service,timer}`
      (or the crontab line) and wait for a tick.
   2. Check `systemctl list-timers` and the journal.
 - **Expected**: The timer fires every 15 minutes, the one-shot runs and logs
@@ -423,7 +423,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Severity**: High
 - **Steps**:
   1. Set the schedule to a minute already passed today and run
-     `sh-manager server run-scheduled-backups` (a backup is taken).
+     `tpfwb-manager server run-scheduled-backups` (a backup is taken).
   2. Change the time LATER to another minute that has ALSO passed today; run the
      trigger again (or wait for the GUI loop).
   3. Separately, change the time EARLIER than the run already taken today; run
@@ -448,7 +448,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Steps**:
   1. Note a CMS content marker (e.g. a form entry), then take a backup.
   2. Change/delete that content in the CMS.
-  3. Run `sh-manager instance restore website1 <backupId> --apply`.
+  3. Run `tpfwb-manager instance restore website1 <backupId> --apply`.
   4. Log in to the CMS again with the SAME admin credentials.
   5. Repeat the restore from the WEB console.
 - **Expected**: The restore validates checksums first, restores DB + volumes,
@@ -464,7 +464,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Severity**: Critical (security/integrity)
 - **Steps**:
   1. Copy a backup directory, flip one byte inside the copy's `database.sql`.
-  2. Run `sh-manager instance restore website1 <corruptedId> --apply`.
+  2. Run `tpfwb-manager instance restore website1 <corruptedId> --apply`.
 - **Expected**: Validation fails with a checksum mismatch naming the file;
   the stack is never stopped, nothing is restored, the instance keeps running
   untouched.
@@ -476,7 +476,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Severity**: High
 - **Steps**:
   1. Restore a backup clone-style
-     (`sh-manager instance restore <id> <backupId> --mode restore_as_clone …`
+     (`tpfwb-manager instance restore <id> <backupId> --mode restore_as_clone …`
      or from the GUI) as documented in
      [backup-restore.md](../operator/backup-restore.md).
   2. Log in to the new instance.
@@ -506,7 +506,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager instance clone website1 website1-staging --target-local-port 8082 --apply`.
+  1. Run `tpfwb-manager instance clone website1 website1-staging --target-local-port 8082 --apply`.
   2. Log in to the clone with the SOURCE admin credentials.
   3. Change content in the clone; verify the source is unchanged.
 - **Expected**: The clone runs as its own compose project with its own
@@ -531,7 +531,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: Critical
 - **Steps**:
-  1. Run `sh-manager instance update website1 --dry-run`.
+  1. Run `tpfwb-manager instance update website1 --dry-run`.
 - **Expected**: The resolver picks the target version (respecting channel,
   compatibility, advisories and `requiresManager` gating); the preflight
   reports disk space, backup status and migration risk; nothing is changed.
@@ -542,7 +542,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: Critical
 - **Steps**:
-  1. Run `sh-manager instance update website1` (executes when the preflight
+  1. Run `tpfwb-manager instance update website1` (executes when the preflight
      passes; target an available newer version, e.g. with
      `--version <x.y.z>`).
   2. After completion, list backups and check the CMS.
@@ -559,7 +559,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Steps**:
   1. Make the post-update health check fail (e.g. stage a target image that
      cannot become healthy, or block the frontend port).
-  2. Run `sh-manager instance update <id>` against that target.
+  2. Run `tpfwb-manager instance update <id>` against that target.
 - **Expected**: The update detects the failed health check, rolls back to the
   previous version, clears maintenance mode, and reports `rolledBack: true`.
   The CMS works on the old version afterwards.
@@ -572,7 +572,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
   1. As CMS admin, request the update from the CMS admin UI (System →
      Updates).
   2. Watch the manager console (or run
-     `sh-manager instance process-operations website1`).
+     `tpfwb-manager instance process-operations website1`).
 - **Expected**: The CMS parks the request; the manager claims and executes
   it; the terminal status (`succeeded`) propagates back to the CMS admin UI
   including the manager's last-seen timestamp.
@@ -586,7 +586,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager instance set-address website1 --port 8085`.
+  1. Run `tpfwb-manager instance set-address website1 --port 8085`.
   2. Open the new URL; check the old port.
 - **Expected**: Config regenerated, stack restarted, CMS reachable on 8085
   and gone from the old port. Logins still work (secrets untouched).
@@ -597,7 +597,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 - **Severity**: High
 - **Preconditions**: Production-mode server with a DNS record you control.
 - **Steps**:
-  1. Run `sh-manager instance set-address website1 --domain new.example.org`.
+  1. Run `tpfwb-manager instance set-address website1 --domain new.example.org`.
   2. Open `https://new.example.org` after DNS/TLS propagation.
 - **Expected**: Traefik routes the new domain with a valid certificate; the
   old domain stops serving the instance.
@@ -612,8 +612,8 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager instance mailer website1 --set "smtp://USER:PASS@mail.example.org:587"`.
-  2. Run `sh-manager instance mailer website1` (no flags = show).
+  1. Run `tpfwb-manager instance mailer website1 --set "smtp://USER:PASS@mail.example.org:587"`.
+  2. Run `tpfwb-manager instance mailer website1` (no flags = show).
   3. Trigger a CMS e-mail (e.g. password reset) to a test mailbox.
 - **Expected**: The DSN is stored in the instance's `secrets.env`
   (mode 0600); every CLI/GUI display shows it REDACTED (credentials masked);
@@ -625,7 +625,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: Medium
 - **Steps**:
-  1. Run `sh-manager instance mailer website1 --clear`.
+  1. Run `tpfwb-manager instance mailer website1 --clear`.
   2. Trigger a CMS e-mail; open the Mailpit UI (local mode).
 - **Expected**: The override is removed; mail flows to the bundled Mailpit
   again; the GUI shows "default (Mailpit)".
@@ -635,7 +635,7 @@ Read [the scheduled-backups runbook](../operator/scheduled-backups.md) first.
 
 - **Severity**: Medium
 - **Steps**:
-  1. Run `sh-manager instance mailer website1 --set "not-a-dsn"`.
+  1. Run `tpfwb-manager instance mailer website1 --set "not-a-dsn"`.
 - **Expected**: Validation rejects the DSN (scheme required); secrets file is
   untouched; no restart happens.
 - **Automated equivalent**: `apps/cli/src/cli.test.ts`
@@ -654,10 +654,10 @@ and parks plugin operations; the manager runs the composer step and finalizes.
 - **Steps**:
   1. In the CMS admin UI open Admin → Plugins; check the displayed install
      mode.
-  2. On the host: `docker compose exec backend printenv | grep SELFHELP_PLUGIN`
+  2. On the host: `docker compose exec backend printenv | grep TPFWB_PLUGIN`
      (from the instance directory; do not paste values into results).
-- **Expected**: Install mode is `managed`. `SELFHELP_PLUGIN_REQUIRE_SIGNATURE`
-  is `true` and `SELFHELP_PLUGIN_TRUSTED_KEYS` carries exactly the manager's
+- **Expected**: Install mode is `managed`. `TPFWB_PLUGIN_REQUIRE_SIGNATURE`
+  is `true` and `TPFWB_PLUGIN_TRUSTED_KEYS` carries exactly the manager's
   active trusted keys.
 - **Automated equivalent**: `packages/docker/src/env.test.ts` (plugin trust
   env), `e2e/docker-e2e.test.ts` scenario 9.
@@ -684,7 +684,7 @@ and parks plugin operations; the manager runs the composer step and finalizes.
   2. Watch the manager drain the parked operation (console or
      `instance process-operations`).
   3. After success: recreate the containers
-     (`sh-manager instance set-address …` or a manual
+     (`tpfwb-manager instance set-address …` or a manual
      `docker compose up -d --force-recreate`) and re-check the plugin.
   4. Run a core update (QA-UPD-002) and re-check the plugin.
 - **Expected**: The operation goes parked → drained → succeeded; the plugin
@@ -715,10 +715,10 @@ and parks plugin operations; the manager runs the composer step and finalizes.
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager instance safe-mode enable website1` (see
+  1. Run `tpfwb-manager instance safe-mode enable website1` (see
      [safe-mode-and-recovery.md](../operator/safe-mode-and-recovery.md)).
   2. Check the CMS: plugins must be inactive, core must work.
-  3. Run `sh-manager instance safe-mode disable website1`.
+  3. Run `tpfwb-manager instance safe-mode disable website1`.
 - **Expected**: Safe mode boots the backend with core bundles only; leaving
   it restores plugin state. Both transitions keep the instance healthy.
 - **Automated equivalent**: `apps/cli/src/cli.test.ts` (safe-mode).
@@ -742,7 +742,7 @@ and parks plugin operations; the manager runs the composer step and finalizes.
 
 - **Severity**: Medium
 - **Steps**:
-  1. Run `sh-manager instance support-bundle website1`.
+  1. Run `tpfwb-manager instance support-bundle website1`.
   2. Inspect the produced directory.
 - **Expected**: It contains the manifest, lock, compose config, recent logs,
   health snapshot and journal excerpts — enough to diagnose remotely.
@@ -869,7 +869,7 @@ Preconditions: wrapper script generated per
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager instance remove website2 --mode disable`.
+  1. Run `tpfwb-manager instance remove website2 --mode disable`.
 - **Expected**: Containers stop; volumes, directory, backups and inventory
   entry remain; another instance is unaffected. The instance can be brought
   back up.
@@ -879,7 +879,7 @@ Preconditions: wrapper script generated per
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager instance remove website2 --mode remove_containers_keep_data`.
+  1. Run `tpfwb-manager instance remove website2 --mode remove_containers_keep_data`.
 - **Expected**: Containers gone, volumes + directory + backups retained — a
   later reinstall/restore can resurrect the instance.
 - **Automated equivalent**: `apps/cli/src/cli.test.ts` (remove modes).
@@ -888,7 +888,7 @@ Preconditions: wrapper script generated per
 
 - **Severity**: Critical
 - **Steps**:
-  1. Run `sh-manager instance remove website2 --mode full_delete` WITHOUT
+  1. Run `tpfwb-manager instance remove website2 --mode full_delete` WITHOUT
      `--confirm` (expect refusal), then with the wrong text (refusal), then
      with `--confirm "delete website2" --delete-volumes`.
 - **Expected**: Only the exact confirmation executes. Volumes and the
@@ -905,8 +905,8 @@ Preconditions: wrapper script generated per
 
 - **Severity**: Critical
 - **Steps**:
-  1. Run `sh-manager server purge` WITHOUT confirmation (expect refusal).
-  2. Run `sh-manager server purge --confirm "purge selfhelp"`.
+  1. Run `tpfwb-manager server purge` WITHOUT confirmation (expect refusal).
+  2. Run `tpfwb-manager server purge --confirm "purge tpfwb"`.
   3. Check `docker ps -a`, `docker volume ls`, the install root, and the
      per-instance `backups/` folders.
 - **Expected**: Every instance (containers + volumes + dirs), the proxy and
@@ -919,7 +919,7 @@ Preconditions: wrapper script generated per
 
 - **Severity**: High
 - **Steps**:
-  1. Run `sh-manager server init --server-id qa-reborn --mode local`.
+  1. Run `tpfwb-manager server init --server-id qa-reborn --mode local`.
   2. Open the web console.
 - **Expected**: Init succeeds immediately (retained backup folders do NOT
   count as a foreign install); the console shows the first-run operator setup
@@ -934,9 +934,9 @@ Preconditions: wrapper script generated per
 Follow [install.md](../operator/install.md). Summary for a QA host:
 
 1. Docker Engine 24+ with Compose v2 (`docker compose version`).
-2. A dedicated install root, e.g. `/opt/selfhelp-qa` (delete it after the
+2. A dedicated install root, e.g. `/opt/tpfwb-qa` (delete it after the
    run; QA-PURGE leaves only backups).
-3. Generate the wrapper: `docker run --rm ghcr.io/humdek-unibe-ch/sh-manager:latest wrapper --shell bash > shm.sh && chmod +x shm.sh` (save it inside the install root).
+3. Generate the wrapper: `docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell bash > shm.sh && chmod +x shm.sh` (save it inside the install root).
 4. Local mode is sufficient for everything except QA-ADDR-002 (needs a
    production-mode server with real DNS).
 5. For QA-SCHED-006 install the systemd units from [deploy/](../../deploy/README.md).
@@ -952,7 +952,7 @@ Follow [windows-quickstart.md](../operator/windows-quickstart.md). Summary:
 
 1. Docker Desktop with the WSL2 backend; ensure it is running before any
    command.
-2. PowerShell wrapper: `docker run --rm ghcr.io/humdek-unibe-ch/sh-manager:latest wrapper --shell powershell > shm.ps1` (saved into the state folder, e.g. `C:\selfhelp-qa`).
+2. PowerShell wrapper: `docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell powershell > shm.ps1` (saved into the state folder, e.g. `C:\tpfwb-qa`).
 3. Run every CLI case through `.\shm.ps1 <args>`.
 
 Platform notes:

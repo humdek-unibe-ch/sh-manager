@@ -2,9 +2,9 @@
 
 Audience: Developers and release engineers
 Status: Active
-Applies to: `sh-manager` (manager tool `1.4.0`) and the SelfHelp 0.x pre-release distribution across `sh-selfhelp_backend`, `sh-selfhelp_frontend`, `sh-selfhelp_shared`, and `sh2-plugin-registry`
+Applies to: `tpfwb-manager` (manager tool `1.4.0`) and the TPF Workbench 0.x pre-release distribution across `tpfwb-backend`, `tpfwb-frontend`, `tpfwb-shared`, and `tpfwb-registry`
 Last verified: 2026-06-13
-Source of truth: the test files cited below, and `sh-selfhelp_backend/docs/archive/core-installation-and-distribution-plan.md` ("Testing And Verification Plan", lines 2972–3120)
+Source of truth: the test files cited below, and `tpfwb-backend/docs/archive/core-installation-and-distribution-plan.md` ("Testing And Verification Plan", lines 2972–3120)
 
 This page does two things:
 
@@ -29,7 +29,7 @@ The gaps were **operability and provability**, not design:
 
 - No safe way to rehearse the full pipeline end to end without the public
   registry / production key. → Added the **`test` channel** (additive enum across
-  manager `@shm/schemas` + the registry schemas), the **e2e harness**
+  manager `@tpfwb/manager-schemas` + the registry schemas), the **e2e harness**
   (`e2e/build-images.mjs`, `e2e/build-test-registry.mjs`, `e2e/serve-registry.mjs`),
   and the **real Docker e2e** (`e2e/docker-e2e.test.ts`).
 - No scripted, reviewed real-public publish. → Added the registry
@@ -53,7 +53,7 @@ non-`test` channel).
 
 - **Covered** — pre-existing automated test continues to cover this.
 - **New** — test added in this workstream.
-- **Nightly** — covered by the real-Docker e2e (`SHM_E2E=1 npm run e2e`,
+- **Nightly** — covered by the real-Docker e2e (`TPFWB_MANAGER_E2E=1 npm run e2e`,
   `.github/workflows/e2e-docker.yml`); not on the PR gate.
 
 Paths are relative to the repository named in the row (manager paths have no
@@ -157,7 +157,7 @@ prefix; other repos are prefixed, e.g. `backend:`).
 | `backupSchedule` policy block on the instance manifest is schema-validated (shape, HH:MM, integer bounds) | `packages/schemas/src/validate.test.ts` + fixtures | New |
 | CLI: `instance backup-schedule` get/set, `instance backup-prune [--dry-run]`, `server run-scheduled-backups` over all instances | `apps/cli/src/cli.test.ts` | New |
 | One-shot run: disk-low skip (journaled `skipped_low_disk`, retried next occurrence), double-run guard via `manager/backup-scheduler.json`, per-run prune report | `apps/cli/src/cli.test.ts` | New |
-| Web scheduler loop ticks through `OperationRunner` (journal + audit + per-instance lock), `SHM_BACKUP_SCHEDULER=0` disables; scheduler and CMS/plugin drain never run concurrently on one instance | `apps/web/src/backup-scheduler.test.ts`, `apps/web/src/jobs.test.ts` | New |
+| Web scheduler loop ticks through `OperationRunner` (journal + audit + per-instance lock), `TPFWB_MANAGER_BACKUP_SCHEDULER=0` disables; scheduler and CMS/plugin drain never run concurrently on one instance | `apps/web/src/backup-scheduler.test.ts`, `apps/web/src/jobs.test.ts` | New |
 | BFF `GET/PUT /api/instances/:id/backup-schedule` validates server-side (auth + CSRF); Backups panel renders schedule card, origin badges, footprint | `apps/web/src/server.test.ts`, `apps/web/src/ui/features/manager/BackupManager.test.tsx` | New |
 | Live: due-now schedule → one-shot takes a restorable `origin: scheduled` backup; seeded old backups GFS-pruned exactly as planned; double-run guard; instance stays healthy | `e2e/docker-e2e.test.ts` | Nightly |
 
@@ -165,7 +165,7 @@ prefix; other repos are prefixed, e.g. `backend:`).
 
 | Scenario(s) | Test(s) | Status |
 | --- | --- | --- |
-| Generated instance env carries the plugin trust chain: `SELFHELP_PLUGIN_TRUSTED_KEYS` = exactly the manager's active trusted keys, `SELFHELP_PLUGIN_REQUIRE_SIGNATURE=true`, registry install source; no-keys failure path never weakens enforcement | `packages/docker/src/env.test.ts` | New |
+| Generated instance env carries the plugin trust chain: `TPFWB_PLUGIN_TRUSTED_KEYS` = exactly the manager's active trusted keys, `TPFWB_PLUGIN_REQUIRE_SIGNATURE=true`, registry install source; no-keys failure path never weakens enforcement | `packages/docker/src/env.test.ts` | New |
 | Mailer: DSN validation, secret file write, credential redaction in every returned status, `--clear` falls back to Mailpit, `--no-restart` honored | `packages/instances/src/secrets.test.ts`, `apps/cli/src/cli.test.ts` | New |
 | Managed plugin pipeline: unsigned install refused by the prod CMS (fail closed); dev-signed request parked → drained by the manager; composer failure propagates to a `cancelled` operation; instance stays healthy | `packages/core/src/plugin-state.test.ts`, `apps/cli/src/plugin-state-client.test.ts`; live in `e2e/docker-e2e.test.ts` | Covered + Nightly |
 | Test registry publishes a dev-signed plugin release that passes the manager's registry schema + signature chain (tampering breaks it) | `e2e/harness.test.ts` | New |
@@ -202,7 +202,7 @@ prefix; other repos are prefixed, e.g. `backend:`).
   - frontend / shared: `npx vitest run <file>` for the touched specs;
     shared `node scripts/check-schema-parity.mjs`.
   - registry: `npm run validate:unified`, `npm run guard:trust`, `npm test`.
-- **Nightly / on demand (heavy)** — `SHM_E2E=1 npm run e2e` (Docker + sibling
+- **Nightly / on demand (heavy)** — `TPFWB_MANAGER_E2E=1 npm run e2e` (Docker + sibling
   backend/frontend checkouts), or the `manager-e2e-docker` workflow
   (`.github/workflows/e2e-docker.yml`). The same journey is a copy-paste runbook
   in [operator/rehearsal-publish-install-update.md](operator/rehearsal-publish-install-update.md).
@@ -211,8 +211,8 @@ prefix; other repos are prefixed, e.g. `backend:`).
 
 - [Release & publishing](release-publishing.md) — real-public vs rehearsal paths.
 - [Rehearse publish/install/update](operator/rehearsal-publish-install-update.md).
-- `sh-selfhelp_backend/docs/developer/25-instance-scoped-system-layer.md` — the
+- `tpfwb-backend/docs/developer/25-instance-scoped-system-layer.md` — the
   backend system layer + manager loop.
-- `sh-selfhelp_frontend/docs/developer/system-maintenance-admin.md` — the admin
+- `tpfwb-frontend/docs/developer/system-maintenance-admin.md` — the admin
   update/maintenance UI.
-- `sh2-plugin-registry/docs/operations/publishing.md` — signing + publishing.
+- `tpfwb-registry/docs/operations/publishing.md` — signing + publishing.

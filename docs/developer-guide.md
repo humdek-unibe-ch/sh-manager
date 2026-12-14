@@ -2,7 +2,7 @@
 
 Audience: Developers
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.0`)
+Applies to: `tpfwb-manager` (manager tool `0.1.0`)
 Last verified: 2026-12-08
 Source of truth: `package.json`, `apps/`, `packages/`, `AGENTS.md`, `eslint.config.mjs`
 
@@ -48,21 +48,21 @@ SPA and proxies `/api` to it):
 
 ```bash
 # Terminal 1 — the BFF (localhost only, port 8765)
-npm -w @shm/web exec sh-manager-web -- --root ./.dev-root
+npm -w @tpfwb/manager-web exec tpfwb-manager-web -- --root ./.dev-root
 # or: npx tsx apps/web/src/bin.ts --root ./.dev-root
 
 # Terminal 2 — the SPA dev server (http://localhost:5173, proxies /api -> 8765)
-npm -w @shm/web run dev
+npm -w @tpfwb/manager-web run dev
 ```
 
-Override the proxy target with `SHM_WEB_API`. The console is authenticated:
+Override the proxy target with `TPFWB_MANAGER_WEB_API`. The console is authenticated:
 on a fresh `--root` the UI offers the one-time first-operator setup screen;
 afterwards sign in with that account (see
 [security hardening](operator/security-hardening.md)).
 
 ## Testing strategy
 
-The suite follows the canonical SelfHelp testing rules (see `AGENTS.md`):
+The suite follows the canonical TPF Workbench testing rules (see `AGENTS.md`):
 
 - **Pure logic** in `packages/*` is unit-tested directly with in-memory fakes
   for the injected boundaries — no Docker, no network, no real registry.
@@ -107,18 +107,18 @@ Run everything with `npm test`; scope while iterating with
 
 ### A new CLI command
 
-1. Add the pure orchestration to `@shm/app-actions` under `src/actions/<area>.ts`
+1. Add the pure orchestration to `@tpfwb/manager-app-actions` under `src/actions/<area>.ts`
    (boundary effects via the injected `ActionDeps`). This shared layer is consumed
    by both the CLI and the web BFF.
 2. Register the Commander subcommand in the matching
    `apps/cli/src/commands/<group>.ts` registrar (`server`/`instance`/`admin`),
    which `bin.ts` wires up by passing it a `CliContext`.
 3. Add an offline test against the signed fixtures, next to the action in
-   `@shm/app-actions` or in the matching `apps/cli/src/cli-*.test.ts`.
+   `@tpfwb/manager-app-actions` or in the matching `apps/cli/src/cli-*.test.ts`.
 
 ### A new package
 
-1. `packages/<name>/` with its own `package.json` (`@shm/<name>`), `tsconfig`,
+1. `packages/<name>/` with its own `package.json` (`@tpfwb/manager-<name>`), `tsconfig`,
    and `src/`.
 2. Add the source alias where the package is resolved: root `tsconfig.json`
    (`paths`) for typecheck, `vitest.config.ts` for tests, and — only if the
@@ -141,17 +141,17 @@ Run everything with `npm test`; scope while iterating with
 ## Lint and package layers
 
 `npm run lint` (and `npm run check`) runs the flat config in `eslint.config.mjs`.
-Besides the type-safety rules, named blocks `selfhelp/manager-layers/*` enforce
+Besides the type-safety rules, named blocks `tpfwb/manager-layers/*` enforce
 the package order and SPA rule (concepts rule 9.5; see
 [architecture.md](architecture.md) "Package graph"):
 
 | Layer | ESLint forbids |
 | --- | --- |
-| `packages/schemas` | any `@shm/*` import; relative paths into other packages or `apps/` |
-| base packages (`docker`, `instances`, `registry`, `resolver`, `backup`, `support`, `traefik`, `auth`) | any `@shm/*` except `@shm/schemas`; relative cross-package / `apps/` imports |
-| `packages/core` | `@shm/app-actions`, `@shm/cli`, `@shm/web`, relative `apps/` / `app-actions` |
-| every `packages/*` | `@shm/cli`, `@shm/web`, relative `apps/` |
-| SPA `apps/web/src/ui/**` (not `ui/test/**`, not `*.test.*`) | value imports of `@shm/*` (type-only allowed); `fetch` outside `ui/lib/api-client.ts` |
+| `packages/schemas` | any `@tpfwb/manager-*` import; relative paths into other packages or `apps/` |
+| base packages (`docker`, `instances`, `registry`, `resolver`, `backup`, `support`, `traefik`, `auth`) | any `@tpfwb/manager-*` except `@tpfwb/manager-schemas`; relative cross-package / `apps/` imports |
+| `packages/core` | `@tpfwb/manager-app-actions`, `@tpfwb/manager-cli`, `@tpfwb/manager-web`, relative `apps/` / `app-actions` |
+| every `packages/*` | `@tpfwb/manager-cli`, `@tpfwb/manager-web`, relative `apps/` |
+| SPA `apps/web/src/ui/**` (not `ui/test/**`, not `*.test.*`) | value imports of `@tpfwb/manager-*` (type-only allowed); `fetch` outside `ui/lib/api-client.ts` |
 
 When a layer rule fires, move the call: put domain logic in the right package,
 or from the SPA call the BFF through `apps/web/src/ui/lib/api-client.ts`. Do not

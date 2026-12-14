@@ -2,13 +2,13 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`)
+Applies to: `tpfwb-manager` (manager tool `0.1.6+`)
 Last verified: 2026-06-15
 Source of truth: `packages/docker/src/compose.ts` (`mysql` service, network name), `packages/instances/src/secrets.ts` (DB credential keys)
 
 Each instance runs its own MySQL container. For security the database port is
 **not published to the host** — `mysql` is reachable only on the instance's
-private Docker network (`selfhelp_<id>_instance`, host `mysql:3306`). That keeps
+private Docker network (`tpfwb_<id>_instance`, host `mysql:3306`). That keeps
 the database off the public internet; the manager itself talks to it over that
 internal network, never a host port.
 
@@ -16,7 +16,7 @@ This guide shows two ways to reach it for inspection/testing: the quick CLI
 (works the same on Windows and Linux servers) and MySQL Workbench (or any GUI)
 over an SSH tunnel.
 
-`<root>` is the SelfHelp root (default `/opt/selfhelp`); `<id>` is the instance
+`<root>` is the TPF Workbench root (default `/opt/tpfwb`); `<id>` is the instance
 id (for example `website1`). Run the server-side commands on the server.
 
 ## Where the credentials live
@@ -71,7 +71,7 @@ binds to `127.0.0.1` only (not `0.0.0.0`), so it is not reachable from outside:
 
 ```bash
 docker run --rm -d --name <id>-db-tunnel \
-  --network selfhelp_<id>_instance \
+  --network tpfwb_<id>_instance \
   -p 127.0.0.1:13306:3306 \
   alpine/socat tcp-listen:3306,fork,reuseaddr tcp-connect:mysql:3306
 ```
@@ -124,5 +124,5 @@ docker rm -f <id>-db-tunnel
   `<id>-db-tunnel` container — keep it up only while you need it.
 - Writing directly to the database bypasses the application. For anything other
   than read-only inspection, prefer the CMS, the manager, or a backup/restore.
-- Backups already capture the database (`sh-manager instance backup <id>`); use
+- Backups already capture the database (`tpfwb-manager instance backup <id>`); use
   them rather than manual `mysqldump` when you want a portable copy.

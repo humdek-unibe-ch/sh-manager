@@ -2,8 +2,8 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.9.0+`)
-Last verified: 2026-12-04
+Applies to: `tpfwb-manager` (manager tool `0.1.0+`)
+Last verified: 2026-12-12
 Source of truth: `apps/cli/src/bin.ts`, `apps/cli/src/actions.ts`, `packages/core/src/update.ts`, `packages/resolver/src/core.ts`, `packages/app-actions/src/actions/update.ts`
 
 Updates are **backup-first** and **rollback-on-failure**. The manager resolves a
@@ -16,13 +16,13 @@ Always start with a dry run. It shows the resolved plan and the preflight; it
 changes nothing.
 
 ```bash
-sh-manager instance update website1 --dry-run
+tpfwb-manager instance update website1 --dry-run
 ```
 
 Optionally target a specific channel/version:
 
 ```bash
-sh-manager instance update website1 --dry-run --channel stable --version latest
+tpfwb-manager instance update website1 --dry-run --channel stable --version latest
 ```
 
 Read the preflight output:
@@ -35,7 +35,7 @@ Read the preflight output:
 ## 2. Apply the update
 
 ```bash
-sh-manager instance update website1
+tpfwb-manager instance update website1
 ```
 
 The execution is reported step by step. The manager:
@@ -53,7 +53,7 @@ If the target carries a migration flagged as destructive, the update is blocked
 until you explicitly accept the risk:
 
 ```bash
-sh-manager instance update website1 --accept-migration-risk
+tpfwb-manager instance update website1 --accept-migration-risk
 ```
 
 Take a manual backup and read the release notes before using this flag.
@@ -61,7 +61,7 @@ Take a manual backup and read the release notes before using this flag.
 ## 3. Verify
 
 ```bash
-sh-manager instance health website1
+tpfwb-manager instance health website1
 ```
 
 ## Frontend-only updates
@@ -84,12 +84,12 @@ This is the **lightweight** path. The frontend is stateless, so the manager:
 
 ```bash
 # Preview (pure read): resolves the newest compatible frontend.
-sh-manager instance update-frontend website1 --dry-run
+tpfwb-manager instance update-frontend website1 --dry-run
 
 # Apply (optionally pin a version / pick a channel):
-sh-manager instance update-frontend website1
-sh-manager instance update-frontend website1 --version 0.1.7
-sh-manager instance update-frontend website1 --channel beta
+tpfwb-manager instance update-frontend website1
+tpfwb-manager instance update-frontend website1 --version 0.1.7
+tpfwb-manager instance update-frontend website1 --channel beta
 ```
 
 The resolver refuses a downgrade or any frontend whose `requiredCoreRange` does
@@ -100,7 +100,7 @@ execute). A frontend-only update can also be requested from the CMS (it records 
 
 ## Mobile-preview updates
 
-The **mobile preview** (`selfhelp-mobile-preview`) is an independently versioned
+The **mobile preview** (`tpfwb-mobile-preview`) is an independently versioned
 service, **provisioned by default with every install**, that lets a CMS admin
 preview a page as it renders in the Expo mobile app, embedded in the page editor.
 `instance install` resolves the newest core-compatible preview and bakes the
@@ -108,12 +108,12 @@ service into the instance automatically; because the preview is auxiliary, an
 install where the registry has **no** compatible preview yet still succeeds (the
 stack simply lands without it — add it later, see "Enabling the preview" below).
 It is released on its own cadence in the registry (release kind
-`selfhelp-mobile-preview-release`, listed under `registry.json#mobilePreview[]`)
+`tpfwb-mobile-preview-release`, listed under `registry.json#mobilePreview[]`)
 and updated with the same **lightweight** path as the frontend — it is stateless,
 so the manager:
 
 - pulls **only** the mobile-preview image, then runs `docker compose up -d` so
-  the backend rereads the stamped `SELFHELP_MOBILE_PREVIEW_VERSION`,
+  the backend rereads the stamped `TPFWB_MOBILE_PREVIEW_VERSION`,
 - takes a config snapshot (not a full database backup),
 - runs **no** database migration and needs **no** maintenance window,
 - leaves the core/backend image, the frontend image, and every volume untouched,
@@ -121,12 +121,12 @@ so the manager:
 
 ```bash
 # Preview (pure read): resolves the newest compatible mobile-preview image.
-sh-manager instance update-mobile-preview website1 --dry-run
+tpfwb-manager instance update-mobile-preview website1 --dry-run
 
 # Apply (optionally pin a version / pick a channel):
-sh-manager instance update-mobile-preview website1
-sh-manager instance update-mobile-preview website1 --version 0.2.1
-sh-manager instance update-mobile-preview website1 --channel beta
+tpfwb-manager instance update-mobile-preview website1
+tpfwb-manager instance update-mobile-preview website1 --version 0.2.1
+tpfwb-manager instance update-mobile-preview website1 --channel beta
 ```
 
 The resolver picks a mobile-preview image whose `release-manifest.json`
@@ -172,14 +172,14 @@ a `kind: mobile-preview` operation the manager drains — see below).
 ### Preview environment variables (version stamp + panel origin)
 
 The preview is wired into the instance `.env` through two keys (generated by
-`@shm/docker` `buildInstanceEnv`):
+`@tpfwb/manager-docker` `buildInstanceEnv`):
 
 | Env var | Who sets it | Purpose |
 |---------|-------------|---------|
-| `SELFHELP_MOBILE_PREVIEW_VERSION` | **Manager** — re-asserted on every install/update; operators **cannot** override it | The version of the provisioned `selfhelp-mobile-preview` image. The CMS **System Maintenance → Mobile preview** row reads it (an unstamped value renders as a **"Not installed"** badge). Mirrors `SELFHELP_FRONTEND_VERSION`. |
+| `TPFWB_MOBILE_PREVIEW_VERSION` | **Manager** — re-asserted on every install/update; operators **cannot** override it | The version of the provisioned `tpfwb-mobile-preview` image. The CMS **System Maintenance → Mobile preview** row reads it (an unstamped value renders as a **"Not installed"** badge). Mirrors `TPFWB_FRONTEND_VERSION`. |
 | `NEXT_PUBLIC_MOBILE_PREVIEW_ORIGIN` | Manager (default `/mobile-preview`), **operator-overridable** | Where the page-editor **Mobile preview** panel embeds the iframe. The same-origin path is routed by Traefik in production and proxied by Next.js in local mode. Deliberately **not** manager-locked so a developer can repoint it at a live Expo dev server for fast refresh. |
 
-You never set `SELFHELP_MOBILE_PREVIEW_VERSION` by hand on a managed instance —
+You never set `TPFWB_MOBILE_PREVIEW_VERSION` by hand on a managed instance —
 it is stamped automatically by install / update / recreate / address-change
 (sourced from the instance manifest's `versions.mobilePreview`). A
 mobile-preview update refreshes the env-reading backend container after the
@@ -189,7 +189,7 @@ waiting for a later core/frontend update to restart Symfony.
 **Dev / source checkout (no manager).** A bare `composer` / `npm run dev` checkout
 has no manager to stamp these:
 
-- the System-Maintenance **Mobile preview** row reads `SELFHELP_MOBILE_PREVIEW_VERSION`
+- the System-Maintenance **Mobile preview** row reads `TPFWB_MOBILE_PREVIEW_VERSION`
   from your backend `.env` if you set it (otherwise it shows **"Not installed"**);
 - the page-editor panel **auto-resolves with zero config** — it embeds an installed
   image at `/mobile-preview` when one answers `version.json`, else (in dev) falls
@@ -203,14 +203,14 @@ The CMS never controls Docker. When an instance requests an update from its admi
 UI, it records an **instance-scoped** operation; the manager claims and executes
 it. The wiring is automatic:
 
-- The per-instance `SELFHELP_MANAGER_TOKEN` is **generated at install** and
+- The per-instance `TPFWB_MANAGER_TOKEN` is **generated at install** and
   injected into the instance's backend via its secrets env. A secrets.env
   without a non-empty token is refused.
 - The default transport **execs into the backend container** (no published
   port, no URL to configure); the container's own token authenticates the call.
 - While the **persistent web UI** is running, a background poller drains
   pending operations for all instances (default every 15 s,
-  `SHM_CMS_POLL_SECONDS` overrides; see
+  `TPFWB_MANAGER_CMS_POLL_SECONDS` overrides; see
   [GUI instance management](gui-instance-management.md)). Each run is
   journaled and visible in the GUI operation history.
 
@@ -218,14 +218,14 @@ To drain manually, or on a headless schedule (one run drains every pending
 operation for that instance, then exits):
 
 ```bash
-sh-manager instance process-operations website1
+tpfwb-manager instance process-operations website1
 
 # resident, supervised loop:
-sh-manager instance process-operations website1 --watch --interval 15
+tpfwb-manager instance process-operations website1 --watch --interval 15
 
 # advanced: a remote/HTTP backend instead of the exec transport
-sh-manager instance process-operations website1 \
-  --backend-url http://127.0.0.1:PORT --token "$SELFHELP_MANAGER_TOKEN"
+tpfwb-manager instance process-operations website1 \
+  --backend-url http://127.0.0.1:PORT --token "$TPFWB_MANAGER_TOKEN"
 ```
 
 - The backend never trusts a browser-provided `instanceId`; cross-instance

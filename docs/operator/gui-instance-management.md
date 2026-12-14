@@ -2,7 +2,7 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.4.7+`)
+Applies to: `tpfwb-manager` (manager tool `1.4.7+`)
 Last verified: 2026-06-16 (scheduler settings: 2026-11-28)
 Source of truth: `packages/docker/src/env.ts`, `apps/web/src/server.ts`, `apps/web/src/instances.ts`, `apps/web/src/jobs.ts`, `apps/web/src/poller.ts`, `apps/web/src/ui/features/manager/`, `apps/web/src/ui/lib/manager-events.ts`
 
@@ -12,7 +12,7 @@ browse backups, preview updates, and execute create / update / backup /
 restore / clone / change-address / disable / enable / remove / outbound-mail
 changes — with every action journaled and visible as a **live log** in the GUI.
 
-The console uses the same **admin-shell layout** as the SelfHelp CMS admin
+The console uses the same **admin-shell layout** as the TPF Workbench CMS admin
 UI: your **instances live in the left sidebar** (with live status dots and
 their domain/port), the **center** shows the dashboard or the selected
 instance's workspace, and the header carries the signed-in operator and the
@@ -39,7 +39,7 @@ ssh -L 8765:127.0.0.1:8765 you@your-server
 
 - Every API call requires an authenticated **operator session**; all
   state-changing requests carry a CSRF token. Create operators with
-  `sh-manager admin create` (see [security hardening](security-hardening.md)).
+  `tpfwb-manager admin create` (see [security hardening](security-hardening.md)).
 - Long-running actions run through a file-backed **operation journal**
   (`<root>/manager/operations/<opId>.json`) with **redacted** log lines —
   secrets and passwords never enter the journal.
@@ -56,8 +56,8 @@ ssh -L 8765:127.0.0.1:8765 you@your-server
 ```bash
 # on the server (or via the shm wrapper: ./shm.sh up   — background
 #                                        ./shm.sh web  — foreground)
-sh-manager web
-# SelfHelp Manager console (vX.Y.Z): http://127.0.0.1:8765
+tpfwb-manager web
+# TPF Workbench Manager console (vX.Y.Z): http://127.0.0.1:8765
 ```
 
 **First run:** no operator accounts exist yet — the browser shows a one-time
@@ -67,7 +67,7 @@ signed in immediately afterwards. The same account can also be created from
 the CLI instead:
 
 ```bash
-sh-manager admin create --email you@example.org --roles server_owner
+tpfwb-manager admin create --email you@example.org --roles server_owner
 # Created operator you@example.org [server_owner].
 # Generated password (shown once, store it now): <generated>
 ```
@@ -89,7 +89,7 @@ manager version + self-update status, and the **Instances** section.
   only** — it does not poll containers, so it stays instant with many
   instances. A `broken` instance (for example a missing manifest) shows the
   reason instead of crashing — repair it with
-  `sh-manager instance repair <id>` (see
+  `tpfwb-manager instance repair <id>` (see
   [safe mode & recovery](safe-mode-and-recovery.md)).
 - **Instance workspace** — manifest summary, a **Components & versions** card
   (the resolved core / frontend / scheduler / worker versions and the exact
@@ -121,8 +121,8 @@ manager version + self-update status, and the **Instances** section.
 
   ```bash
   ssh you@server
-  cat /opt/selfhelp/instances/<id>/secrets/admin_password   # path shown in the operation result
-  rm /opt/selfhelp/instances/<id>/secrets/admin_password    # optional, after the first login
+  cat /opt/tpfwb/instances/<id>/secrets/admin_password   # path shown in the operation result
+  rm /opt/tpfwb/instances/<id>/secrets/admin_password    # optional, after the first login
   ```
 - **Update** — always runs a **dry-run first** (resolved plan + preflight:
   ok / warning / blocked, with reasons). The target version comes from the
@@ -151,13 +151,13 @@ manager version + self-update status, and the **Instances** section.
   local instance to a **new port**, directly from the manager; the instance
   restarts automatically to apply it. See
   [Domains, DNS and local ports](domains-and-ports.md) for the DNS
-  checklist and the CLI equivalent (`sh-manager instance set-address`).
+  checklist and the CLI equivalent (`tpfwb-manager instance set-address`).
 - **Outbound e-mail (Email… button)** — view or change the instance's SMTP
   configuration (`MAILER_DSN`). Set a real SMTP relay
   (`smtp://user:pass@mail.example.org:587`) or clear the override to fall
   back to the bundled Mailpit; the instance restarts to apply it.
   Credentials are **redacted** everywhere the DSN is displayed. CLI
-  equivalent: `sh-manager instance mailer <id> [--set <dsn>|--clear]`.
+  equivalent: `tpfwb-manager instance mailer <id> [--set <dsn>|--clear]`.
 - **Environment (Environment… button)** — view and edit the instance's
   **non-secret** runtime configuration (`.env`). Tune editable values such as
   `JWT_TOKEN_TTL`, `FRONTEND_BASE_URL`, `CORS_ALLOW_ORIGIN` and `APP_DEBUG`, or
@@ -169,7 +169,7 @@ manager version + self-update status, and the **Instances** section.
   — a real SMTP DSN can carry credentials, so configure it through the **Email**
   dialog (it is stored in the restricted `secrets.env`, never the plain `.env`).
   The editor never displays secrets. Applying recreates the containers. CLI
-  equivalent: `sh-manager instance env <id> [--set KEY=VALUE …] [--unset KEY …]`.
+  equivalent: `tpfwb-manager instance env <id> [--set KEY=VALUE …] [--unset KEY …]`.
   The **login brute-force limits** are editable here too:
   `AUTH_LOGIN_MAX_ATTEMPTS` / `AUTH_LOGIN_WINDOW` (failed logins per account,
   default `15` per `15minutes`), `AUTH_2FA_MAX_ATTEMPTS` / `AUTH_2FA_WINDOW`
@@ -196,7 +196,7 @@ manager version + self-update status, and the **Instances** section.
   container's, so they survive a restart but reset when the container is
   recreated by an update — take a **support bundle** for a portable point-in-time
   copy. CLI equivalent:
-  `sh-manager instance logs <id> [--service <svc>] [--tail <n>]`.
+  `tpfwb-manager instance logs <id> [--service <svc>] [--tail <n>]`.
 - **Disable / Enable (toggle button)** — the reversible lifecycle switch. When
   an instance is **active** the header shows **Disable…**: it stops the
   containers (`docker compose stop`) but keeps every volume, secret, upload,
@@ -205,11 +205,11 @@ manager version + self-update status, and the **Instances** section.
   `removed_keep_data`) the header instead shows **Enable**: it brings the
   instance back online (`docker compose up -d`, remounts composer-installed
   plugins, health-probes it) and marks it `active` again, so it returns exactly
-  as it was. CLI equivalents: `sh-manager instance remove <id> --mode disable`
-  and `sh-manager instance enable <id>`.
+  as it was. CLI equivalents: `tpfwb-manager instance remove <id> --mode disable`
+  and `tpfwb-manager instance enable <id>`.
 - **Remove** — two modes now that disable is its own toggle (above):
   `remove_containers_keep_data` and `full_delete` (requires typing
-  `delete <id>`). CLI equivalent: `sh-manager instance remove <id> --mode …`.
+  `delete <id>`). CLI equivalent: `tpfwb-manager instance remove <id> --mode …`.
 - **Operation log viewer** — every action (including CMS-requested updates
   drained in the background) appears in the operation history; clicking an
   operation shows a **step checklist** for its kind (e.g. update, backup,
@@ -241,7 +241,7 @@ id/kind/instance/status/phase/timestamps — never logs, results, or secrets.
 
 While the persistent UI is running, a background poller drains pending
 CMS-requested operations for **all** inventory instances (default every 15
-seconds, configurable via `SHM_CMS_POLL_SECONDS`; `0` disables). Each drain
+seconds, configurable via `TPFWB_MANAGER_CMS_POLL_SECONDS`; `0` disables). Each drain
 run is journaled, so a CMS-triggered update shows up in the GUI operation
 history like any other action. The poller shares the per-instance locks with
 GUI actions, so a manual update and the CMS loop can never run concurrently
@@ -255,7 +255,7 @@ CMS admin UI completes end-to-end within a poll tick, no shell required.
 
 A second background loop runs **scheduled backups**: instances with an enabled
 backup schedule get their nightly backup + retention pruning while the console
-is up (`SHM_BACKUP_SCHEDULER=0` disables the loop; it shares the same
+is up (`TPFWB_MANAGER_BACKUP_SCHEDULER=0` disables the loop; it shares the same
 per-instance locks, so it never overlaps another operation). See
 [scheduled backups](scheduled-backups.md).
 

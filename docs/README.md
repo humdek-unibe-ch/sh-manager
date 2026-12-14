@@ -1,14 +1,14 @@
-# SelfHelp Manager documentation
+# TPF Workbench Manager documentation
 
 Audience: Developers and server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `1.4.0+`, manages the SelfHelp 0.x pre-release platform line)
+Applies to: `tpfwb-manager` (manager tool `1.4.0+`, manages the TPF Workbench 0.x pre-release platform line)
 Last verified: 2026-06-13
 Source of truth: `apps/`, `packages/`, and `README.md` in this repository
 
-This is the documentation entrypoint for **SelfHelp Manager** — the official
+This is the documentation entrypoint for **TPF Workbench Manager** — the official
 Docker-only, connected installer, updater, and multi-instance server manager for
-SelfHelp. The top-level [`README.md`](../README.md) is the quick-start; the pages
+TPF Workbench. The top-level [`README.md`](../README.md) is the quick-start; the pages
 below go deeper.
 
 ## For developers
@@ -59,7 +59,7 @@ Task-based runbooks live under [`operator/`](operator/).
   live operation logs, and the automatic CMS-operations drain loop.
 - [Domains, DNS and local ports](operator/domains-and-ports.md) — set up DNS
   for a production instance and change an instance's domain or localhost port
-  later (GUI dialog or `sh-manager instance set-address`).
+  later (GUI dialog or `tpfwb-manager instance set-address`).
 - [Reverse proxy, ports 80/443 and an existing Apache/nginx](operator/reverse-proxy-and-apache.md)
   — why the bundled Traefik proxy must own 80/443, how to free them from an
   existing Apache/nginx, the with/without-Apache options, and the DNS + TLS
@@ -87,7 +87,7 @@ Task-based runbooks live under [`operator/`](operator/).
 - [Rehearse publish/install/update](operator/rehearsal-publish-install-update.md)
   — a safe, disposable `test`-channel rehearsal of the whole pipeline (build test
   images → serve a dev-signed registry → install → update via manager and CMS →
-  backup/restore/clone/rollback), automated as `SHM_E2E=1 npm run e2e`.
+  backup/restore/clone/rollback), automated as `TPFWB_MANAGER_E2E=1 npm run e2e`.
 - [Local Windows walkthrough](operator/local-windows-walkthrough.md) — the
   beginner-friendly, copy-paste version of the rehearsal for Windows + Docker
   Desktop: install the manager, install an instance with the GUI wizard,
@@ -97,7 +97,7 @@ Task-based runbooks live under [`operator/`](operator/).
 
 - The manager is **Docker-only and connected**: it never compiles on the server,
   it pulls **signed** artifacts from the **one** official registry.
-- `sh-manager` is the only component allowed to talk to Docker. The CMS never
+- `tpfwb-manager` is the only component allowed to talk to Docker. The CMS never
   controls Docker directly.
 - No runtime container mounts the Docker socket (only the shared Traefik proxy,
   read-only).
