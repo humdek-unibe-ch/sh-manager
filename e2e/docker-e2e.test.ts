@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Real Docker end-to-end for the SelfHelp Manager, exercising the full operator
+ * Real Docker end-to-end for the TPF Workbench Manager, exercising the full operator
  * journey against locally-built `:e2e` images and a dev-signed, locally-served
  * `test`-channel registry. NOTHING here touches the public registry or any
  * production key, and every instance is disposable (volumes reaped on teardown).
  *
- * Gated: the suite is SKIPPED unless `SHM_E2E=1` (and Docker + the sibling
+ * Gated: the suite is SKIPPED unless `TPFWB_MANAGER_E2E=1` (and Docker + the sibling
  * backend/frontend repos are present). It is therefore off the fast PR gate and
  * runs in `.github/workflows/e2e-docker.yml` (workflow_dispatch + nightly).
  *
@@ -30,10 +30,10 @@ import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { composeProjectName } from '@shm/docker';
-import { ManifestStore, instancePaths, readInstanceSecrets } from '@shm/instances';
+import { composeProjectName } from '@tpfwb/manager-docker';
+import { ManifestStore, instancePaths, readInstanceSecrets } from '@tpfwb/manager-instances';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { ActionDeps } from '@shm/app-actions';
+import type { ActionDeps } from '@tpfwb/manager-app-actions';
 import nacl from 'tweetnacl';
 import {
   ComposeExecBackendOperationsClient,
@@ -51,7 +51,7 @@ import {
   serverInit,
   serverPurge,
   serverRunScheduledBackups,
-} from '@shm/app-actions';
+} from '@tpfwb/manager-app-actions';
 import { buildImages, defaultRepos } from './build-images.mjs';
 import {
   E2E_KEY_ID,
@@ -75,9 +75,9 @@ import { serveRegistry } from './serve-registry.mjs';
 
 const execFileAsync = promisify(execFile);
 
-const ADMIN_EMAIL = 'qa.admin@selfhelp.test';
+const ADMIN_EMAIL = 'qa.admin@tpfwb.test';
 const ADMIN_NAME = 'QA Admin';
-const PROXY_NETWORK = 'selfhelp_proxy';
+const PROXY_NETWORK = 'tpfwb_proxy';
 
 // Disposable instances + their published ports (frontend = manager BFF probe,
 // backend = direct e2e API calls). High, uncommon ports to dodge collisions.
@@ -124,7 +124,7 @@ async function networkRemove(name: string): Promise<void> {
 
 async function manifestVersion(deps: ActionDeps, instanceId: string): Promise<string> {
   const m = await new ManifestStore(instanceId, deps.root).read();
-  return m.versions.selfhelp;
+  return m.versions.tpfwb;
 }
 
 /** Read the maintenance flag from the (maintenance-exempt) admin version route. */
@@ -136,7 +136,7 @@ async function maintenanceModeOf(backendBase: string, token: string): Promise<bo
   return body.data?.maintenance_mode === true;
 }
 
-describe.skipIf(!E2E_ENABLED)('manager docker e2e (SHM_E2E)', () => {
+describe.skipIf(!E2E_ENABLED)('manager docker e2e (TPFWB_MANAGER_E2E)', () => {
   let deps: ActionDeps;
   let root: string;
   let registryUrl: string;
@@ -151,12 +151,12 @@ describe.skipIf(!E2E_ENABLED)('manager docker e2e (SHM_E2E)', () => {
   beforeAll(async () => {
     // 1) Build the four test images from the sibling repos (overridable via env).
     const repos = { ...defaultRepos() };
-    if (process.env.SHM_BACKEND_REPO) repos.backend = process.env.SHM_BACKEND_REPO;
-    if (process.env.SHM_FRONTEND_REPO) repos.frontend = process.env.SHM_FRONTEND_REPO;
+    if (process.env.TPFWB_MANAGER_BACKEND_REPO) repos.backend = process.env.TPFWB_MANAGER_BACKEND_REPO;
+    if (process.env.TPFWB_MANAGER_FRONTEND_REPO) repos.frontend = process.env.TPFWB_MANAGER_FRONTEND_REPO;
     buildImages({ repos });
 
     // 2) Assemble + dev-sign a served test registry from the real image digests.
-    const regDir = await mkdtemp(path.join(tmpdir(), 'shm-e2e-registry-'));
+    const regDir = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-e2e-registry-'));
     const reg = buildTestRegistry({ out: regDir });
     baseVersion = reg.base;
     nextVersion = reg.next;
@@ -275,7 +275,7 @@ describe.skipIf(!E2E_ENABLED)('manager docker e2e (SHM_E2E)', () => {
     // Manager: claim + execute the pending operation, write status back —
     // through the production-default exec transport (docker compose exec into
     // the backend container, authenticated with the container's own
-    // install-generated SELFHELP_MANAGER_TOKEN). No HTTP client, no host-side
+    // install-generated TPFWB_MANAGER_TOKEN). No HTTP client, no host-side
     // token handling.
     const client = new ComposeExecBackendOperationsClient({
       runner: deps.runner,
@@ -468,7 +468,7 @@ describe.skipIf(!E2E_ENABLED)('manager docker e2e (SHM_E2E)', () => {
     expect(list.status).toBe(200);
     expect(list.json?.data?.installMode).toBe('managed');
     const { stdout: trustEnv } = await deps.runner.run(instancePaths(B, deps.root).dir, [
-      'exec', '-T', 'backend', 'printenv', 'SELFHELP_PLUGIN_TRUSTED_KEYS',
+      'exec', '-T', 'backend', 'printenv', 'TPFWB_PLUGIN_TRUSTED_KEYS',
     ]);
     expect(trustEnv).toContain(`${E2E_KEY_ID}=`);
 
@@ -482,12 +482,12 @@ describe.skipIf(!E2E_ENABLED)('manager docker e2e (SHM_E2E)', () => {
       version: TEST_PLUGIN.version,
       pluginApiVersion: '0.1.0',
       license: 'MPL-2.0',
-      compatibility: { selfhelp: '>=0.1.0 <0.2.0', php: '^8.4' },
+      compatibility: { tpfwb: '>=0.1.0 <0.2.0', php: '^8.4' },
       security: { trustLevel: 'official', capabilities: [] },
     };
 
     // SECURITY (fail closed): with APP_ENV=prod and the manager-enforced
-    // SELFHELP_PLUGIN_REQUIRE_SIGNATURE=true, an UNSIGNED manifest is refused
+    // TPFWB_PLUGIN_REQUIRE_SIGNATURE=true, an UNSIGNED manifest is refused
     // at request time — nothing is ever parked for the manager to drain.
     const unsigned = await httpJson('POST', `${backendB}/cms-api/v1/admin/plugins/install`, {
       token: adminToken,
@@ -503,7 +503,7 @@ describe.skipIf(!E2E_ENABLED)('manager docker e2e (SHM_E2E)', () => {
     const payloadInput = {
       pluginId: TEST_PLUGIN.id,
       version: TEST_PLUGIN.version,
-      composer: { package: 'selfhelp-qa/e2e-noop', version: TEST_PLUGIN.version },
+      composer: { package: 'tpfwb-qa/e2e-noop', version: TEST_PLUGIN.version },
       runtime: { entrypointUrl: 'https://e2e.invalid/plugin.esm.js', format: 'esm' },
       checksums: { frontendEsm: `sha256:${'c'.repeat(64)}` },
       compatibility: manifest.compatibility,
@@ -596,7 +596,7 @@ describe.skipIf(!E2E_ENABLED)('manager docker e2e (SHM_E2E)', () => {
     expect(blocked.ok).toBe(false);
     expect(blocked.instancesRemoved).toEqual([]);
 
-    const report = await serverPurge(deps, { confirm: 'purge selfhelp' });
+    const report = await serverPurge(deps, { confirm: 'purge tpfwb' });
     expect(report.ok, report.errors.join('; ')).toBe(true);
     expect(report.instancesRemoved).toEqual(expect.arrayContaining([A, B, C]));
 
@@ -656,7 +656,7 @@ async function seedAgedBackup(
       createdAt: createdAtIso,
       mode: 'online',
       origin,
-      selfhelpVersion: '0.0.1',
+      tpfwbVersion: '0.0.1',
       migrationVersion: 'V0',
       plugins: [],
       includedAreas: ['database'],

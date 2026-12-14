@@ -17,7 +17,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MANAGER_VERSION, releaseVersionMismatch } from '@shm/schemas';
+import { MANAGER_VERSION, releaseVersionMismatch } from '@tpfwb/manager-schemas';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');

@@ -23,8 +23,8 @@ import { fileURLToPath } from 'node:url';
 import nacl from 'tweetnacl';
 import { imageTags, DEFAULT_OWNER, E2E_TAG } from './build-images.mjs';
 
-export const E2E_KEY_ID = 'selfhelp-e2e';
-const E2E_KEY_SEED = 'selfhelp-e2e-registry-signing-key';
+export const E2E_KEY_ID = 'tpfwb-e2e';
+const E2E_KEY_SEED = 'tpfwb-e2e-registry-signing-key';
 const COMPAT_RANGE = '>=0.1.0 <0.2.0';
 
 export function devKeyPair() {
@@ -65,8 +65,8 @@ function imageId(tag) {
 
 export function coreRelease(version, tags, digests) {
   return {
-    kind: 'selfhelp-core-release',
-    id: `selfhelp-core-${version}`,
+    kind: 'tpfwb-core-release',
+    id: `tpfwb-core-${version}`,
     version,
     channel: 'test',
     releasedAt: '2026-06-09T00:00:00Z',
@@ -88,8 +88,8 @@ export function coreRelease(version, tags, digests) {
 
 export function frontendRelease(version, tags, digest) {
   return {
-    kind: 'selfhelp-frontend-release',
-    id: `selfhelp-frontend-${version}`,
+    kind: 'tpfwb-frontend-release',
+    id: `tpfwb-frontend-${version}`,
     version,
     channel: 'test',
     image: tags.frontend,
@@ -101,7 +101,7 @@ export function frontendRelease(version, tags, digest) {
 export function serviceRelease(kind, svc, version, image, digest) {
   return {
     kind,
-    id: `selfhelp-${svc}-${version}`,
+    id: `tpfwb-${svc}-${version}`,
     version,
     channel: 'test',
     image,
@@ -111,7 +111,7 @@ export function serviceRelease(kind, svc, version, image, digest) {
 }
 
 export function ref(svc, version) {
-  return { id: `selfhelp-${svc}-${version}`, version, channel: 'test', releaseUrl: `releases/${svc}/selfhelp-${svc}-${version}.json` };
+  return { id: `tpfwb-${svc}-${version}`, version, channel: 'test', releaseUrl: `releases/${svc}/tpfwb-${svc}-${version}.json` };
 }
 
 /** Identity of the dev-signed placeholder plugin published on the test channel. */
@@ -123,7 +123,7 @@ export const TEST_PLUGIN = { id: 'qa-e2e-noop', version: '0.1.0' };
  */
 export function testPluginRelease(archiveSha256) {
   return {
-    kind: 'selfhelp-plugin-release',
+    kind: 'tpfwb-plugin-release',
     id: TEST_PLUGIN.id,
     version: TEST_PLUGIN.version,
     channel: 'test',
@@ -131,7 +131,7 @@ export function testPluginRelease(archiveSha256) {
     compatibility: { core: COMPAT_RANGE, pluginApi: '0.1.0' },
     artifacts: {
       manifestUrl: `releases/plugins/${TEST_PLUGIN.id}-${TEST_PLUGIN.version}.manifest.json`,
-      archiveUrl: `releases/plugins/${TEST_PLUGIN.id}-${TEST_PLUGIN.version}.shplugin`,
+      archiveUrl: `releases/plugins/${TEST_PLUGIN.id}-${TEST_PLUGIN.version}.tpfwbplugin`,
       sha256: archiveSha256,
     },
   };
@@ -162,13 +162,13 @@ export function buildTestRegistry(opts) {
   const versions = [baseVersion, nextVersion];
   for (const v of versions) {
     const core = coreRelease(v, tags, digests);
-    writeJson(path.join(outDir, 'releases', 'core', `selfhelp-core-${v}.json`), { ...core, security: sign(core) });
+    writeJson(path.join(outDir, 'releases', 'core', `tpfwb-core-${v}.json`), { ...core, security: sign(core) });
     const fe = frontendRelease(v, tags, frontendDigest);
-    writeJson(path.join(outDir, 'releases', 'frontend', `selfhelp-frontend-${v}.json`), { ...fe, security: sign(fe) });
-    const sched = serviceRelease('selfhelp-scheduler-release', 'scheduler', v, tags.scheduler, digests.scheduler);
-    writeJson(path.join(outDir, 'releases', 'scheduler', `selfhelp-scheduler-${v}.json`), { ...sched, security: sign(sched) });
-    const worker = serviceRelease('selfhelp-worker-release', 'worker', v, tags.worker, digests.worker);
-    writeJson(path.join(outDir, 'releases', 'worker', `selfhelp-worker-${v}.json`), { ...worker, security: sign(worker) });
+    writeJson(path.join(outDir, 'releases', 'frontend', `tpfwb-frontend-${v}.json`), { ...fe, security: sign(fe) });
+    const sched = serviceRelease('tpfwb-scheduler-release', 'scheduler', v, tags.scheduler, digests.scheduler);
+    writeJson(path.join(outDir, 'releases', 'scheduler', `tpfwb-scheduler-${v}.json`), { ...sched, security: sign(sched) });
+    const worker = serviceRelease('tpfwb-worker-release', 'worker', v, tags.worker, digests.worker);
+    writeJson(path.join(outDir, 'releases', 'worker', `tpfwb-worker-${v}.json`), { ...worker, security: sign(worker) });
   }
 
   // One minimal dev-signed TEST plugin release so `plugins` mirrors the real
@@ -186,7 +186,7 @@ export function buildTestRegistry(opts) {
     version: pluginVersion,
     pluginApiVersion: '0.1.0',
     license: 'MPL-2.0',
-    compatibility: { selfhelp: COMPAT_RANGE, php: '^8.4' },
+    compatibility: { tpfwb: COMPAT_RANGE, php: '^8.4' },
   });
   const archiveBytes = Buffer.from(`qa-e2e-noop placeholder archive ${pluginVersion}\n`, 'utf8');
   const pluginRelease = testPluginRelease(`sha256:${createHash('sha256').update(archiveBytes).digest('hex')}`);
@@ -203,7 +203,7 @@ export function buildTestRegistry(opts) {
     requiresManager: '>=0.1.0 <2.0.0',
     publishedAt: '2026-06-09T00:00:00Z',
     baseUrl: opts.baseUrl ?? 'http://127.0.0.1/',
-    publisher: { name: 'selfhelp-e2e', url: 'http://127.0.0.1' },
+    publisher: { name: 'tpfwb-e2e', url: 'http://127.0.0.1' },
     trustedKeysUrl: 'keys/trusted-keys.json',
     core: versions.map((v) => ref('core', v)),
     frontend: versions.map((v) => ref('frontend', v)),

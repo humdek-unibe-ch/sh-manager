@@ -73,7 +73,7 @@ async function collectDeclaredDeps(): Promise<Set<string>> {
     for (const e of entries) add(await readPkg(path.join(dir, e, 'package.json')));
   }
   // Drop internal workspace packages (not third-party).
-  for (const d of [...deps]) if (d.startsWith('@shm/')) deps.delete(d);
+  for (const d of [...deps]) if (d.startsWith('@tpfwb/manager-')) deps.delete(d);
   return deps;
 }
 

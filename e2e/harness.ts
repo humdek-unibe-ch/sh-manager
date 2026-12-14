@@ -14,18 +14,18 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { ComposeResult, ComposeRunner } from '@shm/docker';
-import { instancePaths } from '@shm/instances';
-import type { ActionDeps } from '@shm/app-actions';
-import { loadTrustedKeys, realDeps } from '@shm/app-actions';
+import type { ComposeResult, ComposeRunner } from '@tpfwb/manager-docker';
+import { instancePaths } from '@tpfwb/manager-instances';
+import type { ActionDeps } from '@tpfwb/manager-app-actions';
+import { loadTrustedKeys, realDeps } from '@tpfwb/manager-app-actions';
 
 const execFileAsync = promisify(execFile);
 
 /** Heavy Docker e2e runs only when explicitly opted in (CI workflow / operator). */
-export const E2E_ENABLED = process.env.SHM_E2E === '1';
+export const E2E_ENABLED = process.env.TPFWB_MANAGER_E2E === '1';
 
 export async function makeRoot(): Promise<string> {
-  return mkdtemp(path.join(tmpdir(), 'shm-e2e-'));
+  return mkdtemp(path.join(tmpdir(), 'tpfwb-manager-e2e-'));
 }
 
 export async function rmRoot(root: string): Promise<void> {

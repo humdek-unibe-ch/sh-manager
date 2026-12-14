@@ -16,7 +16,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nacl from 'tweetnacl';
-import { canonicalize, sha256Hex } from '@shm/registry';
+import { canonicalize, sha256Hex } from '@tpfwb/manager-registry';
 import {
   validateBackupManifest,
   validateCoreRelease,
@@ -30,13 +30,13 @@ import {
   validateUpdatePreflight,
   validateWorkerRelease,
   type ValidationResult,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const examplesDir = path.join(here, '..', 'packages', 'schemas', 'examples');
 
-const DEV_KEY_ID = 'selfhelp-dev-fixture';
-const seed = createHash('sha256').update('selfhelp-dev-registry-signing-key-v1').digest();
+const DEV_KEY_ID = 'tpfwb-dev-fixture';
+const seed = createHash('sha256').update('tpfwb-dev-registry-signing-key-v1').digest();
 const keyPair = nacl.sign.keyPair.fromSeed(new Uint8Array(seed));
 const publicKeyB64 = Buffer.from(keyPair.publicKey).toString('base64');
 
@@ -55,27 +55,27 @@ function sign(releaseWithoutSecurity: Record<string, unknown>): {
 }
 
 const coreNoSec = {
-  kind: 'selfhelp-core-release',
-  id: 'selfhelp-core-0.1.0',
+  kind: 'tpfwb-core-release',
+  id: 'tpfwb-core-0.1.0',
   version: '0.1.0',
   channel: 'stable',
   releasedAt: '2026-06-01T00:00:00Z',
   minimumDirectUpgradeFrom: '0.1.0',
   pluginApiVersion: '0.1.0',
-  backend: { image: 'ghcr.io/humdek-unibe-ch/selfhelp-backend:0.1.0', digest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111', phpVersion: '8.4' },
-  worker: { image: 'ghcr.io/humdek-unibe-ch/selfhelp-worker:0.1.0', digest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222' },
-  scheduler: { image: 'ghcr.io/humdek-unibe-ch/selfhelp-scheduler:0.1.0', digest: 'sha256:3333333333333333333333333333333333333333333333333333333333333333' },
+  backend: { image: 'ghcr.io/humdek-unibe-ch/tpfwb-backend:0.1.0', digest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111', phpVersion: '8.4' },
+  worker: { image: 'ghcr.io/humdek-unibe-ch/tpfwb-worker:0.1.0', digest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222' },
+  scheduler: { image: 'ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.1.0', digest: 'sha256:3333333333333333333333333333333333333333333333333333333333333333' },
   frontendCompatibility: { requiredFrontendRange: '>=0.1.0 <0.2.0' },
   database: { migrationRange: 'Version20260501000000..Version20260605081254', destructive: false, requiresBackup: true, manualConfirmationRequired: false },
 };
 const coreRelease = { ...coreNoSec, security: sign(coreNoSec) };
 
 const frontendNoSec = {
-  kind: 'selfhelp-frontend-release',
-  id: 'selfhelp-frontend-0.1.0',
+  kind: 'tpfwb-frontend-release',
+  id: 'tpfwb-frontend-0.1.0',
   version: '0.1.0',
   channel: 'stable',
-  image: 'ghcr.io/humdek-unibe-ch/selfhelp-frontend:0.1.0',
+  image: 'ghcr.io/humdek-unibe-ch/tpfwb-frontend:0.1.0',
   digest: 'sha256:4444444444444444444444444444444444444444444444444444444444444444',
   builtFrom: { nextStandalone: true, sharedPackageVersion: '1.4.0' },
   backendCompatibility: { requiredCoreRange: '>=0.1.0 <0.2.0', requiredApiVersion: '0.1.0' },
@@ -83,8 +83,8 @@ const frontendNoSec = {
 const frontendRelease = { ...frontendNoSec, security: sign(frontendNoSec) };
 
 const schedulerNoSec = {
-  kind: 'selfhelp-scheduler-release',
-  id: 'selfhelp-scheduler-0.1.0',
+  kind: 'tpfwb-scheduler-release',
+  id: 'tpfwb-scheduler-0.1.0',
   version: '0.1.0',
   channel: 'stable',
   image: coreNoSec.scheduler.image,
@@ -95,8 +95,8 @@ const schedulerNoSec = {
 const schedulerRelease = { ...schedulerNoSec, security: sign(schedulerNoSec) };
 
 const workerNoSec = {
-  kind: 'selfhelp-worker-release',
-  id: 'selfhelp-worker-0.1.0',
+  kind: 'tpfwb-worker-release',
+  id: 'tpfwb-worker-0.1.0',
   version: '0.1.0',
   channel: 'stable',
   image: coreNoSec.worker.image,
@@ -110,12 +110,13 @@ const registryIndex = {
   schemaVersion: '1.0',
   requiresManager: '>=0.1.0',
   publishedAt: '2026-06-05T12:00:00Z',
-  baseUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
-  publisher: { name: 'SelfHelp (University of Bern)', url: 'https://www.unibe.ch/' },
-  core: [{ id: 'selfhelp-core-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/core/selfhelp-core-0.1.0.json' }],
-  frontend: [{ id: 'selfhelp-frontend-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/frontend/selfhelp-frontend-0.1.0.json' }],
-  scheduler: [{ id: 'selfhelp-scheduler-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/scheduler/selfhelp-scheduler-0.1.0.json' }],
-  worker: [{ id: 'selfhelp-worker-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/worker/selfhelp-worker-0.1.0.json' }],
+  baseUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
+  publisher: { name: 'TPF Workbench (University of Bern)', url: 'https://www.unibe.ch/' },
+  core: [{ id: 'tpfwb-core-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/core/tpfwb-core-0.1.0.json' }],
+  frontend: [{ id: 'tpfwb-frontend-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/frontend/tpfwb-frontend-0.1.0.json' }],
+  scheduler: [{ id: 'tpfwb-scheduler-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/scheduler/tpfwb-scheduler-0.1.0.json' }],
+  worker: [{ id: 'tpfwb-worker-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/worker/tpfwb-worker-0.1.0.json' }],
+  mobilePreview: [],
   plugins: [],
 };
 
@@ -126,11 +127,11 @@ const trustedKeys = {
 
 const serverInventory = {
   inventoryVersion: 1,
-  serverId: 'selfhelp-server-001',
-  manager: { name: 'SelfHelp Manager', repository: 'sh-manager', version: '0.1.0' },
-  proxy: { type: 'traefik', network: 'selfhelp_proxy', composePath: '/opt/selfhelp/proxy/compose.yaml' },
+  serverId: 'tpfwb-server-001',
+  manager: { name: 'TPF Workbench Manager', repository: 'tpfwb-manager', version: '0.1.0' },
+  proxy: { type: 'traefik', network: 'tpfwb_proxy', composePath: '/opt/tpfwb/proxy/compose.yaml' },
   instances: [
-    { instanceId: 'website1', domain: 'website1.example.ch', path: '/opt/selfhelp/instances/website1', composeProject: 'selfhelp_website1', status: 'active' },
+    { instanceId: 'website1', domain: 'website1.example.ch', path: '/opt/tpfwb/instances/website1', composeProject: 'tpfwb_website1', status: 'active' },
   ],
 };
 
@@ -142,8 +143,8 @@ const instanceManifest = {
   mode: 'production',
   createdAt: '2026-06-05T10:00:00+00:00',
   updatedAt: '2026-06-05T10:00:00+00:00',
-  registry: { id: 'selfhelp-official', url: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/', channel: 'stable' },
-  versions: { selfhelp: '0.1.0', backend: '0.1.0', frontend: '0.1.0', scheduler: '0.1.0', worker: '0.1.0', pluginApi: '0.1.0' },
+  registry: { id: 'tpfwb-official', url: 'https://humdek-unibe-ch.github.io/tpfwb-registry/', channel: 'stable' },
+  versions: { tpfwb: '0.1.0', backend: '0.1.0', frontend: '0.1.0', scheduler: '0.1.0', worker: '0.1.0', pluginApi: '0.1.0' },
   images: {
     backend: coreNoSec.backend.image, frontend: frontendNoSec.image, scheduler: coreNoSec.scheduler.image,
     worker: coreNoSec.worker.image, mysql: 'mysql:8.4', redis: 'redis:7.2', mercure: 'dunglas/mercure:0.18',
@@ -155,7 +156,7 @@ const instanceManifest = {
 const instanceLock = {
   lockfileVersion: 1,
   generatedAt: '2026-06-05T10:00:00+00:00',
-  registry: { id: 'selfhelp-official', url: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/', metadataSha256: `sha256:${sha256Hex(canonicalize(registryIndex))}` },
+  registry: { id: 'tpfwb-official', url: 'https://humdek-unibe-ch.github.io/tpfwb-registry/', metadataSha256: `sha256:${sha256Hex(canonicalize(registryIndex))}` },
   core: {
     version: '0.1.0',
     backendImageDigest: coreNoSec.backend.digest,
@@ -165,6 +166,7 @@ const instanceLock = {
     migrationVersion: 'Version20260605081254',
     pluginApiVersion: '0.1.0',
     signedPayloadSha256: coreRelease.security.signedPayloadSha256,
+    requiredFrontendRange: coreNoSec.frontendCompatibility.requiredFrontendRange,
   },
   services: {
     mysql: { image: 'mysql:8.4', digest: 'sha256:5555555555555555555555555555555555555555555555555555555555555555' },
@@ -201,7 +203,8 @@ const backupManifest = {
   instanceId: 'website1',
   createdAt: '2026-06-05T09:00:00Z',
   mode: 'maintenance',
-  selfhelpVersion: '0.1.0',
+  origin: 'manual',
+  tpfwbVersion: '0.1.0',
   migrationVersion: 'Version20260605081254',
   plugins: [{ id: 'survey-js', version: '0.1.0' }],
   includedAreas: ['database', 'uploads', 'plugin_artifacts', 'manifest', 'lock'],

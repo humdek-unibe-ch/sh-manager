@@ -8,7 +8,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verifyReleaseSignature } from '@shm/registry';
+import { verifyReleaseSignature } from '@tpfwb/manager-registry';
 import {
   validateBackupManifest,
   validateCoreRelease,
@@ -23,7 +23,7 @@ import {
   validateWorkerRelease,
   type TrustedKeysFile,
   type ValidationResult,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const examplesDir = path.join(here, '..', 'packages', 'schemas', 'examples');
