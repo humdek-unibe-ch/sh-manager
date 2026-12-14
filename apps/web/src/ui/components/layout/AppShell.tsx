@@ -36,7 +36,7 @@ export function AppShell({ subtitle, version, headerActions, children }: AppShel
 
       <Box component="footer" px="md" py="md">
         <Text ta="center" c="dimmed" size="xs">
-          SelfHelp Manager{version ? ` v${version}` : ''} · Docker-only connected installer · runs locally, never
+          TPF Workbench Manager{version ? ` v${version}` : ''} · Docker-only connected installer · runs locally, never
           exposes secrets
         </Text>
       </Box>

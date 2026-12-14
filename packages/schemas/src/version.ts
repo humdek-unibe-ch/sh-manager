@@ -7,7 +7,7 @@
  * - reject unknown *major* schema versions;
  * - tolerate compatible *minor* additions;
  * - refuse unsafe operations when compatibility cannot be verified;
- * - surface a clear "update SelfHelp Manager first" error when the registry
+ * - surface a clear "update TPF Workbench Manager first" error when the registry
  *   requires a newer manager than the running one.
  */
 import semver from 'semver';
@@ -23,7 +23,7 @@ import semver from 'semver';
  * never publish an image that self-reports a stale version (the v1.6.2 image
  * that still reported 1.6.1 after a tag-only release).
  */
-export const MANAGER_VERSION = '1.9.0';
+export const MANAGER_VERSION = '0.1.0';
 
 /**
  * Release-time guard: verify the published git tag, the root `package.json`
@@ -31,7 +31,7 @@ export const MANAGER_VERSION = '1.9.0';
  * image is built and pushed.
  *
  * Why this exists: a release that bumps only the tag (or only the changelog)
- * ships an image whose self-reported version — `sh-manager --version`, the web
+ * ships an image whose self-reported version — `tpfwb-manager --version`, the web
  * console header, inventory stamps, and the "current version" `self-update`
  * compares against — disagrees with its tag. That is exactly how the `v1.6.2`
  * image kept reporting `1.6.1` after operators updated to it. `npm run check`
@@ -154,7 +154,7 @@ export function checkSchemaCompatibility(
         `${kind} schema major ${detected.major} is ${direction} than supported major ` +
         `${supportedMajor}. ` +
         (detected.major > supportedMajor
-          ? 'Update SelfHelp Manager first.'
+          ? 'Update TPF Workbench Manager first.'
           : 'This manager does not read older schema majors; recreate or re-export the document.'),
     };
   }
@@ -202,7 +202,7 @@ export function requiresManagerSatisfied(
   if (!semver.satisfies(coerced, requiresManager, { includePrerelease: true })) {
     return {
       satisfied: false,
-      reason: `Registry requires manager ${requiresManager}; running ${managerVersion}. Update SelfHelp Manager first.`,
+      reason: `Registry requires manager ${requiresManager}; running ${managerVersion}. Update TPF Workbench Manager first.`,
     };
   }
   return { satisfied: true };

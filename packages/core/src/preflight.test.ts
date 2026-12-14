@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { DatabaseMigrationMetadata } from '@shm/schemas';
+import type { DatabaseMigrationMetadata } from '@tpfwb/manager-schemas';
 import { runPreflight, type PreflightResourceFacts } from './preflight.js';
 
 const GiB = 1024 * 1024 * 1024;

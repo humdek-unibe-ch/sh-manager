@@ -2,7 +2,7 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`)
+Applies to: `tpfwb-manager` (manager tool `0.1.6+`)
 Last verified: 2026-06-12
 Source of truth: `apps/cli/src/bin.ts`, `packages/instances/src/remove.ts`, `packages/backup/src/clone.ts`
 
@@ -23,16 +23,16 @@ Preview the clone plan (no changes):
 
 ```bash
 # production source → new domain
-sh-manager instance clone website1 website1-staging --domain staging.example.ch
+tpfwb-manager instance clone website1 website1-staging --domain staging.example.ch
 
 # local source → new localhost port
-sh-manager instance clone localtest localtest-copy --target-local-port 9124
+tpfwb-manager instance clone localtest localtest-copy --target-local-port 9124
 ```
 
 Apply it (writes fresh, isolated secrets for the target):
 
 ```bash
-sh-manager instance clone website1 website1-staging \
+tpfwb-manager instance clone website1 website1-staging \
   --domain staging.example.ch --apply
 # "Fresh secrets written for website1-staging: N files (source never copied)."
 ```
@@ -62,7 +62,7 @@ data, and only when you type the confirmation.
 Stops serving but keeps everything. Marks the inventory entry disabled:
 
 ```bash
-sh-manager instance remove website1 --mode disable
+tpfwb-manager instance remove website1 --mode disable
 ```
 
 > In the web console this is the dedicated **Disable / Enable** toggle button on
@@ -78,7 +78,7 @@ the instance, and marks the inventory entry `active` again. All data is preserve
 so it comes back exactly as it was:
 
 ```bash
-sh-manager instance enable website1
+tpfwb-manager instance enable website1
 ```
 
 In the web console this is the **Enable** button that appears on a disabled
@@ -90,7 +90,7 @@ instance. Enabling refuses an instance that is already active, mid-operation
 Removes the containers but keeps all persistent data (volumes, secrets, backups):
 
 ```bash
-sh-manager instance remove website1 --mode remove_containers_keep_data
+tpfwb-manager instance remove website1 --mode remove_containers_keep_data
 ```
 
 ### Full delete (destructive, confirmed)
@@ -100,10 +100,10 @@ them is opt-in and requires a typed confirmation:
 
 ```bash
 # remove the instance but keep volumes + backups
-sh-manager instance remove website1 --mode full_delete --confirm "delete website1"
+tpfwb-manager instance remove website1 --mode full_delete --confirm "delete website1"
 
 # also delete persistent volumes and/or backups (irreversible)
-sh-manager instance remove website1 --mode full_delete \
+tpfwb-manager instance remove website1 --mode full_delete \
   --delete-volumes --delete-backups --confirm "delete website1"
 ```
 
@@ -118,6 +118,6 @@ blocked and the command exits non-zero.
 
 | Mode | Containers | Data (volumes/secrets/backups) | Reversible |
 | --- | --- | --- | --- |
-| `disable` | kept (stopped) | kept | yes — `sh-manager instance enable <id>` |
-| `remove_containers_keep_data` | removed | kept | yes — `sh-manager instance enable <id>` |
+| `disable` | kept (stopped) | kept | yes — `tpfwb-manager instance enable <id>` |
+| `remove_containers_keep_data` | removed | kept | yes — `tpfwb-manager instance enable <id>` |
 | `full_delete` | removed | kept unless `--delete-volumes` / `--delete-backups` | only if data kept |

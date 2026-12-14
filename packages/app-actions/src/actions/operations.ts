@@ -19,7 +19,7 @@ import {
   type PluginDrainReport,
   type ProcessOutcome,
   type UpdateExecutionReport,
-} from '@shm/core';
+} from '@tpfwb/manager-core';
 import { pluginSeams, readManifestFriendly, type ActionDeps, type PluginDrainOverrides } from './shared.js';
 import { instanceFrontendUpdate, instanceMobilePreviewUpdate, instanceUpdate } from './update.js';
 
@@ -115,7 +115,7 @@ async function executeFrontendOperation(
  * shared {@link UpdateExecutionReport} shape (target = the preview version) so
  * the operations loop writes it back like any other update. Requesting it onto
  * an instance with no preview yet is the enable/bootstrap path: the action
- * provisions the `selfhelp-mobile-preview` container from the rewritten compose.
+ * provisions the `tpfwb-mobile-preview` container from the rewritten compose.
  * A blocked plan or a blocking plugin↔preview gate is surfaced as a failed
  * report (with the resolver/gate reasons) instead of silently doing nothing.
  */
@@ -241,7 +241,7 @@ export async function hasPendingPluginOperations(
 /**
  * Drains parked managed-mode plugin operations (install/update/uninstall):
  * runs the runbook's composer step in the backend, finalizes via
- * `selfhelp:plugin:run-operation`, enables new installs, then snapshots the
+ * `tpfwb:plugin:run-operation`, enables new installs, then snapshots the
  * composer state to the shared plugin volume, syncs worker + scheduler from
  * it, and restarts the Symfony services so the new bundles load everywhere.
  */
@@ -262,7 +262,7 @@ export async function drainInstancePluginOperations(
       // Labeling is best-effort; never let it block the actual drain.
     }
   }
-  return finalizePluginOperations({ operations, coreVersion: manifest.versions.selfhelp }, execDeps);
+  return finalizePluginOperations({ operations, coreVersion: manifest.versions.tpfwb }, execDeps);
 }
 
 /** Operator-facing view of one plugin actually installed in a running instance. */

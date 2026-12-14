@@ -29,18 +29,18 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import nacl from 'tweetnacl';
-import type { TrustedKeysFile } from '@shm/schemas';
-import { RecordingComposeRunner, type ComposeResult } from '@shm/docker';
-import { canonicalize, sha256Hex, type Fetcher, type FetchResponse } from '@shm/registry';
-import { LockStore, ManifestStore, instancePaths } from '@shm/instances';
+import type { TrustedKeysFile } from '@tpfwb/manager-schemas';
+import { RecordingComposeRunner, type ComposeResult } from '@tpfwb/manager-docker';
+import { canonicalize, sha256Hex, type Fetcher, type FetchResponse } from '@tpfwb/manager-registry';
+import { LockStore, ManifestStore, instancePaths } from '@tpfwb/manager-instances';
 import type { ActionDeps } from './actions.js';
 import { instanceHealth, instanceInstall, instanceMobilePreviewUpdate, instanceUpdate, serverInit } from './actions.js';
 
 const examplesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'packages', 'schemas', 'examples');
 const readExample = (n: string) => readFile(path.join(examplesDir, n), 'utf8');
 
-const DEV_KEY_ID = 'selfhelp-dev-fixture';
-const devSeed = createHash('sha256').update('selfhelp-dev-registry-signing-key-v1').digest();
+const DEV_KEY_ID = 'tpfwb-dev-fixture';
+const devSeed = createHash('sha256').update('tpfwb-dev-registry-signing-key-v1').digest();
 const devKeyPair = nacl.sign.keyPair.fromSeed(new Uint8Array(devSeed));
 
 /** Sign a release body (without its `security` block) with the dev key. */
@@ -78,12 +78,12 @@ async function buildUpgradeRegistry(
   const frontend010 = await readExample('frontend-release.json');
 
   const { security: _coreSec, ...core020Body } = JSON.parse(core010) as Record<string, unknown> & { security?: unknown };
-  core020Body.id = 'selfhelp-core-0.2.0';
+  core020Body.id = 'tpfwb-core-0.2.0';
   core020Body.version = '0.2.0';
   core020Body.minimumDirectUpgradeFrom = '0.1.0';
-  core020Body.backend = { image: 'ghcr.io/humdek-unibe-ch/selfhelp-backend:0.2.0', digest: `sha256:${'1'.repeat(64)}`, phpVersion: '8.4' };
-  core020Body.worker = { image: 'ghcr.io/humdek-unibe-ch/selfhelp-worker:0.2.0', digest: `sha256:${'2'.repeat(64)}` };
-  core020Body.scheduler = { image: 'ghcr.io/humdek-unibe-ch/selfhelp-scheduler:0.2.0', digest: `sha256:${'3'.repeat(64)}` };
+  core020Body.backend = { image: 'ghcr.io/humdek-unibe-ch/tpfwb-backend:0.2.0', digest: `sha256:${'1'.repeat(64)}`, phpVersion: '8.4' };
+  core020Body.worker = { image: 'ghcr.io/humdek-unibe-ch/tpfwb-worker:0.2.0', digest: `sha256:${'2'.repeat(64)}` };
+  core020Body.scheduler = { image: 'ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.2.0', digest: `sha256:${'3'.repeat(64)}` };
   core020Body.frontendCompatibility = { requiredFrontendRange: '>=0.2.0 <0.3.0' };
   // A clean, non-destructive minor so the smoke update needs no risk acceptance.
   core020Body.database = { migrationRange: 'Version20260605081254..Version20260606090000', destructive: false, requiresBackup: true, manualConfirmationRequired: false };
@@ -91,9 +91,9 @@ async function buildUpgradeRegistry(
   const core020 = JSON.stringify({ ...core020Body, security: sign(core020Body) });
 
   const { security: _feSec, ...fe020Body } = JSON.parse(frontend010) as Record<string, unknown> & { security?: unknown };
-  fe020Body.id = 'selfhelp-frontend-0.2.0';
+  fe020Body.id = 'tpfwb-frontend-0.2.0';
   fe020Body.version = '0.2.0';
-  fe020Body.image = 'ghcr.io/humdek-unibe-ch/selfhelp-frontend:0.2.0';
+  fe020Body.image = 'ghcr.io/humdek-unibe-ch/tpfwb-frontend:0.2.0';
   fe020Body.backendCompatibility = { requiredCoreRange: '>=0.2.0 <0.3.0', requiredApiVersion: '0.1.0' };
   const fe020 = JSON.stringify({ ...fe020Body, security: sign(fe020Body) });
 
@@ -102,14 +102,14 @@ async function buildUpgradeRegistry(
     frontend: unknown[];
     mobilePreview?: unknown[];
   };
-  index.core.push({ id: 'selfhelp-core-0.2.0', version: '0.2.0', channel: 'stable', releaseUrl: 'releases/core/selfhelp-core-0.2.0.json' });
-  index.frontend.push({ id: 'selfhelp-frontend-0.2.0', version: '0.2.0', channel: 'stable', releaseUrl: 'releases/frontend/selfhelp-frontend-0.2.0.json' });
+  index.core.push({ id: 'tpfwb-core-0.2.0', version: '0.2.0', channel: 'stable', releaseUrl: 'releases/core/tpfwb-core-0.2.0.json' });
+  index.frontend.push({ id: 'tpfwb-frontend-0.2.0', version: '0.2.0', channel: 'stable', releaseUrl: 'releases/frontend/tpfwb-frontend-0.2.0.json' });
 
   const files: Record<string, string> = {
-    'selfhelp-core-0.1.0.json': core010,
-    'selfhelp-core-0.2.0.json': core020,
-    'selfhelp-frontend-0.1.0.json': frontend010,
-    'selfhelp-frontend-0.2.0.json': fe020,
+    'tpfwb-core-0.1.0.json': core010,
+    'tpfwb-core-0.2.0.json': core020,
+    'tpfwb-frontend-0.1.0.json': frontend010,
+    'tpfwb-frontend-0.2.0.json': fe020,
   };
 
   // The in-browser mobile preview is provisioned with EVERY install (compatible
@@ -117,11 +117,11 @@ async function buildUpgradeRegistry(
   // `mobilePreview: []` array empty so installs succeed without the extra service.
   if (includeMobilePreview) {
     const previewBody: Record<string, unknown> = {
-      kind: 'selfhelp-mobile-preview-release',
-      id: 'selfhelp-mobile-preview-0.1.0',
+      kind: 'tpfwb-mobile-preview-release',
+      id: 'tpfwb-mobile-preview-0.1.0',
       version: '0.1.0',
       channel: 'stable',
-      image: 'ghcr.io/humdek-unibe-ch/selfhelp-mobile-preview:0.1.0',
+      image: 'ghcr.io/humdek-unibe-ch/tpfwb-mobile-preview:0.1.0',
       digest: `sha256:${'7'.repeat(64)}`,
       backendCompatibility: { requiredCoreRange: '>=0.1.0 <0.2.0', requiredApiVersion: '0.1.0' },
       mobileRendererVersion: '0.1.0',
@@ -130,21 +130,21 @@ async function buildUpgradeRegistry(
       bundledPlugins: [],
     };
     index.mobilePreview = [
-      { id: 'selfhelp-mobile-preview-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/mobile-preview/selfhelp-mobile-preview-0.1.0.json' },
+      { id: 'tpfwb-mobile-preview-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/mobile-preview/tpfwb-mobile-preview-0.1.0.json' },
     ];
-    files['selfhelp-mobile-preview-0.1.0.json'] = JSON.stringify({ ...previewBody, security: sign(previewBody) });
+    files['tpfwb-mobile-preview-0.1.0.json'] = JSON.stringify({ ...previewBody, security: sign(previewBody) });
   }
 
   return { 'registry.json': JSON.stringify(index), ...files };
 }
 
-const REGISTRY_URL = 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/';
+const REGISTRY_URL = 'https://humdek-unibe-ch.github.io/tpfwb-registry/';
 
 let root: string;
 let trustedKeys: TrustedKeysFile;
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-smoke-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-smoke-'));
   trustedKeys = JSON.parse(await readExample('trusted-keys.json')) as TrustedKeysFile;
 });
 afterEach(async () => {
@@ -215,7 +215,7 @@ interface SmokeVolume {
 interface SmokeCompose {
   name: string;
   services: Record<string, SmokeService | undefined> & { frontend: SmokeService };
-  networks: Record<string, SmokeNetwork | undefined> & { selfhelp_proxy: SmokeNetwork; instance: SmokeNetwork };
+  networks: Record<string, SmokeNetwork | undefined> & { tpfwb_proxy: SmokeNetwork; instance: SmokeNetwork };
   volumes: Record<string, SmokeVolume | undefined> & { mysql_data: SmokeVolume };
 }
 
@@ -244,7 +244,7 @@ describe('release smoke (offline, signed fixture registry)', () => {
     expect(runner.calls.map((c) => c.args.join(' '))).toContain('up -d');
 
     const manifest = await new ManifestStore('qa-fresh', root).read();
-    expect(manifest.versions.selfhelp).toBe('0.1.0');
+    expect(manifest.versions.tpfwb).toBe('0.1.0');
 
     const health = await instanceHealth(d, 'qa-fresh');
     expect(health.overall).toBe('healthy');
@@ -268,7 +268,7 @@ describe('release smoke (offline, signed fixture registry)', () => {
 
     const manifest = await new ManifestStore('qa-mp', root).read();
     expect(manifest.versions.mobilePreview).toBe('0.1.0');
-    expect(manifest.images.mobilePreview).toContain('selfhelp-mobile-preview:0.1.0');
+    expect(manifest.images.mobilePreview).toContain('tpfwb-mobile-preview:0.1.0');
     // The preview image digest is pinned in the lock so a recreate is reproducible.
     const lock = await new LockStore('qa-mp', root).read();
     expect(lock.core.mobilePreviewImageDigest).toBe(`sha256:${'7'.repeat(64)}`);
@@ -374,13 +374,13 @@ describe('release smoke (offline, signed fixture registry)', () => {
 
     const manifest = await new ManifestStore('qa-upd', root).read();
     const lock = await new LockStore('qa-upd', root).read();
-    expect(manifest.versions.selfhelp).toBe('0.2.0');
+    expect(manifest.versions.tpfwb).toBe('0.2.0');
     expect(lock.core.version).toBe('0.2.0');
 
     const dir = instancePaths('qa-upd', root).dir;
     const joined = runner.calls.filter((c) => c.cwd === dir).map((c) => c.args.join(' '));
-    expect(joined.some((a) => a.includes('selfhelp:maintenance --enable'))).toBe(true);
-    expect(joined.some((a) => a.includes('selfhelp:maintenance --disable'))).toBe(true);
+    expect(joined.some((a) => a.includes('tpfwb:maintenance --enable'))).toBe(true);
+    expect(joined.some((a) => a.includes('tpfwb:maintenance --disable'))).toBe(true);
     expect(joined.some((a) => a.includes('doctrine:migrations:migrate'))).toBe(true);
     expect(joined).toContain('up -d');
     // The maintenance window stops the traffic producers...
@@ -483,7 +483,7 @@ describe('release smoke (offline, signed fixture registry)', () => {
     const frontendPorts = (compose.services.frontend as { ports?: string[] }).ports ?? [];
     expect(frontendPorts.some((p) => p.includes('8088'))).toBe(true);
     const manifest = await new ManifestStore('qa-local-upd', root).read();
-    expect(manifest.versions.selfhelp).toBe('0.2.0');
+    expect(manifest.versions.tpfwb).toBe('0.2.0');
   });
 
   it('two-instance routing isolation: only the shared proxy network is common', async () => {
@@ -506,16 +506,16 @@ describe('release smoke (offline, signed fixture registry)', () => {
     const two = await readCompose('qa-two');
 
     // Distinct compose projects.
-    expect(one.name).toBe('selfhelp_qa-one');
-    expect(two.name).toBe('selfhelp_qa-two');
+    expect(one.name).toBe('tpfwb_qa-one');
+    expect(two.name).toBe('tpfwb_qa-two');
     expect(one.name).not.toBe(two.name);
 
     // Only the web entrypoints (frontend + the Mercure hub, which Traefik
     // routes at /.well-known/mercure) touch the shared proxy network; the
     // data plane stays private.
     for (const c of [one, two]) {
-      expect(c.services.frontend.networks).toEqual(expect.arrayContaining(['instance', 'selfhelp_proxy']));
-      expect(c.services.mercure?.networks).toEqual(expect.arrayContaining(['instance', 'selfhelp_proxy']));
+      expect(c.services.frontend.networks).toEqual(expect.arrayContaining(['instance', 'tpfwb_proxy']));
+      expect(c.services.mercure?.networks).toEqual(expect.arrayContaining(['instance', 'tpfwb_proxy']));
       for (const svc of ['backend', 'worker', 'scheduler', 'mysql', 'redis']) {
         expect(c.services[svc]?.networks).toEqual(['instance']);
       }
@@ -523,11 +523,11 @@ describe('release smoke (offline, signed fixture registry)', () => {
 
     // The proxy network is external + shared (same name); the private instance
     // network and every volume are per-project, so nothing else is shared.
-    expect(one.networks.selfhelp_proxy.external).toBe(true);
-    expect(two.networks.selfhelp_proxy.external).toBe(true);
-    expect(one.networks.selfhelp_proxy.name).toBe(two.networks.selfhelp_proxy.name);
-    expect(one.networks.instance.name).toBe('selfhelp_qa-one_instance');
-    expect(two.networks.instance.name).toBe('selfhelp_qa-two_instance');
+    expect(one.networks.tpfwb_proxy.external).toBe(true);
+    expect(two.networks.tpfwb_proxy.external).toBe(true);
+    expect(one.networks.tpfwb_proxy.name).toBe(two.networks.tpfwb_proxy.name);
+    expect(one.networks.instance.name).toBe('tpfwb_qa-one_instance');
+    expect(two.networks.instance.name).toBe('tpfwb_qa-two_instance');
     expect(one.networks.instance.name).not.toBe(two.networks.instance.name);
     expect(one.volumes.mysql_data.name).not.toBe(two.volumes.mysql_data.name);
 

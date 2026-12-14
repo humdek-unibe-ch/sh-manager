@@ -6,7 +6,7 @@
  * time zone — the engine itself is defined over server-local time.
  */
 import { describe, expect, it } from 'vitest';
-import type { BackupSchedulePolicy } from '@shm/schemas';
+import type { BackupSchedulePolicy } from '@tpfwb/manager-schemas';
 import {
   DEFAULT_BACKUP_RETENTION,
   DEFAULT_BACKUP_SCHEDULE,

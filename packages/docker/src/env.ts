@@ -7,7 +7,7 @@
  * `/api` prefix, while server-side frontend code calls Symfony over the
  * internal Docker network. Operators never guess these values.
  */
-import type { InstanceMode } from '@shm/schemas';
+import type { InstanceMode } from '@tpfwb/manager-schemas';
 
 export const BACKEND_INTERNAL_PORT = 8080;
 export const FRONTEND_INTERNAL_PORT = 3000;
@@ -33,11 +33,11 @@ export const DEFAULT_SCHEDULER_CONCURRENCY = 4;
 export interface InstanceEnvInput {
   instanceId: string;
   mode: InstanceMode;
-  selfhelpVersion: string;
+  tpfwbVersion: string;
   /**
    * Version of the deployed frontend image. The backend cannot know which
    * frontend build is running, so the manager injects it; the CMS surfaces it
-   * on the admin system page (`SELFHELP_FRONTEND_VERSION`, else "unknown").
+   * on the admin system page (`TPFWB_FRONTEND_VERSION`, else "unknown").
    */
   frontendVersion: string;
   publicFrontendUrl: string;
@@ -45,7 +45,7 @@ export interface InstanceEnvInput {
   symfonyApiPrefix?: string;
   schedulerTickSeconds?: number;
   /**
-   * `SELFHELP_PLUGIN_TRUSTED_KEYS` value (`keyId=base64pubkey;…`) handed to
+   * `TPFWB_PLUGIN_TRUSTED_KEYS` value (`keyId=base64pubkey;…`) handed to
    * the backend so it can verify official plugin release signatures. Without
    * it the backend's verifier has NO trusted keys and silently filters every
    * signed registry plugin out of the CMS plugin catalogue.
@@ -53,12 +53,12 @@ export interface InstanceEnvInput {
   pluginTrustedKeys?: string;
   /**
    * Registry the instance was installed from. Becomes the backend's default
-   * plugin source (`SELFHELP_PLUGIN_DEFAULT_REGISTRY_URL`) so the CMS lists
+   * plugin source (`TPFWB_PLUGIN_DEFAULT_REGISTRY_URL`) so the CMS lists
    * plugins from the SAME registry the manager resolves releases against.
    */
   registryUrl?: string;
   /**
-   * Whether the optional `selfhelp-mobile-preview` service is deployed for this
+   * Whether the optional `tpfwb-mobile-preview` service is deployed for this
    * instance. When true the frontend's admin MobilePreviewPanel is told where to
    * embed the preview via `NEXT_PUBLIC_MOBILE_PREVIEW_ORIGIN` (default the
    * same-origin `/mobile-preview` path the compose Traefik router serves). It is
@@ -69,8 +69,8 @@ export interface InstanceEnvInput {
   /** Override the preview origin the frontend panel embeds (defaults to `/mobile-preview`). */
   mobilePreviewOrigin?: string;
   /**
-   * Version of the provisioned `selfhelp-mobile-preview` image. Stamped into
-   * `SELFHELP_MOBILE_PREVIEW_VERSION` so the CMS System-Maintenance page reports
+   * Version of the provisioned `tpfwb-mobile-preview` image. Stamped into
+   * `TPFWB_MOBILE_PREVIEW_VERSION` so the CMS System-Maintenance page reports
    * the running preview version (mirrors {@link InstanceEnvInput.frontendVersion}).
    * Absent ⇒ the backend reports `unknown` and the page-editor panel self-reports
    * from the image's `version.json`.
@@ -96,11 +96,11 @@ export interface InstanceEnvInput {
  * flow (stored in the restricted `secrets.env`), never the non-secret `.env`.
  */
 export const MANAGER_CONTROLLED_ENV_KEYS: readonly string[] = [
-  'SELFHELP_INSTANCE_ID',
-  'SELFHELP_MODE',
-  'SELFHELP_CMS_VERSION',
-  'SELFHELP_FRONTEND_VERSION',
-  'SELFHELP_MOBILE_PREVIEW_VERSION',
+  'TPFWB_INSTANCE_ID',
+  'TPFWB_MODE',
+  'TPFWB_CMS_VERSION',
+  'TPFWB_FRONTEND_VERSION',
+  'TPFWB_MOBILE_PREVIEW_VERSION',
   'NEXT_PUBLIC_API_URL',
   'SYMFONY_INTERNAL_URL',
   'SYMFONY_API_PREFIX',
@@ -109,9 +109,9 @@ export const MANAGER_CONTROLLED_ENV_KEYS: readonly string[] = [
   'JWT_SECRET_KEY',
   'JWT_PUBLIC_KEY',
   'MAILER_DSN',
-  'SELFHELP_PLUGIN_TRUSTED_KEYS',
-  'SELFHELP_PLUGIN_REQUIRE_SIGNATURE',
-  'SELFHELP_PLUGIN_DEFAULT_REGISTRY_URL',
+  'TPFWB_PLUGIN_TRUSTED_KEYS',
+  'TPFWB_PLUGIN_REQUIRE_SIGNATURE',
+  'TPFWB_PLUGIN_DEFAULT_REGISTRY_URL',
 ];
 
 export interface InstanceRouting {
@@ -193,14 +193,14 @@ export function buildInstanceEnv(input: InstanceEnvInput): Record<string, string
   const base: Record<string, string> = {
     APP_ENV: 'prod',
     APP_DEBUG: '0',
-    SELFHELP_INSTANCE_ID: input.instanceId,
-    SELFHELP_MODE: input.mode,
+    TPFWB_INSTANCE_ID: input.instanceId,
+    TPFWB_MODE: input.mode,
     // The env names the backend actually reads (config/services.yaml):
-    // SELFHELP_CMS_VERSION feeds plugin-compatibility checks + the version
-    // summary; SELFHELP_FRONTEND_VERSION feeds the admin system page (it
+    // TPFWB_CMS_VERSION feeds plugin-compatibility checks + the version
+    // summary; TPFWB_FRONTEND_VERSION feeds the admin system page (it
     // reports "unknown" when unset, e.g. source/dev checkouts).
-    SELFHELP_CMS_VERSION: input.selfhelpVersion,
-    SELFHELP_FRONTEND_VERSION: input.frontendVersion,
+    TPFWB_CMS_VERSION: input.tpfwbVersion,
+    TPFWB_FRONTEND_VERSION: input.frontendVersion,
     // Browser path (BFF). Never the internal URL.
     NEXT_PUBLIC_API_URL: routing.browserApiPrefix,
     // Server-side frontend -> Symfony over the internal Docker network.
@@ -268,19 +268,19 @@ export function buildInstanceEnv(input: InstanceEnvInput): Record<string, string
     MAILER_DSN: 'smtp://mailpit:1025',
     // Trusted plugin-signing keys + the registry the instance came from.
     // Public keys are not secret. Signature verification stays strict.
-    ...(input.pluginTrustedKeys ? { SELFHELP_PLUGIN_TRUSTED_KEYS: input.pluginTrustedKeys } : {}),
-    SELFHELP_PLUGIN_REQUIRE_SIGNATURE: 'true',
-    ...(input.registryUrl ? { SELFHELP_PLUGIN_DEFAULT_REGISTRY_URL: input.registryUrl } : {}),
+    ...(input.pluginTrustedKeys ? { TPFWB_PLUGIN_TRUSTED_KEYS: input.pluginTrustedKeys } : {}),
+    TPFWB_PLUGIN_REQUIRE_SIGNATURE: 'true',
+    ...(input.registryUrl ? { TPFWB_PLUGIN_DEFAULT_REGISTRY_URL: input.registryUrl } : {}),
     // The admin MobilePreviewPanel only renders when the preview is deployed.
     // Expose its origin so the panel builds the iframe src (default the
     // same-origin /mobile-preview path; operators may override for live-reload).
     ...(input.mobilePreviewEnabled
       ? {
           NEXT_PUBLIC_MOBILE_PREVIEW_ORIGIN: input.mobilePreviewOrigin ?? '/mobile-preview',
-          // Manager-owned version stamp (like SELFHELP_FRONTEND_VERSION) so the CMS
+          // Manager-owned version stamp (like TPFWB_FRONTEND_VERSION) so the CMS
           // System-Maintenance page reports the provisioned preview version.
           ...(input.mobilePreviewVersion
-            ? { SELFHELP_MOBILE_PREVIEW_VERSION: input.mobilePreviewVersion }
+            ? { TPFWB_MOBILE_PREVIEW_VERSION: input.mobilePreviewVersion }
             : {}),
         }
       : {}),
@@ -320,7 +320,7 @@ export function parseDotEnv(text: string): Record<string, string> {
 
 export function renderDotEnv(env: Record<string, string>): string {
   const header =
-    '# Generated by SelfHelp Manager. Non-secret runtime config only.\n' +
+    '# Generated by TPF Workbench Manager. Non-secret runtime config only.\n' +
     '# Secrets live in ./secrets/ with restrictive permissions.\n';
   const lines = Object.entries(env).map(([k, v]) => `${k}=${v}`);
   return header + lines.join('\n') + '\n';

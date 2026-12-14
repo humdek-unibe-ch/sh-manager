@@ -2,16 +2,16 @@
 
 Audience: Developers / maintainers
 Status: Active
-Applies to: `sh-manager` (manager tool `1.9.0`) and the SelfHelp 0.x pre-release platform line
-Last verified: 2026-12-04
-Source of truth: `packages/registry/src`, `packages/schemas/src`, `scripts/sign-fixtures.mts`, `package.json`, and (registry side) `sh2-plugin-registry/.github/workflows/publish-core-release.yml`
+Applies to: `tpfwb-manager` (manager tool `0.1.0`) and the TPF Workbench 0.x pre-release platform line
+Last verified: 2026-12-12
+Source of truth: `packages/registry/src`, `packages/schemas/src`, `scripts/sign-fixtures.mts`, `package.json`, and (registry side) `tpfwb-registry/.github/workflows/publish-core-release.yml`
 
 This page explains how versions, signatures, and the registry fit together, and
 how the manager itself is released. The **registry-side** publishing steps (how a
 release JSON gets signed and pushed to the official catalogue) live in the
-`sh2-plugin-registry` repository — see its publishing guide
+`tpfwb-registry` repository — see its publishing guide
 (`docs/operations/publishing.md`) and signing guide (`docs/operations/signing.md`)
-at <https://github.com/humdek-unibe-ch/sh2-plugin-registry>.
+at <https://github.com/humdek-unibe-ch/tpfwb-registry>.
 
 ## Two version axes
 
@@ -22,24 +22,24 @@ Do not conflate these:
    `>=0.1.0`); the manager refuses artifacts that require a newer manager than is
    installed. Because `requiresManager` is a hard compatibility gate, the tool's
    semver is part of a contract — do not bump it casually.
-2. **The SelfHelp platform** is currently the pre-release **`0.x`** line. The
+2. **The TPF Workbench platform** is currently the pre-release **`0.x`** line. The
    manager installs and updates the platform artifacts (core, frontend,
    scheduler, worker) at their own `0.x` versions (currently `0.1.0`), resolved
-   from the registry. There is no `8.x` distribution; "SelfHelp 8" was an earlier
+   from the registry. There is no `8.x` distribution; "TPF Workbench 8" was an earlier
    working label and is not a current version.
 
-A single manager `0.1.0` installs and manages SelfHelp `0.x` pre-release instances.
+A single manager `0.1.0` installs and manages TPF Workbench `0.x` pre-release instances.
 
 ## The signing & trust model
 
 Everything the manager installs is verified before it is used:
 
-- **Canonical JSON** (`@shm/registry`) produces a deterministic byte
+- **Canonical JSON** (`@tpfwb/manager-registry`) produces a deterministic byte
   representation of a release payload. It is byte-compatible with the registry
   signer and the host PHP `SignedPayloadBuilder`, so a signature made anywhere
   verifies everywhere.
 - **Ed25519 signatures** sign the canonical payload. The client verifies them
-  against the **trusted keys** file (`SELFHELP_TRUSTED_KEYS`).
+  against the **trusted keys** file (`TPFWB_TRUSTED_KEYS`).
 - **SHA-256 checksums** cover the artifacts. Both signature and checksum must pass
   before an artifact is unpacked/used.
 - In production the client **refuses** unsigned, untrusted, or `dev`-keyed
@@ -54,7 +54,7 @@ The resolver reads compatibility metadata from each release, including:
 - `requiresManager` — the minimum (and optionally maximum) manager version.
 - core ⇄ frontend ⇄ plugin ⇄ plugin-API compatibility constraints.
 
-These are validated by `@shm/schemas` and exercised by the resolver tests
+These are validated by `@tpfwb/manager-schemas` and exercised by the resolver tests
 (`packages/resolver/src/*.test.ts`, `packages/schemas/src/validate.test.ts`).
 Document schema majors that differ from the supported major (older or newer)
 are refused; there is no soft path for older formats.
@@ -76,7 +76,7 @@ release.
 ## Releasing the manager
 
 The manager ships as the single privileged Docker image
-(`ghcr.io/humdek-unibe-ch/sh-manager`). Release flow:
+(`ghcr.io/humdek-unibe-ch/tpfwb-manager`). Release flow:
 
 1. Bump the version in exactly **two** places (they must match, and they must
    match the tag you push in step 4):
@@ -103,10 +103,10 @@ The manager ships as the single privileged Docker image
 > version files (operators then pick the corrected image up on the next
 > `self-update`, which sees the higher released version and pulls it).
 
-Operators update via `sh-manager self-update` (checks the GitHub releases
-feed, pulls the new image tags, and restarts the `sh-manager-web` GUI
+Operators update via `tpfwb-manager self-update` (checks the GitHub releases
+feed, pulls the new image tags, and restarts the `tpfwb-manager-web` GUI
 container; on a source checkout it runs `git pull --ff-only && npm ci &&
-npm run build`). `sh-manager self-update --check` only reports (exit `2`
+npm run build`). `tpfwb-manager self-update --check` only reports (exit `2`
 when an update exists), and the "Manager version" card in the web operations
 console shows the same status.
 
@@ -121,7 +121,7 @@ created). They mirror the frontend, so the manager emails you the same way.
    (`softprops/action-gh-release`). Publishing a release makes GitHub email every
    user **watching the repository's releases** — this is exactly how the frontend
    (`frontend-release.yml`) notifies, and it needs no SMTP configuration. To
-   receive it, watch `sh-manager` on GitHub: **Watch → Custom → Releases** (the
+   receive it, watch `tpfwb-manager` on GitHub: **Watch → Custom → Releases** (the
    same subscription you have on the frontend repo).
 2. **Optional explicit SMTP email (fixed recipient).** On top of the native
    email, the workflow can send mail to a fixed address even for someone who does
@@ -146,19 +146,19 @@ relay or a transactional-mail provider, or rely on the native email above.
 ## Publishing platform artifacts (core / frontend / scheduler / worker / plugins)
 
 Building and publishing the **artifacts** the manager installs is done in the
-`sh2-plugin-registry` repository, not here. That includes core, frontend,
+`tpfwb-registry` repository, not here. That includes core, frontend,
 scheduler, worker, and plugin releases, their checksums and signatures, the
 trusted-keys file, advisories, and compatibility fields such as `requiresManager`.
 See that repository's `docs/operations/publishing.md`,
 `docs/reference/registry-layout.md`, and `CHANGELOG.md`
-(<https://github.com/humdek-unibe-ch/sh2-plugin-registry>).
+(<https://github.com/humdek-unibe-ch/tpfwb-registry>).
 
 ### Real public release (reviewed, manual) vs. rehearsal (`test` channel)
 
 There are two distinct paths, and they never cross:
 
-- **Real public release** — build + push the images (in `sh-selfhelp_backend`
-  `docker-release.yml` and `sh-selfhelp_frontend` `frontend-release.yml`), capture
+- **Real public release** — build + push the images (in `tpfwb-backend`
+  `docker-release.yml` and `tpfwb-frontend` `frontend-release.yml`), capture
   the digests, then run the registry's **`publish-core-release`** workflow
   (`workflow_dispatch`). It assembles + signs with the **production** key (repo
   secret), validates, and opens a **reviewed pull request** — it never auto-merges
@@ -170,12 +170,12 @@ There are two distinct paths, and they never cross:
   images and a **dev-signed, locally-served** registry. This never touches the
   public registry or the production key. The copy-paste runbook is
   [`operator/rehearsal-publish-install-update.md`](operator/rehearsal-publish-install-update.md);
-  the automated equivalent is the manager Docker e2e (`SHM_E2E=1 npm run e2e`,
+  the automated equivalent is the manager Docker e2e (`TPFWB_MANAGER_E2E=1 npm run e2e`,
   `.github/workflows/e2e-docker.yml`).
 
 ## Mobile per-instance distribution (future / design)
 
-The SelfHelp **mobile** app differs from the web artifacts above: React Native
+The TPF Workbench **mobile** app differs from the web artifacts above: React Native
 cannot safely load arbitrary JS at runtime, so the per-instance plugin set **and**
 the private HeroUI Pro UI tier are **bundled per EAS profile** — each CMS instance
 gets its own mobile binary. This is not built in the manager yet; it is recorded
@@ -190,7 +190,7 @@ Intended shape (so a manager-side feature can target it):
    image digest** (not a floating tag), mirroring how the platform artifacts above
    are pinned.
 3. The manager records, per instance, the pinned mobile build digest plus the
-   mobile plugin lock set (`selfhelp.plugins.mobile.lock.json`) and surfaces
+   mobile plugin lock set (`tpfwb.plugins.mobile.lock.json`) and surfaces
    version drift against the live backend `/cms-api/v1/plugins/manifest`.
 4. JS-only updates ship via `eas update --branch <profile>` without store review;
    native/Pro-dependency changes require a new binary.
@@ -201,15 +201,15 @@ Credential boundary (important):
   Docker/registry pull credential** — it pulls the pre-built image **by digest**
   and never builds Pro UI itself.
 - The **HeroUI Pro license token lives only in the private CI** that builds the
-  image. It is never in the manager, never in `sh2-registry`, never in this repo,
+  image. It is never in the manager, never in `tpfwb-registry`, never in this repo,
   and never in any committed file or doc.
-- There is **no npm publishing**: `@selfhelp/mobile-pro-ui` is a private,
+- There is **no npm publishing**: `@tpfwb/mobile_pro_ui` is a private,
   build-time-aliased package consumed only by the private CI build — it is not
   pushed to a registry and the manager does not install it.
 
 The canonical, code-level description (the OSS vs Pro adapter contract,
-build-time tier selection, and the private `@selfhelp/mobile-pro-ui` package) is
+build-time tier selection, and the private `@tpfwb/mobile_pro_ui` package) is
 the mobile repo's developer doc
-`sh-selfhelp_mobile/docs/developer/mobile-ui-tiers-and-distribution.md`. Treat
+`tpfwb-mobile/docs/developer/mobile-ui-tiers-and-distribution.md`. Treat
 that file as the source of truth and keep this section as the manager-side
 pointer only.

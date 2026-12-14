@@ -9,7 +9,7 @@
  * decision — this module only reports verification facts.
  */
 import nacl from 'tweetnacl';
-import type { SignatureBlock, TrustedKey, TrustedKeysFile } from '@shm/schemas';
+import type { SignatureBlock, TrustedKey, TrustedKeysFile } from '@tpfwb/manager-schemas';
 import { canonicalize, normalizeSha256, sha256Hex } from './canonical.js';
 
 export interface VerificationResult {

@@ -12,7 +12,7 @@ import {
   type InstanceLock,
   type InstanceManifest,
   type ServerInventory,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 import { readJson, writeJsonAtomic } from './atomic.js';
 import { instancePaths, serverInventoryPath, type InstancePaths } from './paths.js';
 

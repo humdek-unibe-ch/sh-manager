@@ -24,7 +24,7 @@
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
-import { destroySession, emptySessionTable, isBootstrapRequired, verifyCsrf, type OperatorStore } from '@shm/auth';
+import { destroySession, emptySessionTable, isBootstrapRequired, verifyCsrf, type OperatorStore } from '@tpfwb/manager-auth';
 import type { BootstrapActions } from './actions.js';
 import type { OperationJournal, OperationRunner } from './jobs.js';
 import type { ManagerInstanceActions } from './instances.js';
@@ -40,7 +40,7 @@ import { routeInstanceManagement } from './routes/instances.js';
 export { browseUrl, isLoopbackHost } from './http/host-guard.js';
 
 /** Default official registry, used when a preflight/version request names none. */
-export const DEFAULT_REGISTRY_URL = 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/';
+export const DEFAULT_REGISTRY_URL = 'https://humdek-unibe-ch.github.io/tpfwb-registry/';
 
 export interface ManagerServerOptions {
   actions: BootstrapActions;
@@ -245,7 +245,7 @@ export function createManagerServer(options: ManagerServerOptions): ManagerServe
         const needsBody = method === 'POST' || method === 'PUT' || method === 'PATCH';
         const body = needsBody ? await readBody(req) : undefined;
         const session = await loadSession(srv, req);
-        const csrf = (req.headers['x-shm-csrf'] as string | undefined) ?? null;
+        const csrf = (req.headers['x-tpfwb-manager-csrf'] as string | undefined) ?? null;
         const sourceIp = req.socket?.remoteAddress ?? null;
         await route({ url, method, body, session, csrf, sourceIp }, res);
       } catch (err) {

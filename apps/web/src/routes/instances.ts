@@ -8,8 +8,8 @@
  * the API can never be driven past the rules the wizard enforces field-by-field.
  */
 import type { ServerResponse } from 'node:http';
-import type { BackupSchedulePolicy } from '@shm/schemas';
-import { validateSchedulePolicy } from '@shm/backup';
+import type { BackupSchedulePolicy } from '@tpfwb/manager-schemas';
+import { validateSchedulePolicy } from '@tpfwb/manager-backup';
 import { InstanceLockedError, type OperationRunner } from '../jobs.js';
 import {
   MAILER_DSN_RE,

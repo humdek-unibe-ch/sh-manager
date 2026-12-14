@@ -3,7 +3,7 @@
 /**
  * Local manager-operator registry.
  *
- * Holds the set of people allowed to operate the SelfHelp Manager: local
+ * Holds the set of people allowed to operate the TPF Workbench Manager: local
  * password operators, created on first run or via the CLI. The table is a plain
  * serialisable structure so it can be persisted atomically with restrictive
  * permissions; raw passwords are never stored (only scrypt digests via

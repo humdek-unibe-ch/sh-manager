@@ -7,7 +7,7 @@
  * are byte-identical. The two bin-local helpers arrive via {@link CliContext}.
  */
 import type { Command } from 'commander';
-import type { InstanceMode } from '@shm/schemas';
+import type { InstanceMode } from '@tpfwb/manager-schemas';
 import {
   instanceList,
   serverInit,
@@ -16,7 +16,7 @@ import {
   serverPurge,
   serverRunScheduledBackups,
   MANAGER_VERSION,
-} from '@shm/app-actions';
+} from '@tpfwb/manager-app-actions';
 import { formatSteps, formatTable } from '../output.js';
 import type { CliContext } from './context.js';
 
@@ -50,12 +50,12 @@ export function registerServer(program: Command, ctx: CliContext): void {
         const d = await deps(root);
         const rows = await instanceList(d).catch((err: unknown) => {
           const message = err instanceof Error ? err.message : String(err);
-          if (message.includes('selfhelp.server.json')) return null;
+          if (message.includes('tpfwb.server.json')) return null;
           throw err;
         });
         if (rows === null) {
           console.log(`Server NOT initialized (no inventory under ${root}).`);
-          console.log('Run: sh-manager server init --server-id <id> --mode local|production');
+          console.log('Run: tpfwb-manager server init --server-id <id> --mode local|production');
           return;
         }
         console.log(`Server initialized. Root: ${root}. Manager: ${MANAGER_VERSION}. Instances: ${rows.length}.`);
@@ -102,7 +102,7 @@ export function registerServer(program: Command, ctx: CliContext): void {
   server
     .command('purge')
     .description('DANGER: remove EVERYTHING this manager created — all instances (containers, volumes, data), the shared proxy, and server state. Backups are kept unless --delete-backups.')
-    .option('--confirm <text>', 'required: "purge selfhelp"')
+    .option('--confirm <text>', 'required: "purge tpfwb"')
     .option('--delete-backups', 'also delete every instance backup', false)
     .action(async (opts) => {
       try {
@@ -121,7 +121,7 @@ export function registerServer(program: Command, ctx: CliContext): void {
         for (const p of res.removedPaths) console.log(`  removed ${p}`);
         for (const p of res.keptPaths) console.log(`  kept    ${p}`);
         for (const e of res.errors) console.log(`  warning ${e}`);
-        console.log(res.ok ? '\nServer purged. Run `sh-manager server init` to start fresh.' : '\nServer purged with warnings (see above).');
+        console.log(res.ok ? '\nServer purged. Run `tpfwb-manager server init` to start fresh.' : '\nServer purged with warnings (see above).');
         if (!res.ok) process.exitCode = 1;
       } catch (err) {
         fail(err);

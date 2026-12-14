@@ -4,7 +4,7 @@
  * Runtime-service (mysql/redis/mercure) image resolution for an update + the
  * one-way MySQL major-upgrade gate (data volume always preserved).
  */
-import type { RuntimeServicePolicy } from '@shm/schemas';
+import type { RuntimeServicePolicy } from '@tpfwb/manager-schemas';
 
 export interface RuntimeServiceImages {
   mysql: string;

@@ -14,7 +14,7 @@
  * accepted if it exactly matches the trusted id; otherwise it is rejected and
  * an audit event is produced for logging.
  */
-import type { InstanceManifest, UpdateApprovalRequest } from '@shm/schemas';
+import type { InstanceManifest, UpdateApprovalRequest } from '@tpfwb/manager-schemas';
 
 export interface ScopeAuditEvent {
   at: string;

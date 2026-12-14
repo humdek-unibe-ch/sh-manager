@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import semver from 'semver';
-import type { PluginRelease, SecurityAdvisory } from '@shm/schemas';
+import type { PluginRelease, SecurityAdvisory } from '@tpfwb/manager-schemas';
 import { isBlockedByAdvisory } from './advisories.js';
 import { coerceVersion, satisfiesLoose } from './semver-util.js';
 
@@ -59,14 +59,14 @@ export function resolveLatestCompatiblePlugin(input: PluginResolutionInput): Plu
 
   let message: string;
   if (selected === null) {
-    message = `No compatible ${pluginId} version found for SelfHelp ${coreVersion}.`;
+    message = `No compatible ${pluginId} version found for TPF Workbench ${coreVersion}.`;
   } else if (newerExistsButIncompatible && latest) {
     message =
       `A newer ${pluginId} version (${latest.version}) exists, but it requires ` +
-      `SelfHelp ${latest.compatibility.core}. You can install ${pluginId} ${selected.version}, ` +
-      `which is compatible with your current SelfHelp version.`;
+      `TPF Workbench ${latest.compatibility.core}. You can install ${pluginId} ${selected.version}, ` +
+      `which is compatible with your current TPF Workbench version.`;
   } else {
-    message = `${pluginId} ${selected.version} is compatible with SelfHelp ${coreVersion}.`;
+    message = `${pluginId} ${selected.version} is compatible with TPF Workbench ${coreVersion}.`;
   }
 
   return { pluginId, selected, latest, newerExistsButIncompatible, message };
@@ -74,10 +74,10 @@ export function resolveLatestCompatiblePlugin(input: PluginResolutionInput): Plu
 
 /**
  * The standardized compatibility-error object, shared verbatim across the
- * SelfHelp stack so an operator sees identical compat info regardless of which
+ * TPF Workbench stack so an operator sees identical compat info regardless of which
  * installer raised it:
  *   - backend `App\Plugin\Registry\Unified\CompatibilityError::toArray()`,
- *   - shared `@selfhelp/shared` `ICompatibilityError`,
+ *   - shared `@tpfwb/shared` `ICompatibilityError`,
  *   - frontend `IPluginCompatibilityError`.
  * Snake_case is the cross-repo wire contract; the field set MUST match the others
  * (enforced by the parity tests on both sides).
@@ -162,13 +162,13 @@ export function evaluatePluginAgainstTargetCore(
     required_range: requiredRange,
     blocking: true,
     message:
-      `${installed.id} ${installed.version} requires SelfHelp ${requiredRange} and is not compatible ` +
-      `with SelfHelp ${targetCoreVersion}.`,
+      `${installed.id} ${installed.version} requires TPF Workbench ${requiredRange} and is not compatible ` +
+      `with TPF Workbench ${targetCoreVersion}.`,
   };
 
   return {
     blocked: true,
-    message: `${installed.id} ${installed.version} is not compatible with SelfHelp ${targetCoreVersion}.`,
+    message: `${installed.id} ${installed.version} is not compatible with TPF Workbench ${targetCoreVersion}.`,
     options,
     compatibilityError,
   };

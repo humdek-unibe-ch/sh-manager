@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { UpdateApprovalRequest } from '@shm/schemas';
+import type { UpdateApprovalRequest } from '@tpfwb/manager-schemas';
 import {
   CrossInstanceError,
   deriveTrustedInstanceId,

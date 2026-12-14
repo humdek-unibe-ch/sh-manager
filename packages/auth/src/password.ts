@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Local operator password hashing for the SelfHelp Manager.
+ * Local operator password hashing for the TPF Workbench Manager.
  *
  * Uses Node's built-in scrypt (no third-party crypto dependency). Raw
  * passwords are NEVER stored: only a self-describing, salted scrypt digest of

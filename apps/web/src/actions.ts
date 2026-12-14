@@ -6,7 +6,7 @@
  * The HTTP layer never touches Docker, the network, or the filesystem
  * directly: it depends on this interface so it stays unit-testable with fakes.
  * The composition root (`main.ts`) supplies a real implementation backed by
- * the `sh-manager` CLI actions (the single Docker-access surface) and
+ * the `tpfwb-manager` CLI actions (the single Docker-access surface) and
  * lightweight probes.
  */
 
@@ -104,7 +104,7 @@ export function resourceToCheck(r: ResourceCheck): CheckResult {
   return { ok: true, severity: 'ok', detail: r.detail ?? 'Resources sufficient.' };
 }
 
-/** Minimal shape of a provisioning step result (mirrors @shm/core's report). */
+/** Minimal shape of a provisioning step result (mirrors @tpfwb/manager-core's report). */
 export interface ProvisionStepLike {
   name: string;
   status: 'done' | 'failed' | 'skipped';

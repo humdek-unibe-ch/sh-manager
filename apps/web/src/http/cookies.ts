@@ -6,7 +6,7 @@
  */
 
 /** Name of the session cookie set on login/setup and cleared on logout. */
-export const SESSION_COOKIE = 'shm_session';
+export const SESSION_COOKIE = 'tpfwb_manager_session';
 
 export function parseCookies(header: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};

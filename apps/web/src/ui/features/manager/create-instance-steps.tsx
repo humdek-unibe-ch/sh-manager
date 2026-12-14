@@ -43,7 +43,7 @@ export function WelcomeStep({ form }: { form: CreateInstanceForm }): JSX.Element
         <Stack gap="sm">
           <Title order={4}>{isFirstInstall ? 'Set up this server with its first instance' : 'Add another instance to this server'}</Title>
           <Text size="sm">
-            The wizard checks the environment, asks for a few details, and then installs a verified SelfHelp
+            The wizard checks the environment, asks for a few details, and then installs a verified TPF Workbench
             release: containers, database, first admin account and health checks — fully automatic.
           </Text>
           {isFirstInstall ? (
@@ -313,10 +313,10 @@ export function ReleaseStep({ form }: { form: CreateInstanceForm }): JSX.Element
         </Checkbox>
         <TextField
           label="Registry URL"
-          value={preflightData?.registryUrl ?? 'official signed SelfHelp registry'}
+          value={preflightData?.registryUrl ?? 'official signed TPF Workbench registry'}
           onChange={() => undefined}
           disabled
-          help="Fixed to the official signed SelfHelp registry."
+          help="Fixed to the official signed TPF Workbench registry."
         />
       </Stack>
     </Paper>

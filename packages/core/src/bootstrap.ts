@@ -25,7 +25,7 @@ import type {
   MobilePreviewRelease,
   ReleaseChannel,
   ServerInventory,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 import {
   buildInstanceEnv,
   buildInstanceRouting,
@@ -35,8 +35,8 @@ import {
   renderDotEnv,
   toEnginePath,
   type ComposeRunner,
-} from '@shm/docker';
-import { proxyComposeToYaml } from '@shm/traefik';
+} from '@tpfwb/manager-docker';
+import { proxyComposeToYaml } from '@tpfwb/manager-traefik';
 import {
   InventoryStore,
   LockStore,
@@ -53,7 +53,7 @@ import {
   writeInstanceSecrets,
   type InstanceSecrets,
   type SecretIO,
-} from '@shm/instances';
+} from '@tpfwb/manager-instances';
 
 export interface ServerBootstrapInput {
   serverId: string;
@@ -78,7 +78,7 @@ export interface ServerBootstrapArtifacts {
 }
 
 export function buildServerBootstrap(input: ServerBootstrapInput): ServerBootstrapArtifacts {
-  const network = input.proxyNetwork ?? 'selfhelp_proxy';
+  const network = input.proxyNetwork ?? 'tpfwb_proxy';
   const proxyComposePath = `${proxyDir(input.root)}/compose.yaml`;
   const proxyHostBindDir = input.engineRoot
     ? toEnginePath(proxyDir(input.root), { containerRoot: input.root, engineRoot: input.engineRoot })
@@ -92,7 +92,7 @@ export function buildServerBootstrap(input: ServerBootstrapInput): ServerBootstr
   const inventory: ServerInventory = {
     inventoryVersion: 1,
     serverId: input.serverId,
-    manager: { name: 'SelfHelp Manager', repository: 'sh-manager', version: input.managerVersion },
+    manager: { name: 'TPF Workbench Manager', repository: 'tpfwb-manager', version: input.managerVersion },
     proxy: { type: 'traefik', network, composePath: proxyComposePath },
     instances: [],
   };
@@ -101,7 +101,7 @@ export function buildServerBootstrap(input: ServerBootstrapInput): ServerBootstr
     proxyComposeYaml,
     proxyComposePath,
     steps: [
-      'create /opt/selfhelp layout',
+      'create /opt/tpfwb layout',
       `create shared proxy network "${network}"`,
       'write proxy compose + start Traefik',
       'write server inventory',
@@ -124,7 +124,7 @@ export interface InstanceInstallInput {
   core: CoreRelease;
   frontend: FrontendRelease;
   /**
-   * Optional `selfhelp-mobile-preview` release pinned for this instance. When
+   * Optional `tpfwb-mobile-preview` release pinned for this instance. When
    * present the generated compose gains the routed preview service and the
    * manifest/lock/.env record its version/digest/origin. Absent/null = the
    * instance has no preview (the default; the service is simply omitted).
@@ -137,7 +137,7 @@ export interface InstanceInstallInput {
   createdAt?: string;
   operationId?: string;
   /**
-   * `SELFHELP_PLUGIN_TRUSTED_KEYS` value for the backend (format from
+   * `TPFWB_PLUGIN_TRUSTED_KEYS` value for the backend (format from
    * `formatTrustedKeysEnv`). Installs/updates pass the manager's own trusted
    * keys so the CMS can verify + list signed registry plugins.
    */
@@ -175,7 +175,7 @@ export function buildInstanceInstallArtifacts(input: InstanceInstallInput): Inst
   const routing = buildInstanceRouting({
     instanceId: input.instanceId,
     mode: input.mode,
-    selfhelpVersion: input.core.version,
+    tpfwbVersion: input.core.version,
     frontendVersion: input.frontend.version,
     publicFrontendUrl,
   });
@@ -204,7 +204,7 @@ export function buildInstanceInstallArtifacts(input: InstanceInstallInput): Inst
     updatedAt: createdAt,
     registry: { id: input.registry.id, url: input.registry.url, channel: input.channel ?? 'stable' },
     versions: {
-      selfhelp: input.core.version,
+      tpfwb: input.core.version,
       backend: input.core.version,
       frontend: input.frontend.version,
       scheduler: input.core.version,
@@ -251,7 +251,7 @@ export function buildInstanceInstallArtifacts(input: InstanceInstallInput): Inst
     buildInstanceEnv({
       instanceId: input.instanceId,
       mode: input.mode,
-      selfhelpVersion: input.core.version,
+      tpfwbVersion: input.core.version,
       frontendVersion: input.frontend.version,
       publicFrontendUrl,
       registryUrl: input.registry.url,

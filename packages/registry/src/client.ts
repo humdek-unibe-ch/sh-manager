@@ -23,17 +23,17 @@ import {
   type RegistryIndex,
   type RegistryReleaseRef,
   type TrustedKeysFile,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 import { sha256Hex } from './canonical.js';
 import { verifyReleaseSignature, type VerificationResult } from './signature.js';
 
 /**
- * The official SelfHelp release registry. The default everywhere a registry
+ * The official TPF Workbench release registry. The default everywhere a registry
  * URL can be omitted (CLI `instance install`, web wizard). Pointing somewhere
  * else never weakens verification: releases are checked against the pinned
  * trusted keys regardless of which registry served them.
  */
-export const OFFICIAL_REGISTRY_URL = 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/';
+export const OFFICIAL_REGISTRY_URL = 'https://humdek-unibe-ch.github.io/tpfwb-registry/';
 
 export type RegistryErrorCode =
   | 'registry_unavailable'

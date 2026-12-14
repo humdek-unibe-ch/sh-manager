@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Canonical TypeScript contracts for the SelfHelp distribution system.
+ * Canonical TypeScript contracts for the TPF Workbench distribution system.
  *
  * These mirror the shapes documented in
- * `sh-selfhelp_backend/docs/archive/core-installation-and-distribution-plan.md`
+ * `tpfwb-backend/docs/archive/core-installation-and-distribution-plan.md`
  * and are the source of truth consumed by the manager packages. Where the
  * frontend/mobile also consume a shape, the matching type lives in
- * `@selfhelp/shared` and must stay in parity.
+ * `@tpfwb/shared` and must stay in parity.
  */
 
 export type ReleaseChannel = 'stable' | 'beta' | 'nightly' | 'test';
@@ -24,7 +24,7 @@ export interface SignatureBlock {
 }
 
 // ---------------------------------------------------------------------------
-// Server inventory (/opt/selfhelp/selfhelp.server.json)
+// Server inventory (/opt/tpfwb/tpfwb.server.json)
 // ---------------------------------------------------------------------------
 
 export type InstanceStatus =
@@ -60,18 +60,18 @@ export interface ServerInventory {
 }
 
 // ---------------------------------------------------------------------------
-// Instance manifest (selfhelp.instance.json)
+// Instance manifest (tpfwb.instance.json)
 // ---------------------------------------------------------------------------
 
 export interface InstanceVersions {
-  selfhelp: string;
+  tpfwb: string;
   backend: string;
   frontend: string;
   scheduler: string;
   worker: string;
   pluginApi: string;
   /**
-   * Optional `selfhelp-mobile-preview` image version. Present only when the
+   * Optional `tpfwb-mobile-preview` image version. Present only when the
    * instance opted into the in-browser mobile preview service; absent instances
    * simply do not run the extra container.
    */
@@ -86,7 +86,7 @@ export interface InstanceImages {
   mysql: string;
   redis: string;
   mercure: string;
-  /** Optional mobile-preview image ref (`ghcr.io/.../selfhelp-mobile-preview:x`). */
+  /** Optional mobile-preview image ref (`ghcr.io/.../tpfwb-mobile-preview:x`). */
   mobilePreview?: string;
 }
 
@@ -166,7 +166,7 @@ export interface InstanceResourceConfig {
 }
 
 // ---------------------------------------------------------------------------
-// Instance lock file (selfhelp.lock.json)
+// Instance lock file (tpfwb.lock.json)
 // ---------------------------------------------------------------------------
 
 export interface LockServiceEntry {
@@ -213,7 +213,7 @@ export interface InstanceLock {
      */
     requiredFrontendRange: string;
     /**
-     * Pinned digest of the optional `selfhelp-mobile-preview` image. Present only
+     * Pinned digest of the optional `tpfwb-mobile-preview` image. Present only
      * when the instance runs the mobile preview service. Additive + optional so
      * locks for instances without the preview stay valid.
      */
@@ -254,7 +254,7 @@ export interface RegistryIndex {
   worker: RegistryReleaseRef[];
   plugins: RegistryReleaseRef[];
   /**
-   * `selfhelp-mobile-preview` release refs. Required (an empty array means no
+   * `tpfwb-mobile-preview` release refs. Required (an empty array means no
    * preview releases are published). A missing field is refused.
    */
   mobilePreview: RegistryReleaseRef[];
@@ -279,7 +279,7 @@ export interface ImageRef {
 }
 
 export interface CoreRelease {
-  kind: 'selfhelp-core-release';
+  kind: 'tpfwb-core-release';
   id: string;
   version: string;
   channel: ReleaseChannel;
@@ -298,7 +298,7 @@ export interface CoreRelease {
 }
 
 export interface FrontendRelease {
-  kind: 'selfhelp-frontend-release';
+  kind: 'tpfwb-frontend-release';
   id: string;
   version: string;
   channel: ReleaseChannel;
@@ -323,7 +323,7 @@ export interface ServiceBackendCompatibility {
  * a distinct scheduler version.
  */
 export interface SchedulerRelease {
-  kind: 'selfhelp-scheduler-release';
+  kind: 'tpfwb-scheduler-release';
   id: string;
   version: string;
   channel: ReleaseChannel;
@@ -341,7 +341,7 @@ export interface SchedulerRelease {
  * worker version.
  */
 export interface WorkerRelease {
-  kind: 'selfhelp-worker-release';
+  kind: 'tpfwb-worker-release';
   id: string;
   version: string;
   channel: ReleaseChannel;
@@ -354,7 +354,7 @@ export interface WorkerRelease {
 }
 
 export interface PluginRelease {
-  kind: 'selfhelp-plugin-release';
+  kind: 'tpfwb-plugin-release';
   id: string;
   version: string;
   channel: ReleaseChannel;
@@ -373,7 +373,7 @@ export interface PluginRelease {
 }
 
 /**
- * One official plugin's mobile package baked into a `selfhelp-mobile-preview`
+ * One official plugin's mobile package baked into a `tpfwb-mobile-preview`
  * image. The curated set lets the manager tell an operator which plugins render
  * natively in the shared preview image (everything else falls back to the
  * in-preview "open on web" deep link).
@@ -386,14 +386,14 @@ export interface BundledPluginRef {
 }
 
 /**
- * `selfhelp-mobile-preview` release: the Expo **web export** image served behind
+ * `tpfwb-mobile-preview` release: the Expo **web export** image served behind
  * the CMS for in-browser mobile preview. Mirrors the frontend release shape
  * (`image` + `digest` + `backendCompatibility`) plus the mobile renderer
  * contract version and the curated bundled-plugin set. This is NOT the EAS app
- * binary (see the registry's design-only `selfhelp-mobile-release`).
+ * binary (see the registry's design-only `tpfwb-mobile-release`).
  */
 export interface MobilePreviewRelease {
-  kind: 'selfhelp-mobile-preview-release';
+  kind: 'tpfwb-mobile-preview-release';
   id: string;
   version: string;
   channel: ReleaseChannel;
@@ -404,7 +404,7 @@ export interface MobilePreviewRelease {
   backendCompatibility: ServiceBackendCompatibility;
   /**
    * Mobile renderer contract the image is built against (mirrors
-   * `@selfhelp/shared` `MOBILE_RENDERER_VERSION`). A plugin's
+   * `@tpfwb/shared` `MOBILE_RENDERER_VERSION`). A plugin's
    * `compatibility.mobile` range is checked against this to decide native vs
    * open-on-web rendering.
    */
@@ -444,7 +444,7 @@ export interface RuntimeServicePolicy {
 export interface CompatibilityRules {
   schemaVersion: string;
   rules: {
-    selfhelp: string;
+    tpfwb: string;
     runtime: RuntimeServicePolicy;
   }[];
 }
@@ -484,7 +484,7 @@ export interface TrustedKeysFile {
 
 /**
  * Formats the ACTIVE ed25519 trusted keys as the backend's
- * `SELFHELP_PLUGIN_TRUSTED_KEYS` env value (`keyId=base64pubkey;…`), so a
+ * `TPFWB_PLUGIN_TRUSTED_KEYS` env value (`keyId=base64pubkey;…`), so a
  * manager-installed instance verifies plugin signatures against exactly the
  * keys the manager itself trusts. Revoked keys are excluded.
  */
@@ -551,7 +551,7 @@ export interface BackupManifest {
   createdAt: string;
   mode: 'maintenance' | 'online';
   origin: BackupOrigin;
-  selfhelpVersion: string;
+  tpfwbVersion: string;
   migrationVersion: string;
   plugins: InstalledPlugin[];
   includedAreas: string[];
@@ -578,7 +578,7 @@ export interface SupportBundleMeta {
 
 export interface SystemVersionResponse {
   instanceId: string;
-  selfhelpVersion: string;
+  tpfwbVersion: string;
   backendVersion: string;
   frontendVersion: string;
   pluginApiVersion: string;

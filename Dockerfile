@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# SelfHelp Manager image.
+# TPF Workbench Manager image.
 #
 # This is the ONE privileged tool that talks to Docker. At runtime it is given
-# the host Docker socket + the /opt/selfhelp data root. Instance runtime
+# the host Docker socket + the /opt/tpfwb data root. Instance runtime
 # containers are never built or run from this image and never receive the
 # socket.
 FROM node:22-bookworm-slim AS build
@@ -33,9 +33,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production
-ENV SELFHELP_ROOT=/opt/selfhelp
+ENV TPFWB_ROOT=/opt/tpfwb
 # The compiled output in dist/ is self-contained (tsc-alias rewrites every
-# @shm/* import to a relative dist path), so the runtime only needs the root's
+# @tpfwb/manager-* import to a relative dist path), so the runtime only needs the root's
 # third-party deps. --no-workspaces lets npm ci resolve them from the lock
 # without the workspace source dirs (which are intentionally not shipped).
 COPY package.json package-lock.json ./

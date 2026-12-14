@@ -23,7 +23,7 @@ describe('InstancesList', () => {
           displayName: null,
           status: 'broken',
           version: null,
-          brokenReason: 'Instance manifest missing or invalid. Run: sh-manager instance repair ghost',
+          brokenReason: 'Instance manifest missing or invalid. Run: tpfwb-manager instance repair ghost',
         }),
       ],
     });

@@ -2,17 +2,17 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * SelfHelp Manager CLI entrypoint.
+ * TPF Workbench Manager CLI entrypoint.
  *
- * `sh-manager` is the only component with Docker access. The Symfony CMS never
+ * `tpfwb-manager` is the only component with Docker access. The Symfony CMS never
  * controls Docker directly; it records instance-scoped update requests that
  * this tool executes.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Command, Option } from 'commander';
-import { CrossInstanceError } from '@shm/core';
-import { discoverEngineRoot } from '@shm/docker';
+import { Command } from 'commander';
+import { CrossInstanceError } from '@tpfwb/manager-core';
+import { discoverEngineRoot } from '@tpfwb/manager-docker';
 import {
   applySelfUpdate,
   checkSelfUpdate,
@@ -21,7 +21,7 @@ import {
   loadTrustedKeys,
   MANAGER_VERSION,
   realDeps,
-} from '@shm/app-actions';
+} from '@tpfwb/manager-app-actions';
 import { stripRedundantManagerToken } from './argv.js';
 import { formatPreflight } from './output.js';
 import { describeRunningOperation, findRunningOperations } from './server-busy.js';
@@ -32,7 +32,7 @@ import { registerAdmin } from './commands/admin.js';
 import type { CliContext } from './commands/context.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_ROOT = process.env.SELFHELP_ROOT ?? '/opt/selfhelp';
+const DEFAULT_ROOT = process.env.TPFWB_ROOT ?? '/opt/tpfwb';
 // After the GUI container is recreated on the new image, the browser still
 // holds the previously loaded single-page app until it reloads. Tell the
 // operator how to pick up the new GUI — and that an SSH tunnel does NOT need to
@@ -40,12 +40,12 @@ const DEFAULT_ROOT = process.env.SELFHELP_ROOT ?? '/opt/selfhelp';
 const GUI_RELOAD_HINT =
   'Reload the manager GUI in your browser to load the new version (hard refresh: Ctrl/Cmd+Shift+R). ' +
   'You do not need to stop your SSH tunnel — it keeps forwarding to the recreated container.';
-// Default trust anchor = the official SelfHelp production signing key, pinned
+// Default trust anchor = the official TPF Workbench production signing key, pinned
 // in this repo (packages/schemas/keys/). The dev fixture key under examples/
 // has a public seed and must only ever be used when passed explicitly
-// (tests/rehearsals via SELFHELP_TRUSTED_KEYS).
+// (tests/rehearsals via TPFWB_TRUSTED_KEYS).
 const DEFAULT_TRUSTED_KEYS =
-  process.env.SELFHELP_TRUSTED_KEYS ?? path.join(here, '..', '..', '..', 'packages', 'schemas', 'keys', 'official-trusted-keys.json');
+  process.env.TPFWB_TRUSTED_KEYS ?? path.join(here, '..', '..', '..', 'packages', 'schemas', 'keys', 'official-trusted-keys.json');
 
 async function deps(root: string) {
   const trustedKeys = await loadTrustedKeys(DEFAULT_TRUSTED_KEYS);
@@ -62,13 +62,13 @@ function fail(err: unknown): never {
   } else {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`Error: ${message}`);
-    if (message.includes('ENOENT') && message.includes('selfhelp.server.json')) {
+    if (message.includes('ENOENT') && message.includes('tpfwb.server.json')) {
       console.error(
         'This server is not initialized yet. Run first:\n' +
-          '  sh-manager server init --server-id <id> --mode production --email <letsencrypt-email>\n' +
-          '  (local/testing: sh-manager server init --server-id <id> --mode local)\n' +
+          '  tpfwb-manager server init --server-id <id> --mode production --email <letsencrypt-email>\n' +
+          '  (local/testing: tpfwb-manager server init --server-id <id> --mode local)\n' +
           'If you DID initialize and run the manager via Docker, this command was started without the\n' +
-          'state folder mounted at /opt/selfhelp - reuse the exact same -v flag for every command,\n' +
+          'state folder mounted at /opt/tpfwb - reuse the exact same -v flag for every command,\n' +
           'or generate the wrapper script once and use it instead:\n' +
           '  docker run --rm <image> wrapper --shell powershell > shm.ps1   (bash: --shell bash > shm.sh)',
       );
@@ -77,8 +77,8 @@ function fail(err: unknown): never {
   process.exit(1);
 }
 
-// Forgive a redundant leading `sh-manager` token before any parsing
-// (`./shm.ps1 sh-manager instance health x` must behave like the same command
+// Forgive a redundant leading `tpfwb-manager` token before any parsing
+// (`./shm.ps1 tpfwb-manager instance health x` must behave like the same command
 // without the token).
 const argv = stripRedundantManagerToken(process.argv);
 
@@ -92,9 +92,9 @@ if (argv.length === 3 && ['--version', '-V', 'version'].includes(argv[2]!)) {
 }
 
 const program = new Command();
-program.name('sh-manager').description('SelfHelp Manager: Docker-only connected installer/updater/server manager.');
-program.option('--root <dir>', 'SelfHelp root directory', DEFAULT_ROOT);
-program.addHelpText('after', '\nRun `sh-manager --version` to print the manager version.');
+program.name('tpfwb-manager').description('TPF Workbench Manager: Docker-only connected installer/updater/server manager.');
+program.option('--root <dir>', 'TPF Workbench root directory', DEFAULT_ROOT);
+program.addHelpText('after', '\nRun `tpfwb-manager --version` to print the manager version.');
 
 program
   .command('self-update')
@@ -197,11 +197,6 @@ program
   .option('--host <host>', 'bind host (use 0.0.0.0 when running inside Docker with -p)', '127.0.0.1')
   .option('--port <port>', 'bind port', (v) => parseInt(v, 10), 8765)
   .option('--allow-non-local', 'allow binding to a non-loopback host (auth required; prefer an SSH tunnel)', false)
-  // Legacy no-ops: pre-1.3 GUI containers were started with `--mode
-  // persistent [--persist]`, and self-update recreates the container with its
-  // OLD arguments. Accepting (and ignoring) them keeps that update seamless.
-  .addOption(new Option('--mode <mode>').hideHelp())
-  .addOption(new Option('--persist').hideHelp())
   .action(async (opts) => {
     try {
       // Lazy import: keeps every other CLI command free of the web app's deps.

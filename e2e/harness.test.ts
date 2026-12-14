@@ -3,7 +3,7 @@
 /**
  * Fast (Docker-free) coverage for the e2e harness pieces that run in the PR
  * gate: the static registry server and the deterministic dev signer. The heavy
- * install/update scenarios live in docker-e2e.test.ts (gated by SHM_E2E).
+ * install/update scenarios live in docker-e2e.test.ts (gated by TPFWB_MANAGER_E2E).
  */
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -15,7 +15,7 @@ import {
   validateRegistryIndex,
   validateSchedulerRelease,
   validateWorkerRelease,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 import { afterEach, describe, expect, it } from 'vitest';
 import nacl from 'tweetnacl';
 import { imageTags } from './build-images.mjs';
@@ -37,7 +37,7 @@ const FAKE_DIGEST = `sha256:${'a'.repeat(64)}`;
 
 describe('e2e harness: dev signer', () => {
   it('produces a signature that verifies against the deterministic dev key', () => {
-    const body = { kind: 'selfhelp-core-release', id: 'selfhelp-core-0.1.0', version: '0.1.0', channel: 'test' };
+    const body = { kind: 'tpfwb-core-release', id: 'tpfwb-core-0.1.0', version: '0.1.0', channel: 'test' };
     const security = sign(body);
     const payload = canonicalStringify(body);
     const kp = devKeyPair();
@@ -70,20 +70,20 @@ describe('e2e harness: test-registry release builders match the manager schemas'
     const fe = frontendRelease('0.1.0', tags, FAKE_DIGEST);
     expect(validateFrontendRelease({ ...fe, security: sign(fe) }).valid).toBe(true);
 
-    const sched = serviceRelease('selfhelp-scheduler-release', 'scheduler', '0.1.0', tags.scheduler, FAKE_DIGEST);
+    const sched = serviceRelease('tpfwb-scheduler-release', 'scheduler', '0.1.0', tags.scheduler, FAKE_DIGEST);
     expect(validateSchedulerRelease({ ...sched, security: sign(sched) }).valid).toBe(true);
 
-    const worker = serviceRelease('selfhelp-worker-release', 'worker', '0.1.0', tags.worker, FAKE_DIGEST);
+    const worker = serviceRelease('tpfwb-worker-release', 'worker', '0.1.0', tags.worker, FAKE_DIGEST);
     expect(validateWorkerRelease({ ...worker, security: sign(worker) }).valid).toBe(true);
   });
 
   it('publishes a non-empty plugins catalogue whose index entry passes the manager registry schema', () => {
     const index = {
       schemaVersion: '1.0',
-      requiresManager: '>=0.1.0 <2.0.0',
+      requiresManager: '>=0.1.0',
       publishedAt: '2026-06-09T00:00:00Z',
       baseUrl: 'http://127.0.0.1/',
-      publisher: { name: 'selfhelp-e2e', url: 'http://127.0.0.1' },
+      publisher: { name: 'tpfwb-e2e', url: 'http://127.0.0.1' },
       trustedKeysUrl: 'keys/trusted-keys.json',
       core: [ref('core', '0.1.0')],
       frontend: [ref('frontend', '0.1.0')],
@@ -145,7 +145,7 @@ describe('e2e harness: static registry server', () => {
   });
 
   it('serves files, 404s missing paths, and refuses traversal', async () => {
-    dir = await mkdtemp(path.join(tmpdir(), 'shm-serve-'));
+    dir = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-serve-'));
     await mkdir(path.join(dir, 'releases', 'core'), { recursive: true });
     await writeFile(path.join(dir, 'registry.json'), JSON.stringify({ ok: true }), 'utf8');
     await writeFile(path.join(dir, 'releases', 'core', 'r.json'), JSON.stringify({ v: '0.1.0' }), 'utf8');

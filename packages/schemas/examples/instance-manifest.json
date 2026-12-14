@@ -7,12 +7,12 @@
   "createdAt": "2026-06-05T10:00:00+00:00",
   "updatedAt": "2026-06-05T10:00:00+00:00",
   "registry": {
-    "id": "selfhelp-official",
-    "url": "https://humdek-unibe-ch.github.io/sh2-plugin-registry/",
+    "id": "tpfwb-official",
+    "url": "https://humdek-unibe-ch.github.io/tpfwb-registry/",
     "channel": "stable"
   },
   "versions": {
-    "selfhelp": "0.1.0",
+    "tpfwb": "0.1.0",
     "backend": "0.1.0",
     "frontend": "0.1.0",
     "scheduler": "0.1.0",
@@ -20,10 +20,10 @@
     "pluginApi": "0.1.0"
   },
   "images": {
-    "backend": "ghcr.io/humdek-unibe-ch/selfhelp-backend:0.1.0",
-    "frontend": "ghcr.io/humdek-unibe-ch/selfhelp-frontend:0.1.0",
-    "scheduler": "ghcr.io/humdek-unibe-ch/selfhelp-scheduler:0.1.0",
-    "worker": "ghcr.io/humdek-unibe-ch/selfhelp-worker:0.1.0",
+    "backend": "ghcr.io/humdek-unibe-ch/tpfwb-backend:0.1.0",
+    "frontend": "ghcr.io/humdek-unibe-ch/tpfwb-frontend:0.1.0",
+    "scheduler": "ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.1.0",
+    "worker": "ghcr.io/humdek-unibe-ch/tpfwb-worker:0.1.0",
     "mysql": "mysql:8.4",
     "redis": "redis:7.2",
     "mercure": "dunglas/mercure:0.18"
@@ -39,15 +39,5 @@
       "id": "survey-js",
       "version": "0.1.0"
     }
-  ],
-  "backupSchedule": {
-    "enabled": true,
-    "time": "02:00",
-    "retention": {
-      "daily": 7,
-      "weekly": 5,
-      "monthly": 12,
-      "maxAgeDays": 365
-    }
-  }
+  ]
 }

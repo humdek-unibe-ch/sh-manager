@@ -4,14 +4,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RecordingComposeRunner, type ComposeResult } from '@shm/docker';
-import { ManifestStore } from '@shm/instances';
-import type { InstanceManifest } from '@shm/schemas';
+import { RecordingComposeRunner, type ComposeResult } from '@tpfwb/manager-docker';
+import { ManifestStore } from '@tpfwb/manager-instances';
+import type { InstanceManifest } from '@tpfwb/manager-schemas';
 import { instancePluginRecover, instanceSafeMode, type ActionDeps } from './actions.js';
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-recover-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-recover-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
@@ -25,8 +25,8 @@ const manifest: InstanceManifest = {
   mode: 'production',
   createdAt: '2026-06-05T10:00:00+00:00',
   updatedAt: '2026-06-05T10:00:00+00:00',
-  registry: { id: 'selfhelp-official', url: 'https://registry.example/', channel: 'stable' },
-  versions: { selfhelp: '1.4.2', backend: '1.4.2', frontend: '1.4.2', scheduler: '1.4.2', worker: '1.4.2', pluginApi: '2.1' },
+  registry: { id: 'tpfwb-official', url: 'https://registry.example/', channel: 'stable' },
+  versions: { tpfwb: '1.4.2', backend: '1.4.2', frontend: '1.4.2', scheduler: '1.4.2', worker: '1.4.2', pluginApi: '2.1' },
   images: {
     backend: 'b', frontend: 'f', scheduler: 's', worker: 'w',
     mysql: 'mysql:8.4', redis: 'redis:7.2', mercure: 'dunglas/mercure:0.18',
@@ -49,7 +49,7 @@ function depsWith(runner: RecordingComposeRunner): ActionDeps {
 }
 
 // The drain finds nothing to do (we exercise the safe-mode + repair + probe
-// orchestration; finalizePluginOperations is unit-tested in @shm/core).
+// orchestration; finalizePluginOperations is unit-tested in @tpfwb/manager-core).
 const emptyClient = {
   listPendingOperations: async () => [],
   listInstalledPlugins: async () => [],
@@ -68,9 +68,9 @@ describe('instancePluginRecover (half-removed plugin / dangling bundle)', () => 
     expect(res.recovered).toBe(true);
     expect(res.safeModeLeftEnabled).toBe(false);
     const calls = joinedArgs(runner);
-    expect(calls.some((a) => a.includes('selfhelp:safe-mode --enable'))).toBe(true);
-    expect(calls.some((a) => a.includes('selfhelp:plugin:repair'))).toBe(true);
-    expect(calls.some((a) => a.includes('selfhelp:safe-mode --disable'))).toBe(true);
+    expect(calls.some((a) => a.includes('tpfwb:safe-mode --enable'))).toBe(true);
+    expect(calls.some((a) => a.includes('tpfwb:plugin:repair'))).toBe(true);
+    expect(calls.some((a) => a.includes('tpfwb:safe-mode --disable'))).toBe(true);
     expect(calls.some((a) => a.endsWith('bin/console about'))).toBe(true); // the boot probe
     expect(calls.filter((a) => a === 'restart backend').length).toBeGreaterThanOrEqual(2);
   });
@@ -88,7 +88,7 @@ describe('instancePluginRecover (half-removed plugin / dangling bundle)', () => 
     expect(res.recovered).toBe(false);
     expect(res.safeModeLeftEnabled).toBe(true); // kept up in safe mode rather than crash-looping
     const calls = joinedArgs(runner);
-    expect(calls.some((a) => a.includes('selfhelp:safe-mode --enable'))).toBe(true); // tried the console first
+    expect(calls.some((a) => a.includes('tpfwb:safe-mode --enable'))).toBe(true); // tried the console first
     expect(calls.some((a) => a.includes(': > /app/var/plugin_safe_mode.lock'))).toBe(true); // fell back to the marker
     expect(calls.some((a) => a.endsWith('bin/console about'))).toBe(true); // probe attempted
   });
@@ -104,7 +104,7 @@ describe('instancePluginRecover (half-removed plugin / dangling bundle)', () => 
 
     expect(res.safeModeLeftEnabled).toBe(true);
     const calls = joinedArgs(runner);
-    expect(calls.some((a) => a.includes('selfhelp:safe-mode --disable'))).toBe(false);
+    expect(calls.some((a) => a.includes('tpfwb:safe-mode --disable'))).toBe(false);
     expect(calls.some((a) => a.endsWith('bin/console about'))).toBe(false);
   });
 });
@@ -117,7 +117,7 @@ describe('instanceSafeMode resilience', () => {
     });
     await instanceSafeMode(depsWith(runner), 'website1', true);
     const calls = joinedArgs(runner);
-    expect(calls.some((a) => a.includes('selfhelp:safe-mode --enable'))).toBe(true); // tried console
+    expect(calls.some((a) => a.includes('tpfwb:safe-mode --enable'))).toBe(true); // tried console
     expect(calls.some((a) => a.includes('mkdir -p /app/var && : > /app/var/plugin_safe_mode.lock'))).toBe(true); // fell back
   });
 
@@ -125,7 +125,7 @@ describe('instanceSafeMode resilience', () => {
     const runner = new RecordingComposeRunner((): ComposeResult => ({ stdout: '', stderr: '' }));
     await instanceSafeMode(depsWith(runner), 'website1', false);
     const calls = joinedArgs(runner);
-    expect(calls.some((a) => a.includes('selfhelp:safe-mode --disable'))).toBe(true);
+    expect(calls.some((a) => a.includes('tpfwb:safe-mode --disable'))).toBe(true);
     expect(calls.some((a) => a.includes('plugin_safe_mode.lock'))).toBe(false);
   });
 });

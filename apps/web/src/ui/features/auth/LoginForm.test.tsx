@@ -37,7 +37,7 @@ describe('LoginForm', () => {
       />,
     );
 
-    expect(screen.getByText('Sign in to SelfHelp Manager')).toBeInTheDocument();
+    expect(screen.getByText('Sign in to TPF Workbench Manager')).toBeInTheDocument();
     const button = screen.getByRole('button', { name: /sign in/i });
     expect(button).toBeDisabled();
 

@@ -1,19 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# Timer for sh-manager-scheduled-backups.service. Fires every 15 minutes; the
+# Timer for tpfwb-manager-scheduled-backups.service. Fires every 15 minutes; the
 # manager's own due-check decides which instances actually get a backup (each
 # instance configures its own HH:MM run time + retention via
-# `sh-manager instance backup-schedule <id> ...` or the web UI), so frequent
+# `tpfwb-manager instance backup-schedule <id> ...` or the web UI), so frequent
 # ticks are cheap no-ops. Persistent=true catches up after a reboot or
 # downtime with at most ONE run per instance — never a storm.
 #
-#   sudo cp deploy/systemd/sh-manager-scheduled-backups.{service,timer} /etc/systemd/system/
+#   sudo cp deploy/systemd/tpfwb-manager-scheduled-backups.{service,timer} /etc/systemd/system/
 #   sudo systemctl daemon-reload
-#   sudo systemctl enable --now sh-manager-scheduled-backups.timer
+#   sudo systemctl enable --now tpfwb-manager-scheduled-backups.timer
 
 [Unit]
-Description=Run SelfHelp Manager scheduled backups every 15 minutes
+Description=Run TPF Workbench Manager scheduled backups every 15 minutes
 
 [Timer]
 OnCalendar=*:0/15

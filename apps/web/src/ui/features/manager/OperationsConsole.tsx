@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * Authenticated operations console (persistent mode), laid out as a Mantine
- * AppShell — the same admin-panel structure operators know from the SelfHelp
+ * AppShell — the same admin-panel structure operators know from the TPF Workbench
  * CMS UI: instances live in the LEFT SIDEBAR (with live status dots), the
  * CENTER shows either the server dashboard or the selected instance's
  * workspace, and the header carries the brand, the signed-in operator and the

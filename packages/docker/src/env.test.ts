@@ -12,7 +12,7 @@ import {
 const input = {
   instanceId: 'website1',
   mode: 'production' as const,
-  selfhelpVersion: '1.5.0',
+  tpfwbVersion: '1.5.0',
   frontendVersion: '1.4.2',
   publicFrontendUrl: 'https://website1.example.ch',
 };
@@ -34,18 +34,18 @@ describe('BFF URL invariant', () => {
 
   it('renders a .env without secrets', () => {
     const dotenv = renderDotEnv(buildInstanceEnv(input));
-    expect(dotenv).toContain('SELFHELP_INSTANCE_ID=website1');
+    expect(dotenv).toContain('TPFWB_INSTANCE_ID=website1');
     expect(dotenv.toLowerCase()).not.toContain('password');
     expect(dotenv.toLowerCase()).not.toContain('secret=');
   });
 
   it('injects the version env names the backend reads', () => {
-    // config/services.yaml reads SELFHELP_CMS_VERSION + SELFHELP_FRONTEND_VERSION;
+    // config/services.yaml reads TPFWB_CMS_VERSION + TPFWB_FRONTEND_VERSION;
     // without these the admin system page reports the baked default / "unknown".
     const env = buildInstanceEnv(input);
-    expect(env.SELFHELP_CMS_VERSION).toBe('1.5.0');
-    expect(env.SELFHELP_FRONTEND_VERSION).toBe('1.4.2');
-    expect(env).not.toHaveProperty('SELFHELP_VERSION');
+    expect(env.TPFWB_CMS_VERSION).toBe('1.5.0');
+    expect(env.TPFWB_FRONTEND_VERSION).toBe('1.4.2');
+    expect(env).not.toHaveProperty('TPFWB_VERSION');
   });
 
   it('always sets the internal Mercure hub URL the backend publishes to', () => {
@@ -148,59 +148,59 @@ describe('mobile-preview origin env (admin panel)', () => {
     expect(MANAGER_CONTROLLED_ENV_KEYS).not.toContain('NEXT_PUBLIC_MOBILE_PREVIEW_ORIGIN');
   });
 
-  it('stamps SELFHELP_MOBILE_PREVIEW_VERSION when a preview version was provisioned', () => {
-    // Mirrors SELFHELP_FRONTEND_VERSION: the CMS System-Maintenance page reads
+  it('stamps TPFWB_MOBILE_PREVIEW_VERSION when a preview version was provisioned', () => {
+    // Mirrors TPFWB_FRONTEND_VERSION: the CMS System-Maintenance page reads
     // this to report the provisioned preview image version instead of "unknown".
     const env = buildInstanceEnv({
       ...input,
       mobilePreviewEnabled: true,
       mobilePreviewVersion: '0.1.11',
     });
-    expect(env.SELFHELP_MOBILE_PREVIEW_VERSION).toBe('0.1.11');
+    expect(env.TPFWB_MOBILE_PREVIEW_VERSION).toBe('0.1.11');
   });
 
   it('omits the version stamp when no preview version is known (panel self-reports)', () => {
     const env = buildInstanceEnv({ ...input, mobilePreviewEnabled: true });
-    expect(env).not.toHaveProperty('SELFHELP_MOBILE_PREVIEW_VERSION');
+    expect(env).not.toHaveProperty('TPFWB_MOBILE_PREVIEW_VERSION');
   });
 
   it('treats the version stamp as a manager-controlled key (operators cannot fake it)', () => {
     // Unlike the origin, the version is a trustworthy provisioning fact, so it is
-    // re-asserted like SELFHELP_FRONTEND_VERSION.
-    expect(MANAGER_CONTROLLED_ENV_KEYS).toContain('SELFHELP_MOBILE_PREVIEW_VERSION');
+    // re-asserted like TPFWB_FRONTEND_VERSION.
+    expect(MANAGER_CONTROLLED_ENV_KEYS).toContain('TPFWB_MOBILE_PREVIEW_VERSION');
   });
 });
 
 describe('plugin trust env (verification chain, security)', () => {
-  const trusted = 'shm-release-1=BASE64PUBKEYAAAA;shm-release-2=BASE64PUBKEYBBBB';
-  const registry = 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/';
+  const trusted = 'tpfwb-manager-release-1=BASE64PUBKEYAAAA;tpfwb-manager-release-2=BASE64PUBKEYBBBB';
+  const registry = 'https://humdek-unibe-ch.github.io/tpfwb-registry/';
 
   it('hands the backend exactly the trusted plugin-signing keys and the install registry', () => {
     const env = buildInstanceEnv({ ...input, pluginTrustedKeys: trusted, registryUrl: registry });
     // Exactly the manager's active trusted keys — never more, never rewritten.
-    expect(env.SELFHELP_PLUGIN_TRUSTED_KEYS).toBe(trusted);
+    expect(env.TPFWB_PLUGIN_TRUSTED_KEYS).toBe(trusted);
     // The CMS lists plugins from the SAME registry the manager installs from.
-    expect(env.SELFHELP_PLUGIN_DEFAULT_REGISTRY_URL).toBe(registry);
+    expect(env.TPFWB_PLUGIN_DEFAULT_REGISTRY_URL).toBe(registry);
   });
 
   it('always requires plugin signatures — strictness is hardcoded, not configurable', () => {
     // With and without keys, the generated env NEVER weakens verification.
-    expect(buildInstanceEnv(input).SELFHELP_PLUGIN_REQUIRE_SIGNATURE).toBe('true');
+    expect(buildInstanceEnv(input).TPFWB_PLUGIN_REQUIRE_SIGNATURE).toBe('true');
     expect(
       buildInstanceEnv({ ...input, pluginTrustedKeys: trusted, registryUrl: registry })
-        .SELFHELP_PLUGIN_REQUIRE_SIGNATURE,
+        .TPFWB_PLUGIN_REQUIRE_SIGNATURE,
     ).toBe('true');
   });
 
   it('failure path: no trusted keys -> no key var at all (backend trusts NOTHING, not anything)', () => {
-    // An empty SELFHELP_PLUGIN_TRUSTED_KEYS= line must never be emitted: with
+    // An empty TPFWB_PLUGIN_TRUSTED_KEYS= line must never be emitted: with
     // signatures required and no keys, the backend's verifier rejects every
     // plugin — fail closed. The variable is simply absent.
     const env = buildInstanceEnv(input);
-    expect(env).not.toHaveProperty('SELFHELP_PLUGIN_TRUSTED_KEYS');
+    expect(env).not.toHaveProperty('TPFWB_PLUGIN_TRUSTED_KEYS');
     const dotenv = renderDotEnv(env);
-    expect(dotenv).not.toContain('SELFHELP_PLUGIN_TRUSTED_KEYS');
-    expect(dotenv).toContain('SELFHELP_PLUGIN_REQUIRE_SIGNATURE=true');
+    expect(dotenv).not.toContain('TPFWB_PLUGIN_TRUSTED_KEYS');
+    expect(dotenv).toContain('TPFWB_PLUGIN_REQUIRE_SIGNATURE=true');
   });
 });
 
@@ -270,16 +270,16 @@ describe('operator env overrides (manager environment editor)', () => {
       ...input,
       pluginTrustedKeys: 'k=AAAA',
       envOverrides: {
-        SELFHELP_INSTANCE_ID: 'evil',
+        TPFWB_INSTANCE_ID: 'evil',
         SYMFONY_INTERNAL_URL: 'http://attacker',
-        SELFHELP_PLUGIN_REQUIRE_SIGNATURE: 'false',
+        TPFWB_PLUGIN_REQUIRE_SIGNATURE: 'false',
         MAILER_DSN: 'smtp://user:pass@evil.example',
         JWT_SECRET_KEY: '/tmp/evil.pem',
       },
     });
-    expect(env.SELFHELP_INSTANCE_ID).toBe('website1');
+    expect(env.TPFWB_INSTANCE_ID).toBe('website1');
     expect(env.SYMFONY_INTERNAL_URL).toBe('http://backend:8080');
-    expect(env.SELFHELP_PLUGIN_REQUIRE_SIGNATURE).toBe('true');
+    expect(env.TPFWB_PLUGIN_REQUIRE_SIGNATURE).toBe('true');
     expect(env.MAILER_DSN).toBe('smtp://mailpit:1025');
     expect(env.JWT_SECRET_KEY).toBe('/app/config/jwt/private.pem');
   });

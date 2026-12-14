@@ -2,9 +2,9 @@
   "lockfileVersion": 1,
   "generatedAt": "2026-06-05T10:00:00+00:00",
   "registry": {
-    "id": "selfhelp-official",
-    "url": "https://humdek-unibe-ch.github.io/sh2-plugin-registry/",
-    "metadataSha256": "sha256:6da2d563b3a7ea620e8ea783d12437ddc17f6d46a338c60efe5659e3ae70f58e"
+    "id": "tpfwb-official",
+    "url": "https://humdek-unibe-ch.github.io/tpfwb-registry/",
+    "metadataSha256": "sha256:9a65f02c56989f84204577446ad78060f2142d520ed3bc4e270463b4f955bf75"
   },
   "core": {
     "version": "0.1.0",
@@ -14,7 +14,7 @@
     "workerImageDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
     "migrationVersion": "Version20260605081254",
     "pluginApiVersion": "0.1.0",
-    "signedPayloadSha256": "sha256:295e603ae29a301284312be75c65cd17f7bb735eba2e8d4f29449954f479750b",
+    "signedPayloadSha256": "sha256:63c97e076d0c93b81174754ba94267aa479dc2c00835d064348502ba7269ecce",
     "requiredFrontendRange": ">=0.1.0 <0.2.0"
   },
   "services": {
@@ -36,7 +36,7 @@
       "version": "0.1.0",
       "artifactSha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
       "signature": "ZGV2LXNpZ25hdHVyZQ==",
-      "keyId": "selfhelp-dev-fixture",
+      "keyId": "tpfwb-dev-fixture",
       "compatibility": {
         "core": ">=0.1.0 <0.2.0",
         "pluginApi": "0.1.0"

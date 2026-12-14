@@ -19,7 +19,7 @@
  * instance's data: that path is the audited `instance remove`, never this one.
  */
 import { rm } from 'node:fs/promises';
-import { InventoryStore, instancePaths } from '@shm/instances';
+import { InventoryStore, instancePaths } from '@tpfwb/manager-instances';
 import { instanceDataVolumes, pathExists, type ActionDeps } from './shared.js';
 
 export interface InstanceOrphanReport {

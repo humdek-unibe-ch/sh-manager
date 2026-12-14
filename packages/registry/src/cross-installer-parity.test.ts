@@ -9,7 +9,7 @@
  * `CrossInstallerManagerFixtureParityTest`); this test closes the loop by
  * verifying release documents the OTHER installer authored + signed: the
  * CMS/backend fixtures under
- * `sh-selfhelp_backend/tests/fixtures/registry/unified/releases/`.
+ * `tpfwb-backend/tests/fixtures/registry/unified/releases/`.
  *
  * Those backend documents ship an inline `security.signedPayload`. To make this
  * a genuine canonical-parity proof (not "verify the bytes the doc already
@@ -26,13 +26,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { TrustedKeysFile } from '@shm/schemas';
+import type { TrustedKeysFile } from '@tpfwb/manager-schemas';
 import { canonicalize, normalizeSha256, sha256Hex } from './canonical.js';
 import { verifyReleaseSignature } from './signature.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoParent = path.resolve(here, '../../../..');
-const backendReleases = path.join(repoParent, 'sh-selfhelp_backend', 'tests', 'fixtures', 'registry', 'unified', 'releases');
+const backendReleases = path.join(repoParent, 'tpfwb-backend', 'tests', 'fixtures', 'registry', 'unified', 'releases');
 const trustedKeysPath = path.join(here, '..', '..', 'schemas', 'examples', 'trusted-keys.json');
 
 interface SignedDoc {
@@ -59,8 +59,8 @@ function loadBackendDocStrippingInlinePayload(relPath: string): SignedDoc {
 
 describe('cross-installer same-fixture parity (manager verifies backend-authored releases)', () => {
   const cases = [
-    { label: 'core release', rel: path.join('core', 'selfhelp-core-0.1.0.json') },
-    { label: 'plugin release', rel: path.join('plugins', 'sh2-shp-survey-js-0.1.0.json') },
+    { label: 'core release', rel: path.join('core', 'tpfwb-core-0.1.0.json') },
+    { label: 'plugin release', rel: path.join('plugins', 'tpfwb-pl-survey_js-0.1.0.json') },
   ];
 
   for (const { label, rel } of cases) {
@@ -80,7 +80,7 @@ describe('cross-installer same-fixture parity (manager verifies backend-authored
       //     shared dev key, exactly as a production verify would.
       const result = verifyReleaseSignature(doc, trustedKeys);
       expect(result.verified).toBe(true);
-      expect(result.keyId).toBe('selfhelp-dev-fixture');
+      expect(result.keyId).toBe('tpfwb-dev-fixture');
     });
   }
 });

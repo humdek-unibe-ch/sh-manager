@@ -10,7 +10,7 @@
  * same per-instance lock. The dueness peek is a cheap read so idle ticks never
  * create journal rows.
  *
- * The headless equivalent is `sh-manager server run-scheduled-backups` from
+ * The headless equivalent is `tpfwb-manager server run-scheduled-backups` from
  * cron / a systemd timer (see deploy/). Both paths share the same per-instance
  * run + state file, so an occurrence is only ever covered once.
  */

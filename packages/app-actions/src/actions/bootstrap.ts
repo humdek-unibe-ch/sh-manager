@@ -6,14 +6,14 @@
  */
 import { readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import type { InstanceMode } from '@shm/schemas';
-import { DEFAULT_PROXY_NETWORK, composeCommands } from '@shm/docker';
+import type { InstanceMode } from '@tpfwb/manager-schemas';
+import { DEFAULT_PROXY_NETWORK, composeCommands } from '@tpfwb/manager-docker';
 import {
   assertSafeToBootstrap,
   assessBootstrapTarget,
   buildServerBootstrap,
   type BootstrapTargetFacts,
-} from '@shm/core';
+} from '@tpfwb/manager-core';
 import {
   InventoryStore,
   ManifestStore,
@@ -22,7 +22,7 @@ import {
   proxyDir,
   serverInventoryPath,
   writeFileAtomic,
-} from '@shm/instances';
+} from '@tpfwb/manager-instances';
 import {
   ensureProxyRunning,
   errMessage,
@@ -148,7 +148,7 @@ export async function serverStartProxy(deps: ActionDeps): Promise<{ started: boo
 // ---------------------------------------------------------------------------
 
 export interface ServerPurgeOptions {
-  /** Must equal `purge selfhelp`. */
+  /** Must equal `purge tpfwb`. */
   confirm?: string;
   /** Also delete every instance's backups (default: keep them). */
   deleteBackups?: boolean;
@@ -167,10 +167,10 @@ export interface ServerPurgeReport {
 }
 
 /**
- * Full teardown of a SelfHelp server: every instance (containers + volumes +
+ * Full teardown of a TPF Workbench server: every instance (containers + volumes +
  * folders), the shared Traefik proxy, the proxy network, and the manager's
  * server state files. The ONE deliberately destructive command — it demands
- * the typed confirmation `purge selfhelp` and still keeps per-instance
+ * the typed confirmation `purge tpfwb` and still keeps per-instance
  * backups unless `--delete-backups` is passed. After a purge, `server init`
  * starts from a clean slate.
  */
@@ -184,8 +184,8 @@ export async function serverPurge(deps: ActionDeps, opts: ServerPurgeOptions): P
     removedPaths: [],
     keptPaths: [],
   };
-  if (opts.confirm !== 'purge selfhelp') {
-    report.errors.push('Confirmation mismatch: pass --confirm "purge selfhelp" to proceed.');
+  if (opts.confirm !== 'purge tpfwb') {
+    report.errors.push('Confirmation mismatch: pass --confirm "purge tpfwb" to proceed.');
     return report;
   }
 
@@ -238,7 +238,7 @@ export async function serverPurge(deps: ActionDeps, opts: ServerPurgeOptions): P
   }
 
   // 3. Server state files. The instances/ tree stays when backups are kept.
-  for (const rel of ['selfhelp.server.json', 'selfhelp.server.json.bak']) {
+  for (const rel of ['tpfwb.server.json', 'tpfwb.server.json.bak']) {
     const file = path.join(deps.root, rel);
     if (await pathExists(file)) {
       await rm(file, { force: true });

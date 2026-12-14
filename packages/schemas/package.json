@@ -1,5 +1,5 @@
 {
-  "name": "@shm/schemas",
+  "name": "@tpfwb/manager-schemas",
   "version": "0.1.0",
   "private": true,
   "type": "module",

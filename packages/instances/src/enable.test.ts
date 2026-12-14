@@ -1,20 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { InstanceStatus, ServerInventory } from '@shm/schemas';
+import type { InstanceStatus, ServerInventory } from '@tpfwb/manager-schemas';
 import { planEnable } from './enable.js';
 
 function inventory(entries: { id: string; status: InstanceStatus }[]): ServerInventory {
   return {
     inventoryVersion: 1,
     serverId: 's1',
-    manager: { name: 'SelfHelp Manager', repository: 'sh-manager', version: '0.1.0' },
-    proxy: { type: 'traefik', network: 'selfhelp_proxy', composePath: '/opt/selfhelp/proxy/compose.yaml' },
+    manager: { name: 'TPF Workbench Manager', repository: 'tpfwb-manager', version: '0.1.0' },
+    proxy: { type: 'traefik', network: 'tpfwb_proxy', composePath: '/opt/tpfwb/proxy/compose.yaml' },
     instances: entries.map((e) => ({
       instanceId: e.id,
       domain: `${e.id}.example.ch`,
-      path: `/opt/selfhelp/instances/${e.id}`,
-      composeProject: `selfhelp_${e.id}`,
+      path: `/opt/tpfwb/instances/${e.id}`,
+      composeProject: `tpfwb_${e.id}`,
       status: e.status,
     })),
   };

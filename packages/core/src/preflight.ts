@@ -11,7 +11,7 @@ import type {
   PreflightOption,
   PreflightStatus,
   UpdatePreflightResult,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 
 export interface PreflightResourceFacts {
   requiredPortsFree: { port: number; free: boolean }[];
@@ -128,7 +128,7 @@ export function runPreflight(input: PreflightInput): UpdatePreflightResult {
         'Linux vm.overcommit_memory is 0, so Redis warns "Memory overcommit must be enabled" on every ' +
         'start and a background save/replication may fail under memory pressure. Fix it on the HOST: ' +
         'run "sudo sysctl vm.overcommit_memory=1" and persist it with ' +
-        '"echo \'vm.overcommit_memory = 1\' | sudo tee /etc/sysctl.d/99-selfhelp-redis.conf".',
+        '"echo \'vm.overcommit_memory = 1\' | sudo tee /etc/sysctl.d/99-tpfwb-redis.conf".',
     });
   }
 
@@ -143,7 +143,7 @@ export function runPreflight(input: PreflightInput): UpdatePreflightResult {
       // suspects and the fix so the operator does not have to guess.
       message:
         `Required port(s) already in use: ${busyPorts.join(', ')}. ` +
-        `The shared SelfHelp Traefik proxy must own ${busyPorts.join(' and ')} on this host. ` +
+        `The shared TPF Workbench Traefik proxy must own ${busyPorts.join(' and ')} on this host. ` +
         `Stop or relocate any other web server using them — most often Apache or nginx, e.g. ` +
         `"sudo systemctl disable --now apache2". Find the holder with "sudo ss -ltnp 'sport = :80'".`,
     });

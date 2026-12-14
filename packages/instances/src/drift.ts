@@ -4,7 +4,7 @@
  * Drift detection between the server inventory and what exists on disk.
  * Destructive operations are forbidden until drift is resolved/imported.
  */
-import type { ServerInventory } from '@shm/schemas';
+import type { ServerInventory } from '@tpfwb/manager-schemas';
 
 export interface InventoryDrift {
   hasDrift: boolean;

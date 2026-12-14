@@ -2,7 +2,7 @@
 
 Audience: Server operators and release engineers
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.0`, installs the SelfHelp 0.x pre-release line)
+Applies to: `tpfwb-manager` (manager tool `0.1.0`, installs the TPF Workbench 0.x pre-release line)
 Last verified: 2026-06-09
 Source of truth: `e2e/build-images.mjs`, `e2e/build-test-registry.mjs`, `e2e/serve-registry.mjs`, `e2e/docker-e2e.test.ts`, `apps/cli/src/bin.ts`
 
@@ -24,24 +24,24 @@ you can run it as often as you like. For the real public release, see
 ## What you need
 
 - Docker Engine + Docker Compose v2 (`docker compose version`).
-- This `sh-manager` checkout with the two source repos checked out **next to it**
+- This `tpfwb-manager` checkout with the two source repos checked out **next to it**
   as siblings, so the images can build:
 
   ```text
-  <parent>/sh-manager
-  <parent>/sh-selfhelp_backend
-  <parent>/sh-selfhelp_frontend
+  <parent>/tpfwb-manager
+  <parent>/tpfwb-backend
+  <parent>/tpfwb-frontend
   ```
 
-- Dependencies installed once: `cd sh-manager && npm ci`.
+- Dependencies installed once: `cd tpfwb-manager && npm ci`.
 
 ## The fast path: one command
 
 The entire rehearsal is automated as the manager's Docker e2e. From the
-`sh-manager` checkout:
+`tpfwb-manager` checkout:
 
 ```bash
-SHM_E2E=1 npm run e2e
+TPFWB_MANAGER_E2E=1 npm run e2e
 ```
 
 This builds the four `:e2e` images, assembles a dev-signed `test`-channel
@@ -64,7 +64,7 @@ Expected tail:
 ```
 
 It self-cleans (removes its disposable instances and temp registry). Without
-`SHM_E2E=1` (or without Docker) the suite is **skipped**, so it never runs on the
+`TPFWB_MANAGER_E2E=1` (or without Docker) the suite is **skipped**, so it never runs on the
 fast PR gate — it runs here and in the nightly `e2e-docker.yml` workflow.
 
 The rest of this page is the **same journey done by hand**, so you can watch each
@@ -72,10 +72,10 @@ step and poke at the instance in between.
 
 ## The manual rehearsal (copy-paste)
 
-> These steps use the `sh-manager` CLI exactly as the other operator guides do
+> These steps use the `tpfwb-manager` CLI exactly as the other operator guides do
 > (see [install.md](install.md)). From a source checkout, build the CLI first
 > (`npm run build`) and put it on your `PATH`, or simply use the automated
-> `npm run e2e` above. Run every command from the `sh-manager` directory.
+> `npm run e2e` above. Run every command from the `tpfwb-manager` directory.
 
 ### 1. Build the four test images
 
@@ -83,23 +83,23 @@ step and poke at the instance in between.
 node e2e/build-images.mjs
 ```
 
-Builds `backend`, `worker`, `scheduler` (from `sh-selfhelp_backend/docker/Dockerfile`)
-and `frontend` (from `sh-selfhelp_frontend/Dockerfile`), each tagged `:e2e`. First
+Builds `backend`, `worker`, `scheduler` (from `tpfwb-backend/docker/Dockerfile`)
+and `frontend` (from `tpfwb-frontend/Dockerfile`), each tagged `:e2e`. First
 run takes a few minutes; later runs are mostly cache hits. Expected output:
 
 ```json
 {
-  "backend": "ghcr.io/humdek-unibe-ch/selfhelp-backend:e2e",
-  "worker": "ghcr.io/humdek-unibe-ch/selfhelp-worker:e2e",
-  "scheduler": "ghcr.io/humdek-unibe-ch/selfhelp-scheduler:e2e",
-  "frontend": "ghcr.io/humdek-unibe-ch/selfhelp-frontend:e2e"
+  "backend": "ghcr.io/humdek-unibe-ch/tpfwb-backend:e2e",
+  "worker": "ghcr.io/humdek-unibe-ch/tpfwb-worker:e2e",
+  "scheduler": "ghcr.io/humdek-unibe-ch/tpfwb-scheduler:e2e",
+  "frontend": "ghcr.io/humdek-unibe-ch/tpfwb-frontend:e2e"
 }
 ```
 
 ### 2. Assemble a dev-signed test registry
 
 ```bash
-node e2e/build-test-registry.mjs --out /tmp/sh-test-registry
+node e2e/build-test-registry.mjs --out /tmp/tpfwb-test-registry
 ```
 
 Reads the real local image digests (`docker image inspect`) and writes
@@ -109,8 +109,8 @@ holding only the dev **public** key. Expected output:
 
 ```json
 {
-  "dir": "/tmp/sh-test-registry",
-  "trustedKeysPath": "/tmp/sh-test-registry/keys/trusted-keys.json",
+  "dir": "/tmp/tpfwb-test-registry",
+  "trustedKeysPath": "/tmp/tpfwb-test-registry/keys/trusted-keys.json",
   "base": "0.1.0",
   "next": "0.1.1"
 }
@@ -124,27 +124,27 @@ edit the source and re-run steps 1–2: the new image digests flow into `0.1.1`.
 In its own terminal (leave it running):
 
 ```bash
-node e2e/serve-registry.mjs /tmp/sh-test-registry 8787
-# serving /tmp/sh-test-registry at http://127.0.0.1:8787/
+node e2e/serve-registry.mjs /tmp/tpfwb-test-registry 8787
+# serving /tmp/tpfwb-test-registry at http://127.0.0.1:8787/
 # press Ctrl+C to stop
 ```
 
 ### 4. Point the manager at the dev trust root + a disposable root
 
 ```bash
-export SELFHELP_TRUSTED_KEYS=/tmp/sh-test-registry/keys/trusted-keys.json
-export SELFHELP_ROOT=/tmp/sh-rehearsal
+export TPFWB_TRUSTED_KEYS=/tmp/tpfwb-test-registry/keys/trusted-keys.json
+export TPFWB_ROOT=/tmp/tpfwb-rehearsal
 ```
 
-`SELFHELP_TRUSTED_KEYS` makes signature verification run **for real** against the
-dev key; `SELFHELP_ROOT` keeps every file under a throwaway directory.
+`TPFWB_TRUSTED_KEYS` makes signature verification run **for real** against the
+dev key; `TPFWB_ROOT` keeps every file under a throwaway directory.
 
 ### 5. Bootstrap a local server and install the base version
 
 ```bash
-sh-manager server init --server-id rehearsal --mode local
+tpfwb-manager server init --server-id rehearsal --mode local
 
-sh-manager instance install --id rehearsal1 --mode local --port 8080 \
+tpfwb-manager instance install --id rehearsal1 --mode local --port 8080 \
   --registry http://127.0.0.1:8787/ --channel test --version 0.1.0 \
   --provision --admin-email admin@example.test
 ```
@@ -160,7 +160,7 @@ the dev trusted-keys file, brings the stack up, provisions (DB → migrate → a
 curl -fsS http://127.0.0.1:8080/cms-api/v1/health
 # {"status":200,...,"data":{"overall":"healthy",...}}
 
-sh-manager instance health rehearsal1
+tpfwb-manager instance health rehearsal1
 ```
 
 (The automated e2e additionally logs in as the admin over HTTP; for the manual
@@ -171,9 +171,9 @@ run the readiness probe above is enough.)
 Always dry-run first:
 
 ```bash
-sh-manager instance update rehearsal1 --channel test --version 0.1.1 --dry-run
-sh-manager instance update rehearsal1 --channel test --version 0.1.1
-sh-manager instance health rehearsal1
+tpfwb-manager instance update rehearsal1 --channel test --version 0.1.1 --dry-run
+tpfwb-manager instance update rehearsal1 --channel test --version 0.1.1
+tpfwb-manager instance health rehearsal1
 ```
 
 The manager takes a **backup first**, re-pins the `0.1.1` digests in `lock.json`,
@@ -190,15 +190,15 @@ process it:
 
 ```bash
 # default: execs into the backend container with the token generated at install
-sh-manager instance process-operations rehearsal1
+tpfwb-manager instance process-operations rehearsal1
 
 # explicit HTTP transport (what the e2e harness exercises):
-sh-manager instance process-operations rehearsal1 \
-  --backend-url http://127.0.0.1:8080 --token "$SELFHELP_MANAGER_TOKEN"
+tpfwb-manager instance process-operations rehearsal1 \
+  --backend-url http://127.0.0.1:8080 --token "$TPFWB_MANAGER_TOKEN"
 ```
 
 Poll **System → Maintenance & updates** (or `GET /cms-api/v1/admin/system/update/status`)
-until it reads `succeeded`. The per-instance `SELFHELP_MANAGER_TOKEN` authenticates
+until it reads `succeeded`. The per-instance `TPFWB_MANAGER_TOKEN` authenticates
 the manager to that one backend; the backend derives the instance id server-side
 and rejects any browser-supplied id. See the frontend
 `docs/developer/system-maintenance-admin.md` for the admin-UI side.
@@ -206,11 +206,11 @@ and rejects any browser-supplied id. See the frontend
 ### 9. Backup, then restore the same instance
 
 ```bash
-sh-manager instance backup rehearsal1
-# Backup <id> -> /tmp/sh-rehearsal/instances/rehearsal1/backups/<id>
+tpfwb-manager instance backup rehearsal1
+# Backup <id> -> /tmp/tpfwb-rehearsal/instances/rehearsal1/backups/<id>
 
-sh-manager instance restore rehearsal1 <id>            # validate + plan only
-sh-manager instance restore rehearsal1 <id> --apply    # same-instance: secrets preserved
+tpfwb-manager instance restore rehearsal1 <id>            # validate + plan only
+tpfwb-manager instance restore rehearsal1 <id> --apply    # same-instance: secrets preserved
 ```
 
 A same-instance restore **preserves** the existing secrets and identity. Full
@@ -219,11 +219,11 @@ flow + clone-style restores: [backup-restore.md](backup-restore.md).
 ### 10. Clone (source stays untouched)
 
 ```bash
-sh-manager instance clone rehearsal1 rehearsal2 --domain rehearsal2.localhost
-sh-manager instance clone rehearsal1 rehearsal2 --domain rehearsal2.localhost --apply
+tpfwb-manager instance clone rehearsal1 rehearsal2 --domain rehearsal2.localhost
+tpfwb-manager instance clone rehearsal1 rehearsal2 --domain rehearsal2.localhost --apply
 
-sh-manager instance health rehearsal1   # source still healthy
-sh-manager instance health rehearsal2   # clone healthy, fresh secrets
+tpfwb-manager instance health rehearsal1   # source still healthy
+tpfwb-manager instance health rehearsal2   # clone healthy, fresh secrets
 ```
 
 The clone gets **fresh secrets** and isolated Docker state; the source shares
@@ -240,16 +240,16 @@ watch the manager report `ROLLED BACK`; recovery details are in
 ### 12. Clean up
 
 ```bash
-sh-manager instance remove rehearsal2 --mode full_delete --delete-volumes --confirm "delete rehearsal2"
-sh-manager instance remove rehearsal1 --mode full_delete --delete-volumes --confirm "delete rehearsal1"
+tpfwb-manager instance remove rehearsal2 --mode full_delete --delete-volumes --confirm "delete rehearsal2"
+tpfwb-manager instance remove rehearsal1 --mode full_delete --delete-volumes --confirm "delete rehearsal1"
 # stop the serve-registry terminal (Ctrl+C), then:
-rm -rf /tmp/sh-rehearsal /tmp/sh-test-registry
+rm -rf /tmp/tpfwb-rehearsal /tmp/tpfwb-test-registry
 ```
 
 ## Safety guarantees
 
 - Everything runs on the **`test`** channel, **dev-signed**, against **local
-  `:e2e` images** and a **disposable** `SELFHELP_ROOT`.
+  `:e2e` images** and a **disposable** `TPFWB_ROOT`.
 - It never contacts the public registry, never publishes GitHub Pages, and never
   uses the production signing key.
 - The proxy and any other instances are untouched; only the `rehearsal*`

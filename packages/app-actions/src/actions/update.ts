@@ -6,7 +6,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import semver from 'semver';
-import { formatTrustedKeysEnv } from '@shm/schemas';
+import { formatTrustedKeysEnv } from '@tpfwb/manager-schemas';
 import type {
   CoreRelease,
   InstanceLock,
@@ -14,13 +14,13 @@ import type {
   MobilePreviewRelease,
   PluginRelease,
   ReleaseChannel,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 import {
   evaluateMobilePluginCompatibility,
   pickMobilePreviewForCore,
   type MobilePluginGateResult,
-} from '@shm/resolver';
-import { composeCommands } from '@shm/docker';
+} from '@tpfwb/manager-resolver';
+import { composeCommands } from '@tpfwb/manager-docker';
 import {
   buildInstanceInstallArtifacts,
   evaluateHealth,
@@ -37,13 +37,13 @@ import {
   type MobilePreviewUpdatePlan,
   type UpdatePlan,
   type UpdateStepResult,
-} from '@shm/core';
+} from '@tpfwb/manager-core';
 import {
   LockStore,
   ManifestStore,
   instancePaths,
   writeFileAtomic,
-} from '@shm/instances';
+} from '@tpfwb/manager-instances';
 import {
   fetchAllFrontends,
   fetchAllMobilePreviews,
@@ -100,7 +100,7 @@ export async function instanceUpdate(deps: ActionDeps, instanceId: string, opts:
   const facts = await deps.resourceFacts([]);
   const plan = planUpdate({
     instanceId,
-    currentVersion: manifest.versions.selfhelp,
+    currentVersion: manifest.versions.tpfwb,
     channel,
     ...(opts.target ? { target: opts.target } : {}),
     coreReleases,
@@ -275,13 +275,13 @@ export async function instanceUpdate(deps: ActionDeps, instanceId: string, opts:
       // producers are stopped.
       enterMaintenance: async () => {
         await deps.runner.run(paths.dir, [
-          'exec', '-T', 'backend', 'php', 'bin/console', 'selfhelp:maintenance',
-          '--enable', `--message=Updating to ${plan.targetVersion}`, '--actor=sh-manager',
+          'exec', '-T', 'backend', 'php', 'bin/console', 'tpfwb:maintenance',
+          '--enable', `--message=Updating to ${plan.targetVersion}`, '--actor=tpfwb-manager',
         ]);
       },
       exitMaintenance: async () => {
         await deps.runner.run(paths.dir, [
-          'exec', '-T', 'backend', 'php', 'bin/console', 'selfhelp:maintenance', '--disable', '--actor=sh-manager',
+          'exec', '-T', 'backend', 'php', 'bin/console', 'tpfwb:maintenance', '--disable', '--actor=tpfwb-manager',
         ]);
       },
       stopServices: async (names) => {
@@ -320,7 +320,7 @@ export interface InstanceMobilePreviewUpdateResult {
 }
 
 /**
- * Update the optional `selfhelp-mobile-preview` image of an instance to a newer
+ * Update the optional `tpfwb-mobile-preview` image of an instance to a newer
  * compatible release, leaving the core/backend image and every volume untouched.
  *
  * The preview ships independently of the core (on the mobile repo's own tags),
@@ -360,7 +360,7 @@ export async function instanceMobilePreviewUpdate(
   const plan = planMobilePreviewUpdate({
     instanceId,
     currentMobilePreviewVersion,
-    coreVersion: manifest.versions.selfhelp,
+    coreVersion: manifest.versions.tpfwb,
     mobilePreviewReleases,
     channel,
     ...(opts.target ? { target: opts.target } : {}),
@@ -376,7 +376,7 @@ export async function instanceMobilePreviewUpdate(
         ...plan,
         status: 'blocked',
         reasons: [
-          `No selfhelp-mobile-preview release compatible with SelfHelp core ${manifest.versions.selfhelp} ` +
+          `No tpfwb-mobile-preview release compatible with TPF Workbench core ${manifest.versions.tpfwb} ` +
             `is published on the ${channel} channel yet; it installs automatically once one is available.`,
         ],
       },
@@ -415,7 +415,7 @@ export async function instanceMobilePreviewUpdate(
   // Core + frontend stay EXACTLY as installed (pinned from the lock); only the
   // preview release moves to the resolved target. The executor still runs a full
   // `up -d` after pulling the preview image so the backend rereads the rewritten
-  // SELFHELP_MOBILE_PREVIEW_VERSION env stamp.
+  // TPFWB_MOBILE_PREVIEW_VERSION env stamp.
   const { core, frontend } = releaseShapesFromLock(manifest, lock, 'mobile-preview-update');
   const mobilePreview = plan.mobilePreview;
 
@@ -472,7 +472,7 @@ export async function instanceMobilePreviewUpdate(
       await lockStore.write(artifacts.lock);
     },
     restorePluginState: async () => {
-      await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.selfhelp);
+      await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.tpfwb);
     },
     checkHealth: async () =>
       evaluateHealth(
@@ -551,7 +551,7 @@ export async function instanceFrontendUpdate(
     (r) =>
       r.channel === channel &&
       !r.blocked &&
-      semver.eq(semver.coerce(r.version) ?? '0.0.0', semver.coerce(manifest.versions.selfhelp) ?? '0.0.0'),
+      semver.eq(semver.coerce(r.version) ?? '0.0.0', semver.coerce(manifest.versions.tpfwb) ?? '0.0.0'),
   );
   if (coreRef) {
     currentCore = (await client.getCoreRelease(coreRef)).release;
@@ -560,7 +560,7 @@ export async function instanceFrontendUpdate(
   const plan = planFrontendUpdate({
     instanceId,
     currentFrontendVersion: manifest.versions.frontend,
-    coreVersion: manifest.versions.selfhelp,
+    coreVersion: manifest.versions.tpfwb,
     currentCore,
     currentCoreRequiredFrontendRange: lock.core.requiredFrontendRange,
     requireCoreFrontendRange: true,
@@ -639,7 +639,7 @@ export async function instanceFrontendUpdate(
     // CMS keeps its plugins (no-op when none are installed). The core version is
     // unchanged by a frontend update, so the snapshot key stays the same.
     restorePluginState: async () => {
-      await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.selfhelp);
+      await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.tpfwb);
     },
     checkHealth: async () =>
       evaluateHealth(
@@ -659,7 +659,7 @@ export async function instanceFrontendUpdate(
       // Recreate from the restored (previous) compose + .env so the backend
       // reverts to the previous frontend version stamp too, then re-mount plugins.
       await deps.runner.run(paths.dir, composeCommands.upDetached());
-      await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.selfhelp);
+      await restorePluginStateAfterRecreate(deps, instanceId, manifest.versions.tpfwb);
     },
     ...(opts.onStep ? { onStep: opts.onStep } : {}),
   });

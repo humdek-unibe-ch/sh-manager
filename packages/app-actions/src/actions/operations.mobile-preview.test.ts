@@ -15,7 +15,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { ActionDeps } from './shared.js';
-import type { ApprovedUpdate, PendingOperation, PhaseReporter } from '@shm/core';
+import type { ApprovedUpdate, PendingOperation, PhaseReporter } from '@tpfwb/manager-core';
 
 vi.mock('./update.js', () => ({
   instanceUpdate: vi.fn(),

@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { BackupManifest } from '@shm/schemas';
+import type { BackupManifest } from '@tpfwb/manager-schemas';
 import { buildBackupManifest, makeBackupId, nextBackupSeq, verifyBackupIntegrity } from './manifest.js';
 import { planRestore, validateBackupForRestore, type RestoreRequest } from './restore.js';
 import { planClone } from './clone.js';
 
 const baseManifest: BackupManifest = buildBackupManifest({
   instanceId: 'website1',
-  selfhelpVersion: '1.4.2',
+  tpfwbVersion: '1.4.2',
   migrationVersion: 'Version20260605081254',
   plugins: [{ id: 'survey-js', version: '1.3.0' }],
   origin: 'manual',
@@ -33,7 +33,7 @@ describe('backup manifest', () => {
     expect(baseManifest.origin).toBe('manual');
     const scheduled = buildBackupManifest({
       instanceId: 'website1',
-      selfhelpVersion: '1.4.2',
+      tpfwbVersion: '1.4.2',
       migrationVersion: 'V1',
       plugins: [],
       origin: 'scheduled',
@@ -45,7 +45,7 @@ describe('backup manifest', () => {
     expect(() =>
       buildBackupManifest({
         instanceId: 'website1',
-        selfhelpVersion: '1.4.2',
+        tpfwbVersion: '1.4.2',
         migrationVersion: 'V1',
         plugins: [],
         origin: undefined as unknown as 'manual',

@@ -2,7 +2,7 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`, manages the SelfHelp 0.x pre-release platform line)
+Applies to: `tpfwb-manager` (manager tool `0.1.6+`, manages the TPF Workbench 0.x pre-release platform line)
 Last verified: 2026-06-12
 Source of truth: `apps/cli/src/bin.ts`, `apps/web/src/server.ts`, `packages/auth/src`
 
@@ -10,7 +10,7 @@ Work through this **immediately after** a successful install, before you rely on
 the instance. It turns a freshly installed instance into a safely operated one:
 secrets stored, access locked down, backups scheduled, monitoring in place.
 
-`<root>` defaults to `/opt/selfhelp`; `website1` is the example instance id.
+`<root>` defaults to `/opt/tpfwb`; `website1` is the example instance id.
 
 ## 1. Secure the credentials
 
@@ -29,17 +29,17 @@ docker compose -f <root>/instances/website1/compose.yaml \
 - [ ] The per-instance manager token for CMS-requested updates is **generated
       at install** and stored in the instance's secrets env — nothing to set up.
       (Instances installed by a manager `< 0.1.6`: run
-      `sh-manager instance update <id>` or `sh-manager instance repair <id>`
+      `tpfwb-manager instance update <id>` or `tpfwb-manager instance repair <id>`
       once to backfill it.)
-- [ ] Confirm `SELFHELP_TRUSTED_KEYS` is unset (the manager defaults to the
+- [ ] Confirm `TPFWB_TRUSTED_KEYS` is unset (the manager defaults to the
       pinned official production key) or points at the official trusted-keys
       file so only signed releases are accepted.
 
 ## 2. Verify the install is healthy
 
 ```bash
-sh-manager instance list
-sh-manager instance health website1
+tpfwb-manager instance list
+tpfwb-manager instance health website1
 curl -fsS https://website1.example.ch/health   # public readiness probe via the BFF
 ```
 
@@ -57,8 +57,8 @@ for everyone else.
 ```bash
 # add operators with the narrowest role they need
 # (password generated + shown once when --password is omitted)
-sh-manager admin create --email teammate@example.ch --roles instance_operator
-sh-manager admin role grant teammate@example.ch instance_operator
+tpfwb-manager admin create --email teammate@example.ch --roles instance_operator
+tpfwb-manager admin role grant teammate@example.ch instance_operator
 ```
 
 - [ ] The management BFF is **not** internet-exposed (reach it via SSH tunnel).
@@ -71,29 +71,29 @@ sh-manager admin role grant teammate@example.ch instance_operator
 Updates back up automatically, but you still want regular, independent backups.
 
 ```bash
-sh-manager instance backup website1   # confirm a manual backup succeeds first
+tpfwb-manager instance backup website1   # confirm a manual backup succeeds first
 ```
 
 - [ ] Enable the built-in nightly schedule with GFS retention
       (see [scheduled backups](scheduled-backups.md)):
 
 ```bash
-sh-manager instance backup-schedule website1 --enable --time 02:00
+tpfwb-manager instance backup-schedule website1 --enable --time 02:00
 ```
 
 - [ ] The web console takes due backups while it runs. If the console is not
       up permanently, add the one-shot trigger (examples under `deploy/`):
 
 ```cron
-# /etc/cron.d/selfhelp-scheduled-backups — the command itself decides what is due
-*/15 * * * *  root  sh-manager server run-scheduled-backups >> /var/log/selfhelp-backup.log 2>&1
+# /etc/cron.d/tpfwb-scheduled-backups — the command itself decides what is due
+*/15 * * * *  root  tpfwb-manager server run-scheduled-backups >> /var/log/tpfwb-backup.log 2>&1
 ```
 
 - [ ] **Copy backups off the server** (another host / object storage). A backup
       that only lives on the same box does not survive a disk failure. Backups
       are plain directories under `<root>/instances/<id>/backups/`.
 - [ ] Check the projected disk footprint
-      (`sh-manager instance backup-schedule website1`) against the disk budget;
+      (`tpfwb-manager instance backup-schedule website1`) against the disk budget;
       tune the retention slots if needed.
 
 ## 5. Wire CMS-requested updates (optional but recommended)
@@ -108,7 +108,7 @@ the requested operations. Either of these works:
   container — no URL or token to configure):
 
 ```bash
-sh-manager instance process-operations website1
+tpfwb-manager instance process-operations website1
 ```
 
 - [ ] A drain loop is in place (resident GUI, or cron / systemd per instance —
@@ -119,7 +119,7 @@ sh-manager instance process-operations website1
 
 - [ ] Poll the public readiness probe and alert on non-200:
       `GET https://website1.example.ch/health`.
-- [ ] Run `sh-manager instance health website1` and `sh-manager doctor` on a
+- [ ] Run `tpfwb-manager instance health website1` and `tpfwb-manager doctor` on a
       timer (catches degraded components, low disk, port issues early).
 - [ ] Watch **disk usage** — backups, images, and logs grow over time (see
       [troubleshooting: out of disk space](troubleshooting.md#out-of-disk-space)).

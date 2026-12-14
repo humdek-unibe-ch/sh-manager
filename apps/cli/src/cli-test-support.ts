@@ -14,10 +14,10 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { TrustedKeysFile } from '@shm/schemas';
-import type { RecordingComposeRunner } from '@shm/docker';
-import type { Fetcher, FetchResponse } from '@shm/registry';
-import type { ActionDeps } from '@shm/app-actions';
+import type { TrustedKeysFile } from '@tpfwb/manager-schemas';
+import type { RecordingComposeRunner } from '@tpfwb/manager-docker';
+import type { Fetcher, FetchResponse } from '@tpfwb/manager-registry';
+import type { ActionDeps } from '@tpfwb/manager-app-actions';
 
 const examplesDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -67,8 +67,8 @@ export interface CliCtx {
 export async function buildActionDeps(ctx: CliCtx): Promise<ActionDeps> {
   const fetcher = new FixtureFetcher({
     'registry.json': await readExample('registry-index.json'),
-    'selfhelp-core-0.1.0.json': await readExample('core-release.json'),
-    'selfhelp-frontend-0.1.0.json': await readExample('frontend-release.json'),
+    'tpfwb-core-0.1.0.json': await readExample('core-release.json'),
+    'tpfwb-frontend-0.1.0.json': await readExample('frontend-release.json'),
   });
   const digest = `sha256:${'a'.repeat(64)}`;
   return {

@@ -28,7 +28,7 @@ export function publicUrlPreview(config: { mode: string; domain?: string; localP
 
 /** Filesystem path for an instance under the install root. */
 export function instanceDir(root: string, instanceId: string): string {
-  const cleanRoot = root.replace(/\/+$/, '') || '/opt/selfhelp';
+  const cleanRoot = root.replace(/\/+$/, '') || '/opt/tpfwb';
   return `${cleanRoot}/instances/${instanceId || 'instance'}`;
 }
 

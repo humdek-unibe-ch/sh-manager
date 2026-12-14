@@ -16,13 +16,13 @@
  *   in the background: HTTP routes return `202 { operationId }` immediately.
  *
  * Everything written here may end up on an operator's screen or in a support
- * bundle, so every log line / result / error passes through `@shm/support`
+ * bundle, so every log line / result / error passes through `@tpfwb/manager-support`
  * redaction before touching disk.
  */
 import { mkdir, readdir, readFile, rename, rm, writeFile, appendFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { redactObject, redactString } from '@shm/support';
+import { redactObject, redactString } from '@tpfwb/manager-support';
 
 export type OperationKind =
   | 'instance_create'

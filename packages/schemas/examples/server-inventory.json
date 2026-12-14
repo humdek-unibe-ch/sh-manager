@@ -1,22 +1,22 @@
 {
   "inventoryVersion": 1,
-  "serverId": "selfhelp-server-001",
+  "serverId": "tpfwb-server-001",
   "manager": {
-    "name": "SelfHelp Manager",
-    "repository": "sh-manager",
+    "name": "TPF Workbench Manager",
+    "repository": "tpfwb-manager",
     "version": "0.1.0"
   },
   "proxy": {
     "type": "traefik",
-    "network": "selfhelp_proxy",
-    "composePath": "/opt/selfhelp/proxy/compose.yaml"
+    "network": "tpfwb_proxy",
+    "composePath": "/opt/tpfwb/proxy/compose.yaml"
   },
   "instances": [
     {
       "instanceId": "website1",
       "domain": "website1.example.ch",
-      "path": "/opt/selfhelp/instances/website1",
-      "composeProject": "selfhelp_website1",
+      "path": "/opt/tpfwb/instances/website1",
+      "composeProject": "tpfwb_website1",
       "status": "active"
     }
   ]

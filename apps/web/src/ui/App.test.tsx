@@ -32,12 +32,12 @@ describe('App routing', () => {
 
   it('shows the login screen when the BFF reports 401 and operators exist', async () => {
     render(<App client={signedOutClient(true)} />);
-    expect(await screen.findByText('Sign in to SelfHelp Manager')).toBeInTheDocument();
+    expect(await screen.findByText('Sign in to TPF Workbench Manager')).toBeInTheDocument();
   });
 
   it('shows the first-run setup when the BFF reports 401 and NO operator exists yet', async () => {
     render(<App client={signedOutClient(false)} />);
-    expect(await screen.findByText('Welcome to SelfHelp Manager')).toBeInTheDocument();
+    expect(await screen.findByText('Welcome to TPF Workbench Manager')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
   });
 

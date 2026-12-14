@@ -81,7 +81,7 @@ describe('EnvDialog', () => {
 
     await screen.findByText('JWT_TOKEN_TTL');
     await user.click(screen.getByRole('button', { name: /Add variable/i }));
-    await user.type(screen.getByLabelText('Name'), 'SELFHELP_INSTANCE_ID');
+    await user.type(screen.getByLabelText('Name'), 'TPFWB_INSTANCE_ID');
     await user.type(screen.getByLabelText('Value'), 'evil');
 
     expect(await screen.findByText(/managed by the manager/i)).toBeInTheDocument();

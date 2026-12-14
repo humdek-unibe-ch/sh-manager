@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
-import type { InstanceLock, InstanceManifest, SupportBundleMeta } from '@shm/schemas';
+import type { InstanceLock, InstanceManifest, SupportBundleMeta } from '@tpfwb/manager-schemas';
 import { findResidualSecrets, redactEnv, redactObject, redactString } from './redact.js';
 
 export interface SupportBundleInput {

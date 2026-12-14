@@ -8,7 +8,7 @@
  *
  * Local Docker testing mode never requires public DNS — only a localPort.
  */
-import type { InstanceMode } from '@shm/schemas';
+import type { InstanceMode } from '@tpfwb/manager-schemas';
 
 // RFC-1123-ish: 1..253 chars, dot-separated labels of 1..63 chars, no leading/
 // trailing hyphen, at least two labels (a public domain needs a TLD).

@@ -10,7 +10,7 @@ import { randomBytes } from 'node:crypto';
 import type { Command } from 'commander';
 import { formatTable } from '../output.js';
 import { adminBootstrapToken, adminCreate, adminDisable, adminList, adminRoleGrant, fileOperatorStore, parseRoles } from '../admin.js';
-import type { ManagerRole } from '@shm/auth';
+import type { ManagerRole } from '@tpfwb/manager-auth';
 import type { CliContext } from './context.js';
 
 export function registerAdmin(program: Command, ctx: CliContext): void {
@@ -23,10 +23,10 @@ export function registerAdmin(program: Command, ctx: CliContext): void {
     .requiredOption('--email <email>', 'operator email')
     .requiredOption('--roles <roles>', 'comma-separated roles: server_owner,instance_operator,read_only')
     .option('--name <name>', 'display name')
-    .option('--password <password>', 'operator password (or env SELFHELP_MANAGER_ADMIN_PASSWORD; a strong one is generated + shown once if omitted)')
+    .option('--password <password>', 'operator password (or env TPFWB_MANAGER_ADMIN_PASSWORD; a strong one is generated + shown once if omitted)')
     .action(async (opts) => {
       try {
-        const provided = (opts.password as string | undefined) ?? process.env.SELFHELP_MANAGER_ADMIN_PASSWORD;
+        const provided = (opts.password as string | undefined) ?? process.env.TPFWB_MANAGER_ADMIN_PASSWORD;
         // Same convention as `instance install --admin-password`: omitted =
         // generate a strong one and print it exactly once (never stored in clear).
         const generated = provided === undefined || provided === '' ? randomBytes(18).toString('base64url') : undefined;
@@ -44,7 +44,7 @@ export function registerAdmin(program: Command, ctx: CliContext): void {
         if (generated) {
           console.log(`Generated password (shown once, store it now): ${generated}`);
         }
-        console.log('Sign in at the manager web UI (sh-manager web) with this email + password.');
+        console.log('Sign in at the manager web UI (tpfwb-manager web) with this email + password.');
       } catch (err) {
         fail(err);
       }

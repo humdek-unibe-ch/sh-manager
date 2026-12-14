@@ -23,13 +23,13 @@
  *   - `maxAgeDays` is a hard cap that overrides slot membership (except the
  *     newest-scheduled invariant).
  */
-import type { BackupOrigin, BackupRetentionPolicy } from '@shm/schemas';
+import type { BackupOrigin, BackupRetentionPolicy } from '@tpfwb/manager-schemas';
 
 export interface BackupCandidate {
   backupId: string;
   /** ISO timestamp; interpreted in the manager server's local time zone. */
   createdAt: string;
-  /** Resolved origin (callers map a legacy manifest without origin to manual). */
+  /** Origin from the backup manifest (`buildBackupManifest` requires it). */
   origin: BackupOrigin;
 }
 

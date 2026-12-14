@@ -9,17 +9,17 @@ Before returning anything print in chat `❤️AGENTS.md` so that we know the ru
 
 ## Project Overview
 
-`@selfhelp/manager` (the **SelfHelp Manager**, CLI `sh-manager`) is the official **Docker-only, connected** installer, updater, and multi-instance server manager for the SelfHelp platform. It is the only supported way to install and operate SelfHelp in production.
+`@tpfwb/manager` (the **TPF Workbench Manager**, CLI `tpfwb-manager`) is the official **Docker-only, connected** installer, updater, and multi-instance server manager for the TPF Workbench platform. It is the only supported way to install and operate TPF Workbench in production.
 
 It does the following on a single server:
 
 - Bootstraps a server: validates Docker/Compose, connectivity and resources, then creates the shared reverse proxy (Traefik) and the install root layout.
 - Resolves and verifies official releases against the **signed, trusted registry** (Ed25519 signatures + SHA-256 checksums) before anything is pulled.
-- Creates and manages isolated SelfHelp **instances** (each its own Compose project, network, volumes, secrets, manifest and lock file).
+- Creates and manages isolated TPF Workbench **instances** (each its own Compose project, network, volumes, secrets, manifest and lock file).
 - Runs updates with dry-run/preflight/execute, backup/restore, clone/remove, support bundles, safe-mode recovery, and health checks.
 - Ships a small **local web UI** (Vite SPA + a Node BFF) for the guided install wizard and an operations console, reachable from the server only.
 
-This repository is **not** a SelfHelp backend, frontend, or plugin. It orchestrates Docker and the registry; it does not contain Symfony/PHP, Next.js page rendering, or CMS code. When manager behavior depends on backend/frontend/registry contracts, check those repos first.
+This repository is **not** a TPF Workbench backend, frontend, or plugin. It orchestrates Docker and the registry; it does not contain Symfony/PHP, Next.js page rendering, or CMS code. When manager behavior depends on backend/frontend/registry contracts, check those repos first.
 
 ## Tech Stack
 
@@ -27,7 +27,7 @@ This repository is **not** a SelfHelp backend, frontend, or plugin. It orchestra
 - npm **workspaces** monorepo: `packages/*` (domain libraries) + `apps/*` (CLI + web UI).
 - `commander` for the CLI; `yaml` for Compose/manifest IO; `tweetnacl` for Ed25519 verification; `ajv` + `ajv-formats` for JSON Schema validation; `semver` for compatibility/resolver logic.
 - Docker Engine + Compose v2 are runtime dependencies of the *managed server*, never of the unit test suite.
-- Web UI (in `apps/web`): **Vite SPA + Node BFF**, aligned with `sh-selfhelp_frontend`'s component stack so the two are maintained the same way:
+- Web UI (in `apps/web`): **Vite SPA + Node BFF**, aligned with `tpfwb-frontend`'s component stack so the two are maintained the same way:
   - React 19, `@mantine/core` / `@mantine/hooks` / `@mantine/notifications` (Mantine 9).
   - Tailwind CSS 4 via `@tailwindcss/postcss` + the shared `tailwind-preset-mantine` integration.
   - `@tanstack/react-query` for BFF/API calls.
@@ -37,17 +37,17 @@ This repository is **not** a SelfHelp backend, frontend, or plugin. It orchestra
 
 ## Repository Structure
 
-- `packages/schemas` — JSON Schemas + TS types for the registry, manifests, lock files, server inventory; `@shm/schemas`.
-- `packages/registry` — registry fetch, canonical payload hashing, checksum + Ed25519 signature verification, trusted-keys handling; `@shm/registry`.
-- `packages/resolver` — version/compatibility resolution, channel selection, advisory filtering, `requiresManager` gating; `@shm/resolver`.
-- `packages/docker` — Compose file/env generation, Docker invocation, and the safety guard that forbids dangerous flags; `@shm/docker`.
-- `packages/traefik` — shared reverse-proxy configuration; `@shm/traefik`.
-- `packages/instances` — instance manifest/lock atomic writes, server inventory, instance directory layout; `@shm/instances`.
-- `packages/core` — orchestration that composes the other packages (install/update/lifecycle); `@shm/core`.
-- `packages/backup` — backup/restore + integrity; `@shm/backup`.
-- `packages/support` — support-bundle generation + secret redaction; `@shm/support`.
-- `packages/auth` — operator auth: local accounts (email + password), roles, sessions, CSRF, password hashing; `@shm/auth`. Auth is local-only (remote access via SSH tunnel); there is no campus/OIDC/SSO login.
-- `apps/cli` — the `sh-manager` CLI (`server`, `instance`, `admin`, `doctor`, …); entry `apps/cli/src/bin.ts`.
+- `packages/schemas` — JSON Schemas + TS types for the registry, manifests, lock files, server inventory; `@tpfwb/manager-schemas`.
+- `packages/registry` — registry fetch, canonical payload hashing, checksum + Ed25519 signature verification, trusted-keys handling; `@tpfwb/manager-registry`.
+- `packages/resolver` — version/compatibility resolution, channel selection, advisory filtering, `requiresManager` gating; `@tpfwb/manager-resolver`.
+- `packages/docker` — Compose file/env generation, Docker invocation, and the safety guard that forbids dangerous flags; `@tpfwb/manager-docker`.
+- `packages/traefik` — shared reverse-proxy configuration; `@tpfwb/manager-traefik`.
+- `packages/instances` — instance manifest/lock atomic writes, server inventory, instance directory layout; `@tpfwb/manager-instances`.
+- `packages/core` — orchestration that composes the other packages (install/update/lifecycle); `@tpfwb/manager-core`.
+- `packages/backup` — backup/restore + integrity; `@tpfwb/manager-backup`.
+- `packages/support` — support-bundle generation + secret redaction; `@tpfwb/manager-support`.
+- `packages/auth` — operator auth: local accounts (email + password), roles, sessions, CSRF, password hashing; `@tpfwb/manager-auth`. Auth is local-only (remote access via SSH tunnel); there is no campus/OIDC/SSO login.
+- `apps/cli` — the `tpfwb-manager` CLI (`server`, `instance`, `admin`, `doctor`, …); entry `apps/cli/src/bin.ts`.
 - `apps/web` — the local web UI:
   - `apps/web/src/server.ts` + `apps/web/src/bin.ts` — the **BFF** (serves the SPA from `dist-web/` and exposes `/api/*`).
   - `apps/web/src/wizard.ts` + `apps/web/src/actions.ts` — server-authoritative wizard state machine + install/health actions (single source of truth for steps + validation).
@@ -59,7 +59,7 @@ This repository is **not** a SelfHelp backend, frontend, or plugin. It orchestra
 
 ## Documentation Rules
 
-These rules apply to every documentation change in active SelfHelp2 repositories. Copy this section unchanged across repository `AGENTS.md` files so agents get the same documentation contract without following a central link.
+These rules apply to every documentation change in active TPF Workbench repositories. Copy this section unchanged across repository `AGENTS.md` files so agents get the same documentation contract without following a central link.
 
 - Organize documentation by audience and purpose, not by implementation history: `docs/developer/` for technical architecture/workflow docs, `docs/user/` for non-technical feature/admin/operator guides, `docs/reference/` for exact contracts/tables/schemas/API details, `docs/cookbook/` for task recipes, `docs/operations/` for install/deploy/publish/runbooks, and `docs/archive/` for historical notes.
 - Every docs root should have `docs/README.md` as the navigation entrypoint. Tiny repos may keep documentation in the root `README.md` until they need more than one doc. Preserve canonical exceptions such as backend `docs/plugins/` when moving files would break important links; add indexes/status notes first, migrate only after references are updated.
@@ -80,6 +80,7 @@ These rules apply to every documentation change in active SelfHelp2 repositories
 
 - Keep the **instance-scoped** architecture: each instance is fully isolated (own Compose project, network, volumes, secrets, manifest, lock). Shared resources are limited to the single Traefik proxy and the install root layout.
 - Keep controllers/commands thin. Domain behavior lives in `packages/*`; `apps/cli` and `apps/web` are adapters that parse input, call package functions, and format output.
+- **Package layers (workspace rule 9.5):** `@tpfwb/manager-schemas` imports no other `@shm` package; the base packages (`docker`, `instances`, `registry`, `resolver`, `backup`, `support`, `traefik`, `auth`) import only `@tpfwb/manager-schemas`; `@tpfwb/manager-core` builds on the base packages and must not import `@tpfwb/manager-app-actions` or `apps/`; `@tpfwb/manager-app-actions` builds on core and the base packages; no package imports `apps/` (including `@tpfwb/manager-cli` / `@tpfwb/manager-web`). The SPA (`apps/web/src/ui/**`, except `ui/test/**` and test files) imports `@tpfwb/manager-*` only as `import type` and calls `fetch` only in `apps/web/src/ui/lib/api-client.ts`. The `tpfwb/manager-layers/*` blocks in `eslint.config.mjs` enforce this; there is no exception list: fix the break, do not disable the rule.
 - The **server is authoritative** for wizard state and validation (`apps/web/src/wizard.ts`). The web UI mirrors server state; it must not re-implement step order or validation rules client-side.
 - Reuse existing packages before adding new ones. Do not create a parallel implementation of registry verification, the Docker guard, instance IO, or auth.
 - File writes that matter (manifest, lock, inventory) must be **atomic** (temp file + rename) and must not corrupt existing instance data on failure.
@@ -101,7 +102,7 @@ These rules apply to every documentation change in active SelfHelp2 repositories
 - 2-space indentation, semicolons, single quotes (match existing `apps/`/`packages/` files).
 - `strict` TypeScript with `noUncheckedIndexedAccess`, `noUnusedLocals/Parameters`, `noImplicitOverride`. No `any` escape hatches; type the boundary.
 - Prefer pure, deterministic functions in `packages/*`. Inject side-effecting boundaries (`fetch`, `exec`, clock, fs) so they are testable without real Docker/registry/network.
-- Use `I…`/`T…` names where neighbouring code does; keep wire/field names aligned with `@shm/schemas` and the registry/manifest schemas.
+- Use `I…`/`T…` names where neighbouring code does; keep wire/field names aligned with `@tpfwb/manager-schemas` and the registry/manifest schemas.
 - Add the SPDX header to every new source file in the existing format.
 - Keep patches small and focused; do not modernize or refactor unrelated areas opportunistically.
 
@@ -122,6 +123,7 @@ Linting and the project quality gate are **mandatory whenever code changes**. ES
   - No `any` propagation through the type system (`no-unsafe-*`), relaxed only at the documented Commander CLI / test boundaries in `eslint.config.mjs`.
   - No unchecked stringification (`restrict-template-expressions`, `no-base-to-string`): numbers/booleans are allowed in templates, but objects/`any`/nullish must be stringified deliberately.
   - Consistent, side-effect-free type imports (`consistent-type-imports`) and no duplicate imports.
+  - Package and SPA layer boundaries (rule 9.5, see Architecture Rules), `tpfwb/manager-layers/*` in `eslint.config.mjs`. Never add an exception list or weaken those blocks to go green.
   - `react-hooks/rules-of-hooks` for the React web UI (`apps/web/**`) — never call hooks conditionally or in loops. `exhaustive-deps` is intentionally off (changing dependency arrays alters effect timing) and `eslint-plugin-react-hooks` is scoped to `apps/web` only, never the Node/CLI packages.
   - SPDX headers must be preserved on every source file.
 - A small set of preset rules are **intentionally turned off** in `eslint.config.mjs` because they are not type-safety rules and enforcing them would force behavior changes or pure churn — each carries an inline reason. Do not re-enable them without revisiting that reasoning: `require-await` (dropping `async` changes throw→reject semantics + breaks the uniform async-dep shape), `no-empty-function` (intentional no-ops/EPIPE swallow/stubs), `no-confusing-void-expression` (React `() => handler()` shorthand), `no-unnecessary-condition` (would delete deliberate runtime/SECURITY guards at untyped registry/Docker/JSON boundaries, e.g. `verifyReleaseSignature`), `no-non-null-assertion` (reviewed invariants; the escape hatch we actually ban is `any`), and `prefer-nullish-coalescing` (the code uses `||`/`a ? a : b` for *falsy* fallbacks where `??` would change behavior). Non-shipped code (tests/e2e/scripts) additionally relaxes a few pedantic type-style rules.
@@ -136,12 +138,12 @@ Linting and the project quality gate are **mandatory whenever code changes**. ES
 - Main commands: `npm test` (Vitest, run mode), `npm run test:watch`, `npm run test:coverage`.
 - Web UI tests render through a Mantine-aware wrapper (`apps/web/src/ui/test/render.tsx`) so components have `MantineProvider` + `QueryClientProvider`; `.tsx` tests use the `jsdom` environment (matched in `vitest.config.ts`).
 - Do **not** require a real Docker daemon, real registry, or any external service for normal unit tests. Mock those boundaries (injected `fetch`/`exec`/fs, fixtures, the in-memory wizard fake client).
-- Static analysis: `npm run typecheck` (root + `@shm/web`) and `npm run lint` MUST pass before finishing.
+- Static analysis: `npm run typecheck` (root + `@tpfwb/manager-web`) and `npm run lint` MUST pass before finishing.
 - Schema/signature fixtures: `npm run validate:schemas`; regenerate signed fixtures only via `npm run fixtures:sign`.
 
-### Canonical Testing Rules (all SelfHelp repos)
+### Canonical Testing Rules (all TPF Workbench repos)
 
-These are the canonical SelfHelp testing policy, shared verbatim across the backend, frontend, shared package, mobile app, and every plugin repo. They describe the target conventions; tooling is introduced progressively. A rule applies as soon as the tooling it references exists in this repo.
+These are the canonical TPF Workbench testing policy, shared verbatim across the backend, frontend, shared package, mobile app, and every plugin repo. They describe the target conventions; tooling is introduced progressively. A rule applies as soon as the tooling it references exists in this repo.
 
 1. Every new feature ships with at least one automated test at the appropriate layer (unit / integration / contract / E2E).
 2. Every bug fix ships with a regression test that fails before the fix and passes after.
@@ -149,7 +151,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 4. Every new CMS style, action type, scheduled-job type, plugin event subscriber, or plugin realtime topic ships with an integration test for registration → use → cleanup.
 5. Every new business workflow extends a golden-workflow test in `tests/Golden/` (backend) and, where a UI is involved, `e2e/golden/` (frontend / mobile).
 6. Before writing or changing a test, perform a short **test impact analysis**: which workflow can break, which services/controllers/screens/plugin contracts are touched, which existing tests should fail, which new regression test is needed. Tests existing only to inflate coverage are rejected.
-7. Tests do not depend on developer credentials. Use the seeded `qa.admin/editor/user/guest@selfhelp.test` personas.
+7. Tests do not depend on developer credentials. Use the seeded `qa.admin/editor/user/guest@tpfwb.test` personas.
 8. QA fixtures use the production permission model. Seed test users through the same `Lookup userStatus/userTypes`, `Group`, `Role`, and `rel_groups_users` entities that production `src/Command/CreateAdminUserCommand.php` uses. Special permissions go through normal admin/domain services, never raw SQL.
 9. All test data writes use the `qa.` / `qa-` / `qa_` prefix. Tests never create/update/delete non-QA business records. Read-only access to system baselines (languages, permissions, styles, lookups, plugin metadata, role/group/page-type) is allowed.
 10. Tests self-clean (DAMA transaction rollback or an explicit `afterEach`). Integration/golden tests pass the `QaCleanupVerifier` (or the per-repo equivalent).
@@ -167,7 +169,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 22. Tests assert **meaningful behaviour**, not just status codes. At minimum: status + envelope shape + key returned fields + one public side effect.
 23. **Do not change production logic to make tests pass.** If a test reveals a production issue, fix the production code and explain in the PR. If the test expectation is wrong, fix the test.
 24. **Smallest runnable proof**: after every 1–3 file changes, run `test:changed` (or the single new test file). Do not extend a slice while its current state is red for an unknown reason.
-25. **Contract tests for FE/mobile/plugin-consumed responses**: every API response field consumed by frontend, mobile, or plugin code must exist in a JSON Schema under `config/schemas/api/v1/` plus a TypeScript type in `@selfhelp/shared`. Schema drift fails CI. Consumers must not depend on undocumented response fields.
+25. **Contract tests for FE/mobile/plugin-consumed responses**: every API response field consumed by frontend, mobile, or plugin code must exist in a JSON Schema under `config/schemas/api/v1/` plus a TypeScript type in `@tpfwb/shared`. Schema drift fails CI. Consumers must not depend on undocumented response fields.
 26. **Negative-permission tests are mandatory** for every permission-sensitive endpoint: allowed user → success; lower-privileged user → 403; unauthenticated user → 401; cross-scope/group user → 403 or 404 per the established access rule.
 27. **Security regression tests** are required for any change to authentication, authorization, CSRF, JWT issuance/refresh/revocation, logout/session invalidation, plugin trust level or capabilities, or ACL cache invalidation. Security tests assert failure behaviour, not only success.
 28. **API backward compatibility**: do not remove or rename a response field without (a) a schema version bump, (b) a shared TS type update, (c) frontend/mobile/plugin adaptation in the same PR, and (d) a changelog entry.
@@ -180,7 +182,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 
 ### Manager-specific testing additions
 
-- The manager has no Symfony/DB/Mercure layer, so rules that name backend fixtures/personas, JWT, ACL, Mercure, or QA database seeding apply only to the SelfHelp repos those tools live in. The manager honors the **spirit**: deterministic, isolated, no real outbound, behaviour-named tests, regression test per bug, focused test per feature.
+- The manager has no Symfony/DB/Mercure layer, so rules that name backend fixtures/personas, JWT, ACL, Mercure, or QA database seeding apply only to the TPF Workbench repos those tools live in. The manager honors the **spirit**: deterministic, isolated, no real outbound, behaviour-named tests, regression test per bug, focused test per feature.
 - Critical packages must have unit tests for their security-relevant logic: registry signature/checksum/canonical-payload validation, resolver compatibility/advisory/`requiresManager` behaviour, the Docker guard (forbidden flags), instance manifest/lock atomic writes, update dry-run/preflight/execute paths, backup/support redaction + integrity, and auth session/password/local-operator logic.
 - Web UI tests cover at least: the login flow, install-wizard rendering + validation gating, console/status rendering, and API error handling — all against the in-memory fake client or injected `fetch`, never a real BFF.
 - "No real outbound / no external services" (rules 14, 30) is enforced for the manager by always injecting `fetch`/`exec`/fs and using fixtures; a test that would shell out to Docker or hit the network is a violation.
@@ -188,18 +190,18 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 ## Release Rules
 
 - **A version bump is ONE atomic change that updates EVERY version location — never bump one place and leave the others.** When you change the manager version you MUST update ALL of, to the identical value, in the same change: root `package.json` `version`, the root `version` in `package-lock.json`, `MANAGER_VERSION` in `packages/schemas/src/version.ts`, and `CHANGELOG.md`; and the release `v<version>` git tag must equal them. `npm run version:check` (release workflow) fails the build when the tag, `package.json`, and `MANAGER_VERSION` disagree — a partial bump ships an image that self-reports a stale version (the historical `v1.6.2` image that still reported `1.6.1`).
-- The manager tool uses its own stable semver tracked in `package.json` and `CHANGELOG.md` (currently `1.x`); tags are `v*` and drive the release workflow. It is independent of the SelfHelp platform version it installs (currently `0.x` pre-release).
+- The manager tool uses its own stable semver tracked in `package.json` and `CHANGELOG.md` (currently `1.x`); tags are `v*` and drive the release workflow. It is independent of the TPF Workbench platform version it installs (currently `0.x` pre-release).
 - A release MUST pass the quality gate (`npm run check`: typecheck + lint + test + schema/signature validation) and the license report.
 - Released images are built + pushed to GHCR with an SPDX **SBOM**, a Trivy scan (advisory), and **cosign** signing when a signing key is configured. Do not remove the SBOM/scan/signing steps.
 - Keep the **signed release / trusted registry** model intact: never weaken or bypass registry signature/checksum verification, and never add an untrusted key to the trusted-keys set without an explicit governance reason.
 
 ## Security Rules
 
-- **Docker socket access belongs to the manager process only.** Never mount the Docker socket into a *runtime* SelfHelp container, and never generate Compose that does so.
+- **Docker socket access belongs to the manager process only.** Never mount the Docker socket into a *runtime* TPF Workbench container, and never generate Compose that does so.
 - **Never** emit or run `docker compose down -v` or any command that can delete instance volumes/data. The Docker guard exists to block dangerous flags — extend it, do not route around it.
 - Secrets (DB passwords, app keys, admin password, JWT/Mercure secrets, signing keys) are generated and written to **restricted files** on the server and shown once by the install process. They are never printed to logs, the web UI, support bundles, or docs. Redact defensively.
 - The web BFF binds to localhost / private access by default. Remote use is via SSH tunnel. Do not add a default public bind.
-- Operator auth (`@shm/auth`): keep password hashing, session handling, CSRF tokens for state-changing requests, and the first-run bootstrap-token flow intact. Auth is local-only (no campus/OIDC/SSO); remote access is via SSH tunnel. Security-sensitive changes need a regression test that asserts the failure path.
+- Operator auth (`@tpfwb/manager-auth`): keep password hashing, session handling, CSRF tokens for state-changing requests, and the first-run bootstrap-token flow intact. Auth is local-only (no campus/OIDC/SSO); remote access is via SSH tunnel. Security-sensitive changes need a regression test that asserts the failure path.
 - Verify before you trust: every release/manifest is checked for checksum + Ed25519 signature against trusted keys before install. Honor advisories and `requiresManager` gating from the resolver.
 - Never trust browser-provided instance scope; derive it server-side.
 
@@ -211,7 +213,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 ## Build / Dev Commands
 
 - `npm install` — install workspace dependencies.
-- `npm run typecheck` — strict TS for root packages/CLI scripts **and** `@shm/web`.
+- `npm run typecheck` — strict TS for root packages/CLI scripts **and** `@tpfwb/manager-web`.
 - `npm run lint` — ESLint (flat config) across the repo.
 - `npm test` / `npm run test:watch` / `npm run test:coverage` — Vitest.
 - `npm run validate:schemas` — JSON Schema + signed-fixture validation.
@@ -220,13 +222,13 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 - `npm run build` — build packages/CLI (`tsc` + `tsc-alias`) and the web SPA (`vite build` → `apps/web/dist-web/`).
 - `npm run check` — the CI gate: typecheck + lint + test + validate:schemas.
 - `npm run cli -- <args>` — run the CLI from source (e.g. `npm run cli -- doctor`).
-- `npm -w @shm/web run dev` — run the web UI (Vite dev server + BFF proxy).
+- `npm -w @tpfwb/manager-web run dev` — run the web UI (Vite dev server + BFF proxy).
 - `docker compose up -d` — run the manager image locally (never use `-v` on down).
 
 ## Common Tasks
 
 - **Add a CLI command**: add the command under `apps/cli` wiring to a `packages/*` function, keep the command thin, add a unit test for the package logic, and document it in `docs/` + `README.md`.
-- **Add/extend a registry or manifest field**: update `@shm/schemas` (schema + TS type) first, then the consumers (`registry`/`resolver`/`instances`), add fixtures + tests, and update `docs/release-publishing.md`.
+- **Add/extend a registry or manifest field**: update `@tpfwb/manager-schemas` (schema + TS type) first, then the consumers (`registry`/`resolver`/`instances`), add fixtures + tests, and update `docs/release-publishing.md`.
 - **Add a web UI screen/step**: build it from Mantine components, drive it from server state (extend `wizard.ts`/`actions.ts` if needed), wire data via react-query, render through the Mantine test wrapper, and add a web UI test.
 - **Touch verification/guard/auth**: add a security regression test asserting the failure path, and update the relevant `docs/operator/*` runbook.
 

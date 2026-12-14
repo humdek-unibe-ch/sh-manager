@@ -3,7 +3,7 @@
 /**
  * Mobile-preview-only update dialog: dry-run first, execute second.
  *
- * The optional `selfhelp-mobile-preview` container ships independently of the
+ * The optional `tpfwb-mobile-preview` container ships independently of the
  * core (on the mobile repo's own tags), so an instance already on the latest
  * core can still have a newer preview. This is the lightweight path: the dry-run
  * resolves the newest compatible preview AND runs the dual-axis plugin↔preview
@@ -16,7 +16,7 @@
 import { useState } from 'react';
 import { Code, Divider, Group, List, Modal, Stack, Text } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
-import type { MobilePreviewUpdatePlan } from '@shm/core';
+import type { MobilePreviewUpdatePlan } from '@tpfwb/manager-core';
 import { Alert, Button, Checkbox, StatusBadge, type BadgeTone } from '../../components';
 import { ApiError, type ApiClient } from '../../lib/api-client';
 import type { MobilePreviewUpdateInstanceRequest } from '../../lib/types';

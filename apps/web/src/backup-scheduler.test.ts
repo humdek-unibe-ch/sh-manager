@@ -16,7 +16,7 @@ import type { InstanceSummary, ManagerInstanceActions } from './instances.js';
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-bsched-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-bsched-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });

@@ -4,7 +4,7 @@
  * Manager operator administration (CLI-facing).
  *
  * Thin, store-backed actions for managing local operators. Each action loads
- * the {@link OperatorTable}, applies a pure mutation from `@shm/auth`, and
+ * the {@link OperatorTable}, applies a pure mutation from `@tpfwb/manager-auth`, and
  * persists it atomically. The store is injected so these are unit-testable
  * without touching disk.
  */
@@ -19,9 +19,9 @@ import {
   type ManagerOperator,
   type ManagerRole,
   type OperatorStore,
-} from '@shm/auth';
+} from '@tpfwb/manager-auth';
 
-/** Canonical on-disk location of the operator registry for a SelfHelp root. */
+/** Canonical on-disk location of the operator registry for a TPF Workbench root. */
 export function operatorStorePath(root: string): string {
   return path.join(root, 'manager', 'operators.json');
 }

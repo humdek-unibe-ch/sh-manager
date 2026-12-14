@@ -4,7 +4,7 @@
  * Mantine theme for the manager web UI.
  *
  * Kept intentionally close to the Mantine defaults (the same baseline the
- * SelfHelp frontend builds on) so the two UIs feel consistent and are
+ * TPF Workbench frontend builds on) so the two UIs feel consistent and are
  * maintained the same way. Tweak tokens here rather than adding custom CSS.
  */
 import { createTheme } from '@mantine/core';

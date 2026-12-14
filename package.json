@@ -1,8 +1,8 @@
 {
-  "name": "@selfhelp/manager",
-  "version": "1.9.0",
+  "name": "@tpfwb/manager",
+  "version": "0.1.0",
   "private": true,
-  "description": "SelfHelp Manager: the official Docker-only connected installer, updater, and multi-instance server manager for SelfHelp.",
+  "description": "TPF Workbench Manager: the official Docker-only connected installer, updater, and multi-instance server manager for TPF Workbench.",
   "license": "MPL-2.0",
   "type": "module",
   "engines": {
@@ -13,10 +13,10 @@
     "apps/*"
   ],
   "bin": {
-    "sh-manager": "apps/cli/src/bin.ts"
+    "tpfwb-manager": "apps/cli/src/bin.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit && npm -w @shm/web run typecheck",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm -w @tpfwb/manager-web run typecheck",
     "typecheck:e2e": "tsc -p e2e/tsconfig.json --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -32,7 +32,7 @@
     "license:report": "tsx scripts/license-report.mts",
     "headers:check": "tsx scripts/check-spdx-headers.mts",
     "cli": "tsx apps/cli/src/bin.ts",
-    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-dist-assets.mjs && npm -w @shm/web run build",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-dist-assets.mjs && npm -w @tpfwb/manager-web run build",
     "check": "npm run typecheck && npm run lint -- --max-warnings=0 && npm run test && npm run validate:schemas && npm run headers:check"
   },
   "dependencies": {

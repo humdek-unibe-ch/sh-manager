@@ -9,7 +9,7 @@ import type {
   SchedulerRelease,
   SecurityAdvisory,
   WorkerRelease,
-} from '@shm/schemas';
+} from '@tpfwb/manager-schemas';
 import { isBlockedByAdvisory } from './advisories.js';
 import { coerceVersion, satisfiesLoose } from './semver-util.js';
 
@@ -59,8 +59,8 @@ export function resolveCoreTarget(input: CoreTargetInput): CoreTargetResult {
         selected: null,
         status: 'blocked',
         reasons: blockedByAdvisory
-          ? [`SelfHelp ${target} is blocked by a security advisory.`]
-          : [`SelfHelp ${target} is not available on the ${channel} channel.`],
+          ? [`TPF Workbench ${target} is blocked by a security advisory.`]
+          : [`TPF Workbench ${target} is not available on the ${channel} channel.`],
       };
     }
     if (!canDirectUpgrade(currentVersion, exact)) {
@@ -86,7 +86,7 @@ export function resolveCoreTarget(input: CoreTargetInput): CoreTargetResult {
   });
 
   if (newer.length === 0) {
-    return { selected: null, status: 'up_to_date', reasons: [`SelfHelp ${currentVersion} is up to date.`] };
+    return { selected: null, status: 'up_to_date', reasons: [`TPF Workbench ${currentVersion} is up to date.`] };
   }
 
   const directlyUpgradable = newer.find((r) => canDirectUpgrade(currentVersion, r));
@@ -95,7 +95,7 @@ export function resolveCoreTarget(input: CoreTargetInput): CoreTargetResult {
       selected: null,
       status: 'blocked',
       reasons: [
-        `A newer SelfHelp version exists but cannot be reached directly from ${currentVersion}; upgrade to an intermediate version first.`,
+        `A newer TPF Workbench version exists but cannot be reached directly from ${currentVersion}; upgrade to an intermediate version first.`,
       ],
     };
   }
@@ -209,9 +209,9 @@ export function resolveFrontendUpdate(input: FrontendUpdateInput): FrontendUpdat
       selected: null,
       status: 'blocked',
       reasons: [
-        `Cannot verify frontend compatibility: the running SelfHelp core ${coreVersion} is no longer in the ` +
+        `Cannot verify frontend compatibility: the running TPF Workbench core ${coreVersion} is no longer in the ` +
           `registry and its required frontend range was not recorded for this instance. Update the core first ` +
-          `(sh-manager instance update), then retry the frontend update.`,
+          `(tpfwb-manager instance update), then retry the frontend update.`,
       ],
     };
   }
@@ -269,9 +269,9 @@ export function resolveFrontendUpdate(input: FrontendUpdateInput): FrontendUpdat
         status: 'blocked',
         reasons: [
           forbiddenByCore
-            ? `Frontend ${exact.version} is not accepted by the running SelfHelp core ${coreVersion} ` +
+            ? `Frontend ${exact.version} is not accepted by the running TPF Workbench core ${coreVersion} ` +
               `(required frontend range "${requiredFrontendRange}"). Update the core first, then retry the frontend update.`
-            : `Frontend ${target} is not compatible with SelfHelp core ${coreVersion}.`,
+            : `Frontend ${target} is not compatible with TPF Workbench core ${coreVersion}.`,
         ],
       };
     }
@@ -327,7 +327,7 @@ export function pickWorkerForCore(core: CoreRelease, workers: WorkerRelease[]): 
 }
 
 /**
- * Picks the newest `selfhelp-mobile-preview` release compatible with the chosen
+ * Picks the newest `tpfwb-mobile-preview` release compatible with the chosen
  * core release. The preview is OPTIONAL and core-coupled (it talks to the
  * private backend), so it resolves exactly like scheduler/worker. Returns null
  * when no compatible preview exists — install/update simply omits the service.
@@ -407,7 +407,7 @@ export function resolveMobilePreviewUpdate(input: MobilePreviewUpdateInput): Mob
       return {
         selected: null,
         status: 'blocked',
-        reasons: [`Mobile preview ${target} is not compatible with SelfHelp core ${coreVersion}.`],
+        reasons: [`Mobile preview ${target} is not compatible with TPF Workbench core ${coreVersion}.`],
       };
     }
     return { selected: exact, status: 'ok', reasons: [] };
@@ -477,7 +477,7 @@ export interface MobilePluginGateResult {
 export type PreflightLikeStatus = 'ok' | 'warning' | 'blocked';
 
 /**
- * Evaluate every installed plugin against a resolved `selfhelp-mobile-preview`
+ * Evaluate every installed plugin against a resolved `tpfwb-mobile-preview`
  * release. This powers the manager's "will this preview render my plugins?"
  * preflight (the dual-axis model the operator asked for):
  *

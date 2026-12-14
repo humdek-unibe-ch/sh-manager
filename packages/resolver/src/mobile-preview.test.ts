@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import type { CoreRelease, MobilePreviewRelease } from '@shm/schemas';
+import type { CoreRelease, MobilePreviewRelease } from '@tpfwb/manager-schemas';
 import {
   evaluateMobilePluginCompatibility,
   pickMobilePreviewForCore,
@@ -11,8 +11,8 @@ import {
 
 function core(version: string): CoreRelease {
   return {
-    kind: 'selfhelp-core-release',
-    id: 'selfhelp-core',
+    kind: 'tpfwb-core-release',
+    id: 'tpfwb-core',
     version,
     channel: 'stable',
     releasedAt: '2026-06-23T10:00:00Z',
@@ -40,11 +40,11 @@ function preview(
   } = {},
 ): MobilePreviewRelease {
   return {
-    kind: 'selfhelp-mobile-preview-release',
-    id: `selfhelp-mobile-preview-${version}`,
+    kind: 'tpfwb-mobile-preview-release',
+    id: `tpfwb-mobile-preview-${version}`,
     version,
     channel: opts.channel ?? 'stable',
-    image: `ghcr.io/humdek-unibe-ch/selfhelp-mobile-preview:${version}`,
+    image: `ghcr.io/humdek-unibe-ch/tpfwb-mobile-preview:${version}`,
     digest: `sha256:${'a'.repeat(64)}`,
     backendCompatibility: { requiredCoreRange: opts.requiredCoreRange ?? '>=0.1.0 <0.2.0' },
     mobileRendererVersion: opts.rendererVersion ?? '0.1.0',
@@ -93,7 +93,7 @@ describe('resolveMobilePreviewUpdate (preview-only update)', () => {
   it('blocks a target the running core cannot satisfy', () => {
     const r = resolveMobilePreviewUpdate({ currentMobilePreviewVersion: '0.1.0', coreVersion: '0.1.19', available, target: '0.2.0' });
     expect(r.status).toBe('blocked');
-    expect(r.reasons[0]).toMatch(/not compatible with SelfHelp core/);
+    expect(r.reasons[0]).toMatch(/not compatible with TPF Workbench core/);
   });
 
   it('blocks a downgrade', () => {
@@ -105,13 +105,13 @@ describe('resolveMobilePreviewUpdate (preview-only update)', () => {
 
 describe('evaluateMobilePluginCompatibility (dual-axis plugin gate)', () => {
   const bundledSurvey = [
-    { id: 'sh2-shp-survey-js', version: '0.2.23', mobilePackage: '@humdek/sh2-shp-survey-js-mobile', mobilePackageVersion: '0.2.23' },
+    { id: 'tpfwb-pl-survey_js', version: '0.2.23', mobilePackage: '@tpfwb/pl-survey_js-mobile', mobilePackageVersion: '0.2.23' },
   ];
   const img = preview('0.2.0', { rendererVersion: '0.1.0', bundled: bundledSurvey });
 
   it('marks a bundled, compatible plugin as native (status ok)', () => {
     const installed: InstalledPluginForMobileGate[] = [
-      { id: 'sh2-shp-survey-js', version: '0.2.23', mobileCompatibility: '>=0.1.0 <0.2.0' },
+      { id: 'tpfwb-pl-survey_js', version: '0.2.23', mobileCompatibility: '>=0.1.0 <0.2.0' },
     ];
     const r = evaluateMobilePluginCompatibility(img, installed);
     expect(r.status).toBe('ok');
@@ -120,7 +120,7 @@ describe('evaluateMobilePluginCompatibility (dual-axis plugin gate)', () => {
 
   it('blocks a plugin whose required renderer the image does not satisfy', () => {
     const installed: InstalledPluginForMobileGate[] = [
-      { id: 'sh2-shp-survey-js', version: '0.2.23', mobileCompatibility: '>=0.2.0 <0.3.0' },
+      { id: 'tpfwb-pl-survey_js', version: '0.2.23', mobileCompatibility: '>=0.2.0 <0.3.0' },
     ];
     const r = evaluateMobilePluginCompatibility(img, installed);
     expect(r.status).toBe('blocked');
@@ -130,7 +130,7 @@ describe('evaluateMobilePluginCompatibility (dual-axis plugin gate)', () => {
   it('blocks a plugin whose React Native range the image does not satisfy', () => {
     const installed: InstalledPluginForMobileGate[] = [
       {
-        id: 'sh2-shp-survey-js',
+        id: 'tpfwb-pl-survey_js',
         version: '0.2.23',
         mobileCompatibility: '>=0.1.0 <0.2.0',
         reactNativeCompatibility: '^0.84.0',
@@ -144,7 +144,7 @@ describe('evaluateMobilePluginCompatibility (dual-axis plugin gate)', () => {
   it('blocks a plugin whose Expo SDK range the image does not satisfy', () => {
     const installed: InstalledPluginForMobileGate[] = [
       {
-        id: 'sh2-shp-survey-js',
+        id: 'tpfwb-pl-survey_js',
         version: '0.2.23',
         mobileCompatibility: '>=0.1.0 <0.2.0',
         expoSdkCompatibility: '^56.0.0',
@@ -164,7 +164,7 @@ describe('evaluateMobilePluginCompatibility (dual-axis plugin gate)', () => {
     const previewMissingRuntime = { mobileRendererVersion: '0.1.0', bundledPlugins: [] };
     const installed: InstalledPluginForMobileGate[] = [
       {
-        id: 'sh2-shp-survey-js',
+        id: 'tpfwb-pl-survey_js',
         version: '0.2.23',
         mobileCompatibility: '>=0.1.0 <0.2.0',
         reactNativeCompatibility: '^0.83.0',
@@ -181,7 +181,7 @@ describe('evaluateMobilePluginCompatibility (dual-axis plugin gate)', () => {
     // fixed publish paths always emit), a bundled compatible plugin is native.
     const installed: InstalledPluginForMobileGate[] = [
       {
-        id: 'sh2-shp-survey-js',
+        id: 'tpfwb-pl-survey_js',
         version: '0.2.23',
         mobileCompatibility: '>=0.1.0 <0.2.0',
         reactNativeCompatibility: '^0.83.0',
@@ -204,7 +204,7 @@ describe('evaluateMobilePluginCompatibility (dual-axis plugin gate)', () => {
 
   it('warns on bundled-version drift but still renders native', () => {
     const installed: InstalledPluginForMobileGate[] = [
-      { id: 'sh2-shp-survey-js', version: '0.2.20', mobileCompatibility: '>=0.1.0 <0.2.0' },
+      { id: 'tpfwb-pl-survey_js', version: '0.2.20', mobileCompatibility: '>=0.1.0 <0.2.0' },
     ];
     const r = evaluateMobilePluginCompatibility(img, installed);
     expect(r.status).toBe('warning');
@@ -222,7 +222,7 @@ describe('evaluateMobilePluginCompatibility (dual-axis plugin gate)', () => {
   it('blocked wins over warning when both are present', () => {
     const installed: InstalledPluginForMobileGate[] = [
       { id: 'acme-foreign-plugin', version: '1.0.0', mobileCompatibility: '>=0.1.0 <0.2.0' }, // not bundled -> warn
-      { id: 'sh2-shp-survey-js', version: '0.2.23', mobileCompatibility: '>=0.2.0 <0.3.0' }, // incompatible -> block
+      { id: 'tpfwb-pl-survey_js', version: '0.2.23', mobileCompatibility: '>=0.2.0 <0.3.0' }, // incompatible -> block
     ];
     const r = evaluateMobilePluginCompatibility(img, installed);
     expect(r.status).toBe('blocked');

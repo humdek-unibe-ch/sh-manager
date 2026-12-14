@@ -19,7 +19,7 @@
  * resulting inventory mutation, and refuses unsafe requests by returning errors.
  * The CLI action executes the plan.
  */
-import type { InstanceStatus, ServerInventory } from '@shm/schemas';
+import type { InstanceStatus, ServerInventory } from '@tpfwb/manager-schemas';
 import { instancePaths } from './paths.js';
 
 export type RemoveMode = 'disable' | 'remove_containers_keep_data' | 'full_delete';
@@ -94,7 +94,7 @@ function emptyPlan(req: RemoveRequest, composeProject: string, errors: string[])
 export function planRemove(req: RemoveRequest, inventory: ServerInventory, root: string): RemovePlan {
   const entry = inventory.instances.find((i) => i.instanceId === req.instanceId);
   if (!entry) {
-    return emptyPlan(req, `selfhelp_${req.instanceId}`, [
+    return emptyPlan(req, `tpfwb_${req.instanceId}`, [
       `Instance "${req.instanceId}" is not in the server inventory; refusing to remove unknown Docker resources.`,
     ]);
   }

@@ -2,7 +2,7 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`; `instance plugin-recover` needs `1.5.8+`)
+Applies to: `tpfwb-manager` (manager tool `0.1.6+`; `instance plugin-recover` needs `1.5.8+`)
 Last verified: 2026-06-16
 Source of truth: `apps/cli/src/bin.ts`, `apps/cli/src/actions.ts`, `packages/core/src`
 
@@ -13,10 +13,10 @@ with core bundles only so you can get back in and fix it.
 
 ```bash
 # boot the instance with plugins disabled
-sh-manager instance safe-mode enable website1
+tpfwb-manager instance safe-mode enable website1
 
 # return to normal once the instance is healthy again
-sh-manager instance safe-mode disable website1
+tpfwb-manager instance safe-mode disable website1
 ```
 
 Safe-mode is instance-scoped and reversible. It does not delete anything — it
@@ -26,10 +26,10 @@ flips the instance into a plugins-off boot so a bad plugin cannot keep it down.
 
 ```bash
 # host-level resource preflight (disk, memory, CPU, ports, Docker/Compose)
-sh-manager doctor
+tpfwb-manager doctor
 
 # instance health (backend + frontend probes)
-sh-manager instance health website1
+tpfwb-manager instance health website1
 ```
 
 For a deeper, shareable snapshot, collect a [support bundle](support-bundle.md).
@@ -41,7 +41,7 @@ If `instance list` shows an instance as `broken` (or commands fail with
 missing or unreadable while other state still exists:
 
 ```bash
-sh-manager instance repair website1
+tpfwb-manager instance repair website1
 ```
 
 Repair reconstructs the manifest from the **newest backup snapshot**, or — when
@@ -60,7 +60,7 @@ registration still names it — so the Symfony kernel cannot boot, and `bin/cons
 itself fatals (you cannot fix it with a normal console command).
 
 ```bash
-sh-manager instance plugin-recover website1
+tpfwb-manager instance plugin-recover website1
 ```
 
 What it does:
@@ -70,16 +70,16 @@ What it does:
 2. **Restarts** the backend (now boots, plugins off — the crash loop stops).
 3. **Finalizes the parked uninstall** (`run-operation` removes the plugin row and
    regenerates the bundle registration) and **reconciles** it from the database
-   (`selfhelp:plugin:repair`).
+   (`tpfwb:plugin:repair`).
 4. **Leaves safe mode and probes a real boot.** If it boots cleanly, recovery is
    complete (plugins on). If it still fatals, safe mode is **re-enabled** so the
    instance stays UP, and you are told to re-trigger the uninstall from the CMS
    admin (reachable now) and run the command again, or restore a backup.
 
 Use `--keep-safe-mode` to stop after the repair (inspect before re-enabling
-plugins). When fully fixed, `sh-manager instance safe-mode disable website1`.
+plugins). When fully fixed, `tpfwb-manager instance safe-mode disable website1`.
 
-> Prevention: since `1.5.8` `sh-manager self-update` refuses to run while an
+> Prevention: since `1.5.8` `tpfwb-manager self-update` refuses to run while an
 > instance operation (install/update/backup/**plugin drain**) is in progress, so
 > an update can no longer interrupt a plugin uninstall. Let operations finish, or
 > override with `self-update --force` only when the operation journal is stale.
@@ -93,7 +93,7 @@ plugins). When fully fixed, `sh-manager instance safe-mode disable website1`.
    run `instance repair`; collect a support bundle if you need help.
 3. **Roll back a bad update**: failed updates roll back automatically. If a change
    you applied manually broke things, restore the pre-change backup:
-   `sh-manager instance restore <id> <backupId> --apply` (see
+   `tpfwb-manager instance restore <id> <backupId> --apply` (see
    [backup & restore](backup-restore.md)).
 4. **Recover the containers**: if only the containers are gone but data is intact,
    reinstall/clone with the pinned versions from the instance lock file.

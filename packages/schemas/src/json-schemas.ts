@@ -15,7 +15,7 @@ const semverField: JsonSchema = { type: 'string', minLength: 1 };
 const sha256Field: JsonSchema = { type: 'string', minLength: 1 };
 
 export const serverInventorySchema: JsonSchema = {
-  $id: 'selfhelp/server-inventory.schema.json',
+  $id: 'tpfwb/server-inventory.schema.json',
   type: 'object',
   required: ['inventoryVersion', 'serverId', 'manager', 'proxy', 'instances'],
   properties: {
@@ -59,7 +59,7 @@ export const serverInventorySchema: JsonSchema = {
 };
 
 export const instanceManifestSchema: JsonSchema = {
-  $id: 'selfhelp/instance-manifest.schema.json',
+  $id: 'tpfwb/instance-manifest.schema.json',
   type: 'object',
   required: [
     'manifestVersion',
@@ -94,9 +94,9 @@ export const instanceManifestSchema: JsonSchema = {
     },
     versions: {
       type: 'object',
-      required: ['selfhelp', 'backend', 'frontend', 'scheduler', 'worker', 'pluginApi'],
+      required: ['tpfwb', 'backend', 'frontend', 'scheduler', 'worker', 'pluginApi'],
       properties: {
-        selfhelp: semverField,
+        tpfwb: semverField,
         backend: semverField,
         frontend: semverField,
         scheduler: semverField,
@@ -167,7 +167,7 @@ export const instanceManifestSchema: JsonSchema = {
 };
 
 export const instanceLockSchema: JsonSchema = {
-  $id: 'selfhelp/instance-lock.schema.json',
+  $id: 'tpfwb/instance-lock.schema.json',
   type: 'object',
   required: ['lockfileVersion', 'generatedAt', 'registry', 'core', 'services', 'plugins'],
   properties: {
@@ -262,7 +262,7 @@ const signatureBlockSchema: JsonSchema = {
 };
 
 export const registryIndexSchema: JsonSchema = {
-  $id: 'selfhelp/registry-index.schema.json',
+  $id: 'tpfwb/registry-index.schema.json',
   type: 'object',
   required: [
     'schemaVersion',
@@ -320,7 +320,7 @@ export const registryIndexSchema: JsonSchema = {
 };
 
 export const coreReleaseSchema: JsonSchema = {
-  $id: 'selfhelp/core-release.schema.json',
+  $id: 'tpfwb/core-release.schema.json',
   type: 'object',
   required: [
     'kind',
@@ -337,7 +337,7 @@ export const coreReleaseSchema: JsonSchema = {
     'security',
   ],
   properties: {
-    kind: { const: 'selfhelp-core-release' },
+    kind: { const: 'tpfwb-core-release' },
     id: { type: 'string' },
     version: semverField,
     channel: { enum: ['stable', 'beta', 'nightly', 'test'] },
@@ -381,11 +381,11 @@ export const coreReleaseSchema: JsonSchema = {
 };
 
 export const frontendReleaseSchema: JsonSchema = {
-  $id: 'selfhelp/frontend-release.schema.json',
+  $id: 'tpfwb/frontend-release.schema.json',
   type: 'object',
   required: ['kind', 'id', 'version', 'channel', 'image', 'digest', 'backendCompatibility', 'security'],
   properties: {
-    kind: { const: 'selfhelp-frontend-release' },
+    kind: { const: 'tpfwb-frontend-release' },
     id: { type: 'string' },
     version: semverField,
     channel: { enum: ['stable', 'beta', 'nightly', 'test'] },
@@ -406,7 +406,7 @@ export const frontendReleaseSchema: JsonSchema = {
 };
 
 const serviceReleaseSchema = (kind: string): JsonSchema => ({
-  $id: `selfhelp/${kind}.schema.json`,
+  $id: `tpfwb/${kind}.schema.json`,
   type: 'object',
   required: ['kind', 'id', 'version', 'channel', 'image', 'digest', 'backendCompatibility', 'security'],
   properties: {
@@ -430,8 +430,8 @@ const serviceReleaseSchema = (kind: string): JsonSchema => ({
   },
 });
 
-export const schedulerReleaseSchema: JsonSchema = serviceReleaseSchema('selfhelp-scheduler-release');
-export const workerReleaseSchema: JsonSchema = serviceReleaseSchema('selfhelp-worker-release');
+export const schedulerReleaseSchema: JsonSchema = serviceReleaseSchema('tpfwb-scheduler-release');
+export const workerReleaseSchema: JsonSchema = serviceReleaseSchema('tpfwb-worker-release');
 
 /**
  * Mobile-preview release: the core-coupled service shape PLUS the mobile
@@ -439,7 +439,7 @@ export const workerReleaseSchema: JsonSchema = serviceReleaseSchema('selfhelp-wo
  * compatible (unknown optional fields tolerated), like every schema here.
  */
 export const mobilePreviewReleaseSchema: JsonSchema = {
-  $id: 'selfhelp/selfhelp-mobile-preview-release.schema.json',
+  $id: 'tpfwb/tpfwb-mobile-preview-release.schema.json',
   type: 'object',
   required: [
     'kind',
@@ -454,7 +454,7 @@ export const mobilePreviewReleaseSchema: JsonSchema = {
     'security',
   ],
   properties: {
-    kind: { const: 'selfhelp-mobile-preview-release' },
+    kind: { const: 'tpfwb-mobile-preview-release' },
     id: { type: 'string' },
     version: semverField,
     channel: { enum: ['stable', 'beta', 'nightly', 'test'] },
@@ -498,11 +498,11 @@ export const mobilePreviewReleaseSchema: JsonSchema = {
  * `compatibility.mobile`. Forward compatible like every schema here.
  */
 export const pluginReleaseSchema: JsonSchema = {
-  $id: 'selfhelp/plugin-release.schema.json',
+  $id: 'tpfwb/plugin-release.schema.json',
   type: 'object',
   required: ['kind', 'id', 'version', 'channel', 'official', 'compatibility', 'artifacts', 'security'],
   properties: {
-    kind: { const: 'selfhelp-plugin-release' },
+    kind: { const: 'tpfwb-plugin-release' },
     id: { type: 'string' },
     version: semverField,
     channel: { enum: ['stable', 'beta', 'nightly', 'test'] },
@@ -536,7 +536,7 @@ export const pluginReleaseSchema: JsonSchema = {
 };
 
 export const advisoryFeedSchema: JsonSchema = {
-  $id: 'selfhelp/advisory-feed.schema.json',
+  $id: 'tpfwb/advisory-feed.schema.json',
   type: 'object',
   required: ['schemaVersion', 'advisories'],
   properties: {
@@ -561,7 +561,7 @@ export const advisoryFeedSchema: JsonSchema = {
 };
 
 export const updatePreflightSchema: JsonSchema = {
-  $id: 'selfhelp/update-preflight.schema.json',
+  $id: 'tpfwb/update-preflight.schema.json',
   type: 'object',
   required: [
     'preflightVersion',
@@ -614,7 +614,7 @@ export const updatePreflightSchema: JsonSchema = {
 };
 
 export const backupManifestSchema: JsonSchema = {
-  $id: 'selfhelp/backup-manifest.schema.json',
+  $id: 'tpfwb/backup-manifest.schema.json',
   type: 'object',
   required: [
     'backupManifestVersion',
@@ -623,7 +623,7 @@ export const backupManifestSchema: JsonSchema = {
     'createdAt',
     'mode',
     'origin',
-    'selfhelpVersion',
+    'tpfwbVersion',
     'migrationVersion',
     'plugins',
     'includedAreas',
@@ -636,7 +636,7 @@ export const backupManifestSchema: JsonSchema = {
     createdAt: { type: 'string' },
     mode: { enum: ['maintenance', 'online'] },
     origin: { enum: ['manual', 'scheduled', 'pre_update', 'pre_restore'] },
-    selfhelpVersion: semverField,
+    tpfwbVersion: semverField,
     migrationVersion: { type: 'string', minLength: 1 },
     plugins: { type: 'array' },
     includedAreas: { type: 'array', items: { type: 'string' } },
@@ -656,7 +656,7 @@ export const backupManifestSchema: JsonSchema = {
 };
 
 export const trustedKeysSchema: JsonSchema = {
-  $id: 'selfhelp/trusted-keys.schema.json',
+  $id: 'tpfwb/trusted-keys.schema.json',
   type: 'object',
   required: ['schemaVersion', 'keys'],
   properties: {

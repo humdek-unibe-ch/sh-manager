@@ -57,7 +57,7 @@ describe('isProblemLogLine (errors-only log filter)', () => {
     const clean = [
       '[2026-06-16T08:40:21.066Z] --- backup ---',
       '[2026-06-16T08:40:21.066Z] pull: done',
-      '[2026-06-16T08:40:21.066Z] Backup backup-1 written to /opt/selfhelp/...',
+      '[2026-06-16T08:40:21.066Z] Backup backup-1 written to /opt/tpfwb/...',
       '[2026-06-16T08:40:21.066Z] plan: create new isolated instance "sss"',
       '[2026-06-16T08:40:21.066Z] health: done — healthy',
     ];

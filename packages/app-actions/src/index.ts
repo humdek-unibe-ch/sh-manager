@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * `@shm/app-actions` — the shared application-service layer used by BOTH apps
+ * `@tpfwb/manager-app-actions` — the shared application-service layer used by BOTH apps
  * (`apps/cli` and `apps/web`). It is the orchestration tier that sits on top of
- * the pure domain packages (`@shm/core`, `@shm/docker`, `@shm/instances`,
- * `@shm/backup`, `@shm/registry`, `@shm/support`): server bootstrap, instance
+ * the pure domain packages (`@tpfwb/manager-core`, `@tpfwb/manager-docker`, `@tpfwb/manager-instances`,
+ * `@tpfwb/manager-backup`, `@tpfwb/manager-registry`, `@tpfwb/manager-support`): server bootstrap, instance
  * install/update/backup/restore/lifecycle, operation draining and the
  * diagnostic/recovery actions, plus the real side-effecting `ActionDeps`
  * wiring, the self-update flow and the Docker/HTTP backend clients.

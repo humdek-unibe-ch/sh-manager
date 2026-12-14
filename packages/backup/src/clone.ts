@@ -5,7 +5,7 @@
  * preserves application content + versions but never shares secrets, volumes,
  * Docker project, domain, or route with the source.
  */
-import type { InstanceLock } from '@shm/schemas';
+import type { InstanceLock } from '@tpfwb/manager-schemas';
 
 export interface CloneRequest {
   sourceInstanceId: string;

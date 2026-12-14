@@ -1,16 +1,16 @@
-# SelfHelp Manager (`sh-manager`)
+# TPF Workbench Manager (`tpfwb-manager`)
 
 The official **Docker-only, connected** installer, updater, and multi-instance
-server manager for [SelfHelp](https://github.com/humdek-unibe-ch). `sh-manager`
+server manager for [TPF Workbench](https://github.com/humdek-unibe-ch). `tpfwb-manager`
 is the **only** component that is allowed to talk to Docker. The Symfony CMS
 never controls Docker directly.
 
-> Status: MVP. Tracking issue: humdek-unibe-ch/sh-manager#1.
+> Status: MVP. Tracking issue: humdek-unibe-ch/tpfwb-manager#1.
 
 ## What it does
 
 - Bootstraps a server: one shared Traefik reverse proxy + a server inventory.
-- Installs isolated SelfHelp instances from the **one official registry**
+- Installs isolated TPF Workbench instances from the **one official registry**
   (signed, ready-built core/frontend/scheduler/worker images — no building on
   the server).
 - Resolves compatible versions (core ⇄ frontend ⇄ plugins ⇄ plugin API),
@@ -21,8 +21,8 @@ never controls Docker directly.
   (backup-first, rollback-on-failure), backups — manual and **scheduled nightly
   with GFS retention** — restores, clones, and redacted support bundles.
 
-It ships **two interfaces over the same logic**: the `sh-manager` **CLI** (the
-canonical interface) and a localhost **web UI** (`sh-manager-web`) — one
+It ships **two interfaces over the same logic**: the `tpfwb-manager` **CLI** (the
+canonical interface) and a localhost **web UI** (`tpfwb-manager-web`) — one
 operations console with operator login and a guided, full-page wizard for
 creating instances (the first run also sets up the server itself).
 
@@ -37,15 +37,15 @@ Install the **wrapper script** once as a real command on your `PATH`
 (`/usr/local/bin/shm`). The wrapper bakes in the Docker socket + state mounts
 **and** the GUI port publishing, and it adds the lifecycle verbs
 (`up`/`down`/`update`/`reinstall`/`web`); anything else is passed straight to the
-`sh-manager` CLI. `--state-root` bakes `/opt/selfhelp` into the script so it works
+`tpfwb-manager` CLI. `--state-root` bakes `/opt/tpfwb` into the script so it works
 from any directory and **survives new SSH sessions** (unlike a shell `alias`).
 
 ```bash
-docker pull ghcr.io/humdek-unibe-ch/sh-manager:latest
+docker pull ghcr.io/humdek-unibe-ch/tpfwb-manager:latest
 
-mkdir -p /opt/selfhelp
-docker run --rm ghcr.io/humdek-unibe-ch/sh-manager:latest \
-  wrapper --shell bash --state-root /opt/selfhelp | sudo tee /usr/local/bin/shm >/dev/null
+mkdir -p /opt/tpfwb
+docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest \
+  wrapper --shell bash --state-root /opt/tpfwb | sudo tee /usr/local/bin/shm >/dev/null
 sudo chmod +x /usr/local/bin/shm
 shm --version                       # `shm` is now a permanent command, every shell
 
@@ -65,7 +65,7 @@ registries.) Full guide: [docs/operator/install.md](docs/operator/install.md).
 > *symlink* the script onto `PATH`: without `--state-root` it would look for
 > state next to the symlink — always generate it with `--state-root`.)
 >
-> If you instead point `shm` at a bare `docker run … sh-manager` (CLI only), the
+> If you instead point `shm` at a bare `docker run … tpfwb-manager` (CLI only), the
 > lifecycle verbs do **not** exist — `shm up` / `shm down` / `shm reinstall`
 > fail with `unknown command`, and `shm web` will **not** publish the GUI port
 > (so an SSH tunnel can't reach it). Use the wrapper above for the GUI, or
@@ -73,14 +73,14 @@ registries.) Full guide: [docs/operator/install.md](docs/operator/install.md).
 
 ### Windows machine (testing)
 
-Same image. Pick a state folder (e.g. `D:\selfhelp`), let the image generate
+Same image. Pick a state folder (e.g. `D:\tpfwb`), let the image generate
 its wrapper script into it, and use that for everything — the manager
 discovers Docker Desktop's engine-side paths automatically (no VM paths, no
 Git Bash path mangling):
 
 ```powershell
-mkdir D:\selfhelp; cd D:\selfhelp
-docker run --rm ghcr.io/humdek-unibe-ch/sh-manager:latest wrapper --shell powershell > shm.ps1
+mkdir D:\tpfwb; cd D:\tpfwb
+docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell powershell > shm.ps1
 .\shm.ps1 server init --server-id win-test --mode local
 .\shm.ps1 instance install --id demo1 --mode local --port 8080 --provision --admin-email admin@example.test
 .\shm.ps1 web   # GUI at http://127.0.0.1:8765
@@ -100,8 +100,8 @@ npm run cli -- --help
 ## Manager lifecycle (the GUI container)
 
 These verbs are provided by the generated **wrapper script** (`shm.sh` /
-`shm.ps1`) — they manage the single long-running `sh-manager-web` GUI container.
-They are **not** `sh-manager` CLI subcommands, so they only work through the
+`shm.ps1`) — they manage the single long-running `tpfwb-manager-web` GUI container.
+They are **not** `tpfwb-manager` CLI subcommands, so they only work through the
 installed `shm` wrapper command. All state lives in the mounted state
 folder, so the manager container itself is **disposable**: removing and
 reinstalling it never touches instances, and a fresh manager reconnects to every
@@ -118,7 +118,7 @@ shm web          # run the GUI in the foreground (Ctrl-C stops it)
 (`shm` is the wrapper command you installed to `/usr/local/bin/shm`; on Windows
 use `.\shm.ps1 <verb>`.) **`shm reinstall` is the clean rebuild**: it removes the
 old GUI container, pulls the latest published image, and starts a fresh
-`sh-manager-web` on it — so the GUI is rebuilt with the latest manager release
+`tpfwb-manager-web` on it — so the GUI is rebuilt with the latest manager release
 while every instance and all state survive untouched. After an
 `update`/`reinstall`, hard-refresh the browser **once** so it drops the old SPA
 shell; from then on the new GUI version shows without a refresh.
@@ -128,7 +128,7 @@ shell; from then on the new GUI version shows without a refresh.
 > [From source](#from-source-development)), where `self-update` does
 > `git pull --ff-only && npm ci && npm run build` and you restart `shm web`.
 
-Everything else is a normal `sh-manager` CLI subcommand (run through the wrapper
+Everything else is a normal `tpfwb-manager` CLI subcommand (run through the wrapper
 or the image directly). The lifecycle-relevant ones:
 
 ```bash
@@ -139,12 +139,12 @@ shm server start                # (re)start the shared Traefik proxy (production
 shm server logs [--tail 200]    # recent reverse-proxy (Traefik) logs — redacted; diagnose 404 / TLS
 shm instance remove <id> --mode disable   # "down" ONE instance (stop containers, keep all data)
 shm instance enable <id>                   # "up" that instance again
-shm server purge --confirm "purge selfhelp"   # DANGER: delete everything
+shm server purge --confirm "purge tpfwb"   # DANGER: delete everything
 ```
 
 `self-update` checks the official GitHub releases and applies the update for
 your runtime: on the Docker image it pulls the new tags and **restarts the
-`sh-manager-web` GUI container** on the new image (same port, mounts, and
+`tpfwb-manager-web` GUI container** on the new image (same port, mounts, and
 arguments); on a source checkout it runs `git pull --ff-only && npm ci &&
 npm run build`. Long-running `process-operations` loops must be restarted
 after an update.
@@ -158,7 +158,7 @@ bootstrap or a host that booted before Docker). See
 `server purge` is the full tear-down: it removes **every instance**
 (containers, volumes, data, secrets), the shared Traefik proxy, and all server
 state — backups are kept unless `--delete-backups` is passed. It requires the
-literal confirmation `--confirm "purge selfhelp"`. Release notes:
+literal confirmation `--confirm "purge tpfwb"`. Release notes:
 [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Documentation
@@ -187,12 +187,12 @@ Full documentation lives in [`docs/`](docs/README.md):
 - Production is **Docker-only and connected**. The server never runs
   `npm build`, `composer install`, or any compilation; it pulls **signed**
   artifacts.
-- Exactly **one** official registry (`sh2-plugin-registry`).
-- `sh-manager` owns Docker access; the CMS does not.
+- Exactly **one** official registry (`tpfwb-registry`).
+- `tpfwb-manager` owns Docker access; the CMS does not.
 - CMS update management is **instance-scoped**; the backend never trusts a
   browser-provided `instanceId`; cross-instance attempts are denied and logged.
 - **No runtime container mounts the Docker socket** (only the shared Traefik
-  proxy does, read-only). Enforced by `@shm/docker` guards.
+  proxy does, read-only). Enforced by `@tpfwb/manager-docker` guards.
 - `docker compose down -v` and MySQL-volume deletion are blocked: DB, uploads,
   plugin artifacts, secrets, backups, and logs **survive updates**.
 
@@ -203,19 +203,19 @@ Docker / network / filesystem side effects live behind injected boundaries.
 
 | Package | Responsibility |
 | --- | --- |
-| `@shm/schemas` | Types, JSON Schemas, schema-version gating, validators |
-| `@shm/registry` | Canonical JSON, Ed25519 signatures, SHA-256 checksums, registry client |
-| `@shm/resolver` | Semver + advisory + core/frontend/plugin compatibility resolution |
-| `@shm/docker` | Per-instance compose generation, `.env` (BFF invariant), safety guards, runner |
-| `@shm/traefik` | The single shared reverse proxy |
-| `@shm/instances` | Paths, atomic writes, inventory/manifest/lock stores, drift, README |
-| `@shm/core` | Instance-scope guard, preflight, health, update plan/execute, bootstrap/install, post-up provisioning |
-| `@shm/backup` | Backup manifest + integrity, restore/clone planning |
-| `@shm/support` | Secret redaction + support bundle assembly |
-| `@shm/auth` | Local operator authentication (email + password), roles, sessions, CSRF |
-| `@shm/app-actions` | Shared application-service layer used by both apps (bootstrap, instance install/update/backup/restore/lifecycle, operation draining, recovery, `ActionDeps` wiring, self-update, backend clients) |
-| `apps/cli` | `sh-manager` command-line entrypoint (`commands/*` registrars over `@shm/app-actions`) |
-| `apps/web` | `sh-manager-web` localhost web UI: Vite React SPA + Node BFF (`http/*` + `routes/*`) |
+| `@tpfwb/manager-schemas` | Types, JSON Schemas, schema-version gating, validators |
+| `@tpfwb/manager-registry` | Canonical JSON, Ed25519 signatures, SHA-256 checksums, registry client |
+| `@tpfwb/manager-resolver` | Semver + advisory + core/frontend/plugin compatibility resolution |
+| `@tpfwb/manager-docker` | Per-instance compose generation, `.env` (BFF invariant), safety guards, runner |
+| `@tpfwb/manager-traefik` | The single shared reverse proxy |
+| `@tpfwb/manager-instances` | Paths, atomic writes, inventory/manifest/lock stores, drift, README |
+| `@tpfwb/manager-core` | Instance-scope guard, preflight, health, update plan/execute, bootstrap/install, post-up provisioning |
+| `@tpfwb/manager-backup` | Backup manifest + integrity, restore/clone planning |
+| `@tpfwb/manager-support` | Secret redaction + support bundle assembly |
+| `@tpfwb/manager-auth` | Local operator authentication (email + password), roles, sessions, CSRF |
+| `@tpfwb/manager-app-actions` | Shared application-service layer used by both apps (bootstrap, instance install/update/backup/restore/lifecycle, operation draining, recovery, `ActionDeps` wiring, self-update, backend clients) |
+| `apps/cli` | `tpfwb-manager` command-line entrypoint (`commands/*` registrars over `@tpfwb/manager-app-actions`) |
+| `apps/web` | `tpfwb-manager-web` localhost web UI: Vite React SPA + Node BFF (`http/*` + `routes/*`) |
 
 ## Requirements
 
@@ -236,8 +236,8 @@ Other scripts: `npm run build`, `npm run fixtures:sign`, `npm run license:report
 ## CLI
 
 Examples use `shm` — your alias to the wrapper script (see
-[Install](#linux-server-production)). The underlying binary is `sh-manager`, so
-`shm server status` runs the image's `sh-manager server status`. Run `shm --help`
+[Install](#linux-server-production)). The underlying binary is `tpfwb-manager`, so
+`shm server status` runs the image's `tpfwb-manager server status`. Run `shm --help`
 or `shm <group> --help` for the full, authoritative option list.
 
 ### Complete command reference
@@ -260,7 +260,7 @@ Top-level:
 | `server start` | (Re)start the shared Traefik proxy (production). Repairs unreachable instances / missing TLS. |
 | `server logs [--tail <n>]` | Recent shared-proxy (Traefik) logs, secret-redacted. Diagnose 404 / no-certificate from the edge. Also in the web console → Reverse proxy → View proxy logs. |
 | `server run-scheduled-backups` | Run any due scheduled backups once (for cron/systemd). |
-| `server purge --confirm "purge selfhelp" [--delete-backups]` | DANGER: remove every instance, the proxy, and all server state. |
+| `server purge --confirm "purge tpfwb" [--delete-backups]` | DANGER: remove every instance, the proxy, and all server state. |
 
 `instance` (instance-level — `<id>` is the instance id):
 
@@ -332,20 +332,20 @@ shm doctor
 shm self-update                 # --check: report only (exit 2 = update available)
 
 # DANGER: remove everything the manager created (keeps backups unless --delete-backups)
-shm server purge --confirm "purge selfhelp"
+shm server purge --confirm "purge tpfwb"
 ```
 
-Configuration via env: `SELFHELP_ROOT` (default `/opt/selfhelp`),
-`SELFHELP_TRUSTED_KEYS` (path to the registry trusted-keys file; defaults to
+Configuration via env: `TPFWB_ROOT` (default `/opt/tpfwb`),
+`TPFWB_TRUSTED_KEYS` (path to the registry trusted-keys file; defaults to
 the pinned **official production key** shipped at
 `packages/schemas/keys/official-trusted-keys.json` — only override for dev/test
 registries).
 
 ## Web UI
 
-`sh-manager-web` serves a localhost web UI over the same actions as the CLI. It is
+`tpfwb-manager-web` serves a localhost web UI over the same actions as the CLI. It is
 a **Vite React SPA + a small Node BFF** (backend-for-frontend), aligned with
-`sh-selfhelp_frontend`: **React 19**, **Mantine 9**, **Tailwind 4**, and
+`tpfwb-frontend`: **React 19**, **Mantine 9**, **Tailwind 4**, and
 **@tanstack/react-query**.
 
 There is **one UI: the operations console.** An authenticated session
@@ -358,7 +358,7 @@ guards against DNS-rebinding. See
 - **First run**: on a fresh state folder the console asks you to create the
   first operator account in the browser (localhost-only) — no CLI needed.
   Additional operators:
-  `sh-manager admin create --email you@example.org --roles server_owner`
+  `tpfwb-manager admin create --email you@example.org --roles server_owner`
   (the generated password is printed once; see
   [docs/operator/security-hardening.md](docs/operator/security-hardening.md)).
 - **Create-instance wizard**: a guided, full-page flow (Welcome → Preflight →
@@ -381,8 +381,8 @@ shm down        # stop it
 # equivalent explicit docker run (bind 0.0.0.0 inside; published loopback-only).
 # NOTE the `-p` — a bare `docker run … web` WITHOUT it leaves the GUI unreachable.
 docker run --rm -p 127.0.0.1:8765:8765 \
-  -v /var/run/docker.sock:/var/run/docker.sock -v /opt/selfhelp:/opt/selfhelp \
-  ghcr.io/humdek-unibe-ch/sh-manager:latest web --host 0.0.0.0
+  -v /var/run/docker.sock:/var/run/docker.sock -v /opt/tpfwb:/opt/tpfwb \
+  ghcr.io/humdek-unibe-ch/tpfwb-manager:latest web --host 0.0.0.0
 
 # from your machine
 ssh -L 8765:127.0.0.1:8765 you@your-server # then open http://127.0.0.1:8765
@@ -394,14 +394,14 @@ full flow and the production checklist.
 
 ## Running the manager in Docker
 
-`sh-manager` is the single privileged tool, so it is the only container that
+`tpfwb-manager` is the single privileged tool, so it is the only container that
 receives the Docker socket:
 
 ```bash
 docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  -v /opt/selfhelp:/opt/selfhelp \
-  ghcr.io/humdek-unibe-ch/sh-manager:latest instance list
+  -v /opt/tpfwb:/opt/tpfwb \
+  ghcr.io/humdek-unibe-ch/tpfwb-manager:latest instance list
 ```
 
 This is deliberately different from instance runtime containers, which must
@@ -409,22 +409,22 @@ never receive the socket.
 
 Two rules make this reliable everywhere:
 
-- **Mount a state folder at `/opt/selfhelp` inside the container.** The
+- **Mount a state folder at `/opt/tpfwb` inside the container.** The
   manager drives the *host* engine through the socket; when the engine sees
   that folder under a different path (Docker Desktop on Windows/macOS, or any
   non-default host folder), the manager discovers the engine-side path by
   inspecting its own container and translates generated bind mounts
-  automatically (`SELFHELP_ENGINE_ROOT` overrides/disables this).
+  automatically (`TPFWB_ENGINE_ROOT` overrides/disables this).
 - **Use the exact same `-v` flags for every invocation** — or generate the
-  wrapper script once (`sh-manager wrapper --shell powershell|bash`), which
+  wrapper script once (`tpfwb-manager wrapper --shell powershell|bash`), which
   bakes them in. If the state mount is missing or different, commands fail
-  with `ENOENT ... selfhelp.server.json` ("not initialized").
+  with `ENOENT ... tpfwb.server.json` ("not initialized").
 
 ## Security model
 
 - Releases are Ed25519-signed and SHA-256-checksummed; the client refuses
   unsigned/untrusted/`dev`-keyed releases in production.
-- Canonical JSON (`@shm/registry`) is byte-compatible with the registry signer
+- Canonical JSON (`@tpfwb/manager-registry`) is byte-compatible with the registry signer
   and the host PHP `SignedPayloadBuilder`.
 - Support bundles are redacted and re-scanned for residual secrets before they
   are written.

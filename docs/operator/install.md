@@ -2,13 +2,13 @@
 
 Audience: Server operators
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`, installs the SelfHelp 0.x pre-release line)
+Applies to: `tpfwb-manager` (manager tool `0.1.6+`, installs the TPF Workbench 0.x pre-release line)
 Last verified: 2026-06-16
 Source of truth: `apps/cli/src/bin.ts`, `apps/web/src/bin.ts`, `apps/web/src/server.ts`
 
-This installs SelfHelp on a fresh server in two stages: **bootstrap the server**
+This installs TPF Workbench on a fresh server in two stages: **bootstrap the server**
 (one shared reverse proxy + an inventory) and **install an instance** (an
-isolated SelfHelp site). You can do both from the **web wizard** or the **CLI**.
+isolated TPF Workbench site). You can do both from the **web wizard** or the **CLI**.
 
 > Testing on a Windows machine instead of a server? Use the
 > [Windows quickstart](windows-quickstart.md) — same flow in local mode
@@ -32,14 +32,14 @@ to build or install beyond Docker itself. Install the image's generated wrapper
 script as a **permanent `shm` command** on your `PATH`. The wrapper bakes in the
 Docker socket + state mounts, publishes the GUI port for `shm web`, and adds the
 lifecycle verbs (`up`/`down`/`update`/`reinstall`/`web`). `--state-root` bakes
-`/opt/selfhelp` into the script so it works from any directory:
+`/opt/tpfwb` into the script so it works from any directory:
 
 ```bash
-docker pull ghcr.io/humdek-unibe-ch/sh-manager:latest
+docker pull ghcr.io/humdek-unibe-ch/tpfwb-manager:latest
 
-mkdir -p /opt/selfhelp
-docker run --rm ghcr.io/humdek-unibe-ch/sh-manager:latest \
-  wrapper --shell bash --state-root /opt/selfhelp | sudo tee /usr/local/bin/shm >/dev/null
+mkdir -p /opt/tpfwb
+docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest \
+  wrapper --shell bash --state-root /opt/tpfwb | sudo tee /usr/local/bin/shm >/dev/null
 sudo chmod +x /usr/local/bin/shm
 shm --version
 ```
@@ -52,12 +52,12 @@ shm --version
 > look for state next to the symlink. Always generate it with `--state-root`.
 
 The state mount must be present on **every** invocation — without it commands
-fail with `ENOENT ... selfhelp.server.json` ("not initialized"). Mounting it
-at `/opt/selfhelp` on both sides is the documented default; if you mount a
+fail with `ENOENT ... tpfwb.server.json` ("not initialized"). Mounting it
+at `/opt/tpfwb` on both sides is the documented default; if you mount a
 *different* host folder there, the manager discovers the engine-side path by
 inspecting its own container and translates generated bind mounts
-automatically (override with `SELFHELP_ENGINE_ROOT`, see Configuration).
-Where this page says `sh-manager ...`, run `shm ...`; for the web UI run
+automatically (override with `TPFWB_ENGINE_ROOT`, see Configuration).
+Where this page says `tpfwb-manager ...`, run `shm ...`; for the web UI run
 `shm up` (background) or `shm web` (foreground). Running from a
 source checkout (`npm run cli -- ...`) is for development.
 
@@ -88,12 +88,12 @@ shm up
 # published port stays loopback-only on the server):
 docker run --rm -p 127.0.0.1:8765:8765 \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  -v /opt/selfhelp:/opt/selfhelp \
-  ghcr.io/humdek-unibe-ch/sh-manager:latest web --host 0.0.0.0
+  -v /opt/tpfwb:/opt/tpfwb \
+  ghcr.io/humdek-unibe-ch/tpfwb-manager:latest web --host 0.0.0.0
 
 # or from a source checkout:
-sh-manager web --root /opt/selfhelp
-# "SelfHelp Manager console (vX.Y.Z): http://127.0.0.1:8765"
+tpfwb-manager web --root /opt/tpfwb
+# "TPF Workbench Manager console (vX.Y.Z): http://127.0.0.1:8765"
 ```
 
 2. From your machine, open an SSH tunnel and browse to it:
@@ -143,12 +143,12 @@ tunnel, never internet-exposed.
 ### 1. Bootstrap the server (once)
 
 ```bash
-sh-manager server init --server-id srv-001 --mode production --email ops@example.ch
-# Proxy compose: /opt/selfhelp/proxy/compose.yaml
-# Inventory:     /opt/selfhelp/selfhelp.server.json
+tpfwb-manager server init --server-id srv-001 --mode production --email ops@example.ch
+# Proxy compose: /opt/tpfwb/proxy/compose.yaml
+# Inventory:     /opt/tpfwb/tpfwb.server.json
 ```
 
-This writes the server inventory, creates the shared `selfhelp_proxy` Docker
+This writes the server inventory, creates the shared `tpfwb_proxy` Docker
 network, and (production mode) starts the single shared Traefik proxy. Local
 mode creates the network but starts no proxy container — local instances are
 reached directly on their published ports. Re-running on an existing install
@@ -157,7 +157,7 @@ requires `--import` to acknowledge repair.
 ### 2. Check the host
 
 ```bash
-sh-manager doctor
+tpfwb-manager doctor
 ```
 
 Runs the host resource preflight (disk, memory, CPU, ports 80/443, Docker +
@@ -169,7 +169,7 @@ Install and bring the stack up (the official registry is the default;
 `--registry <url>` overrides it for dev/test registries):
 
 ```bash
-sh-manager instance install --id website1 --domain website1.example.ch \
+tpfwb-manager instance install --id website1 --domain website1.example.ch \
   --version latest --up
 ```
 
@@ -178,7 +178,7 @@ plugins → warm caches → health-check). A strong admin password is generated 
 printed **once** if you do not pass one:
 
 ```bash
-sh-manager instance install --id website1 --domain website1.example.ch \
+tpfwb-manager instance install --id website1 --domain website1.example.ch \
   --version latest --provision --admin-email ops@example.ch
 ```
 
@@ -206,13 +206,13 @@ inventory, or logs.
 ### 4. Verify
 
 ```bash
-sh-manager instance list
-sh-manager instance health website1
+tpfwb-manager instance list
+tpfwb-manager instance health website1
 ```
 
 ## What gets created
 
-Per instance, under `<root>/instances/<id>/` (root default `/opt/selfhelp`):
+Per instance, under `<root>/instances/<id>/` (root default `/opt/tpfwb`):
 
 | File | Purpose |
 | --- | --- |
@@ -230,11 +230,11 @@ volumes that **survive** updates and removals unless you explicitly full-delete.
 
 | Env var | Purpose |
 | --- | --- |
-| `SELFHELP_ROOT` | Root directory (default `/opt/selfhelp`). |
-| `SELFHELP_ENGINE_ROOT` | The Docker engine's view of the root when it differs from the manager container's (auto-discovered by self-inspection when containerized; set explicitly only if discovery is impossible, `off` disables translation). |
-| `SELFHELP_TRUSTED_KEYS` | Path to the registry trusted-keys file. Default: the pinned official production key shipped in the image (`packages/schemas/keys/official-trusted-keys.json`), so installs from the official registry verify out of the box. Override only for dev/test registries. |
-| `SELFHELP_PUBLIC_IP` | Optional: enables a hard server-IP DNS comparison. |
-| `SHM_WEB_HOST` / `SHM_WEB_PORT` | Web BFF bind host/port (default `127.0.0.1:8765`). |
+| `TPFWB_ROOT` | Root directory (default `/opt/tpfwb`). |
+| `TPFWB_ENGINE_ROOT` | The Docker engine's view of the root when it differs from the manager container's (auto-discovered by self-inspection when containerized; set explicitly only if discovery is impossible, `off` disables translation). |
+| `TPFWB_TRUSTED_KEYS` | Path to the registry trusted-keys file. Default: the pinned official production key shipped in the image (`packages/schemas/keys/official-trusted-keys.json`), so installs from the official registry verify out of the box. Override only for dev/test registries. |
+| `TPFWB_PUBLIC_IP` | Optional: enables a hard server-IP DNS comparison. |
+| `TPFWB_MANAGER_WEB_HOST` / `TPFWB_MANAGER_WEB_PORT` | Web BFF bind host/port (default `127.0.0.1:8765`). |
 
 ## Next steps
 

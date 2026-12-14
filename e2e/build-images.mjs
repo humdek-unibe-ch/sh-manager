@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Build the four SelfHelp test images locally from sibling source repos:
- *   - backend  (sh-selfhelp_backend/docker/Dockerfile, target `backend`)
+ * Build the four TPF Workbench test images locally from sibling source repos:
+ *   - backend  (tpfwb-backend/docker/Dockerfile, target `backend`)
  *   - worker   (same Dockerfile, target `worker`)
  *   - scheduler(same Dockerfile, target `scheduler`)
- *   - frontend (sh-selfhelp_frontend/Dockerfile)
+ *   - frontend (tpfwb-frontend/Dockerfile)
  *
  * They are tagged with the same ghcr names the registry uses, but a fixed `:e2e`
  * tag, so the generated compose references local images (never pulled). Used by
@@ -27,7 +27,7 @@ export const E2E_TAG = 'e2e';
 
 /** The four image tags for a given owner + tag (shared by the registry builder). */
 export function imageTags(owner = DEFAULT_OWNER, tag = E2E_TAG) {
-  const t = (svc) => `ghcr.io/${owner}/selfhelp-${svc}:${tag}`;
+  const t = (svc) => `ghcr.io/${owner}/tpfwb-${svc}:${tag}`;
   return { backend: t('backend'), worker: t('worker'), scheduler: t('scheduler'), frontend: t('frontend') };
 }
 
@@ -35,8 +35,8 @@ export function imageTags(owner = DEFAULT_OWNER, tag = E2E_TAG) {
 export function defaultRepos() {
   const parent = path.join(MANAGER_ROOT, '..');
   return {
-    backend: path.join(parent, 'sh-selfhelp_backend'),
-    frontend: path.join(parent, 'sh-selfhelp_frontend'),
+    backend: path.join(parent, 'tpfwb-backend'),
+    frontend: path.join(parent, 'tpfwb-frontend'),
   };
 }
 

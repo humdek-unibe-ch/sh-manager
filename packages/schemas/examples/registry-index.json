@@ -2,41 +2,41 @@
   "schemaVersion": "1.0",
   "requiresManager": ">=0.1.0",
   "publishedAt": "2026-06-05T12:00:00Z",
-  "baseUrl": "https://humdek-unibe-ch.github.io/sh2-plugin-registry/",
+  "baseUrl": "https://humdek-unibe-ch.github.io/tpfwb-registry/",
   "publisher": {
-    "name": "SelfHelp (University of Bern)",
+    "name": "TPF Workbench (University of Bern)",
     "url": "https://www.unibe.ch/"
   },
   "core": [
     {
-      "id": "selfhelp-core-0.1.0",
+      "id": "tpfwb-core-0.1.0",
       "version": "0.1.0",
       "channel": "stable",
-      "releaseUrl": "releases/core/selfhelp-core-0.1.0.json"
+      "releaseUrl": "releases/core/tpfwb-core-0.1.0.json"
     }
   ],
   "frontend": [
     {
-      "id": "selfhelp-frontend-0.1.0",
+      "id": "tpfwb-frontend-0.1.0",
       "version": "0.1.0",
       "channel": "stable",
-      "releaseUrl": "releases/frontend/selfhelp-frontend-0.1.0.json"
+      "releaseUrl": "releases/frontend/tpfwb-frontend-0.1.0.json"
     }
   ],
   "scheduler": [
     {
-      "id": "selfhelp-scheduler-0.1.0",
+      "id": "tpfwb-scheduler-0.1.0",
       "version": "0.1.0",
       "channel": "stable",
-      "releaseUrl": "releases/scheduler/selfhelp-scheduler-0.1.0.json"
+      "releaseUrl": "releases/scheduler/tpfwb-scheduler-0.1.0.json"
     }
   ],
   "worker": [
     {
-      "id": "selfhelp-worker-0.1.0",
+      "id": "tpfwb-worker-0.1.0",
       "version": "0.1.0",
       "channel": "stable",
-      "releaseUrl": "releases/worker/selfhelp-worker-0.1.0.json"
+      "releaseUrl": "releases/worker/tpfwb-worker-0.1.0.json"
     }
   ],
   "mobilePreview": [],

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { TrustedKeysFile } from '@shm/schemas';
+import type { TrustedKeysFile } from '@tpfwb/manager-schemas';
 import { RegistryClient, RegistryError, type Fetcher, type FetchResponse } from './client.js';
 
 const examplesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'schemas', 'examples');
@@ -23,7 +23,7 @@ class FixtureFetcher implements Fetcher {
   }
 }
 
-const BASE = 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/';
+const BASE = 'https://humdek-unibe-ch.github.io/tpfwb-registry/';
 let trustedKeys: TrustedKeysFile;
 let indexBody: string;
 let coreBody: string;
@@ -51,8 +51,8 @@ describe('RegistryClient end-to-end with signed fixtures', () => {
   it('verifies a signed core + frontend release', async () => {
     const c = client({
       'registry.json': indexBody,
-      'selfhelp-core-0.1.0.json': coreBody,
-      'selfhelp-frontend-0.1.0.json': frontendBody,
+      'tpfwb-core-0.1.0.json': coreBody,
+      'tpfwb-frontend-0.1.0.json': frontendBody,
     });
     const index = await c.getIndex();
     const core = await c.getCoreRelease(index.core[0]!);
@@ -63,7 +63,7 @@ describe('RegistryClient end-to-end with signed fixtures', () => {
 
   it('rejects a tampered release (signature mismatch)', async () => {
     const tampered = coreBody.replace('"0.1.0"', '"9.9.9"');
-    const c = client({ 'registry.json': indexBody, 'selfhelp-core-0.1.0.json': tampered });
+    const c = client({ 'registry.json': indexBody, 'tpfwb-core-0.1.0.json': tampered });
     const index = await c.getIndex();
     await expect(c.getCoreRelease(index.core[0]!)).rejects.toMatchObject({ code: 'signature_invalid' });
   });

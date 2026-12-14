@@ -3,10 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { discoverEngineRoot, mappingFromMounts, toEnginePath } from './host-paths.js';
 
-const ROOT = '/opt/selfhelp';
+const ROOT = '/opt/tpfwb';
 // What Docker Desktop (WSL2 backend) reports as the bind source when the user
-// mounts `D:\selfhelp` — the engine-side VM path users previously had to type.
-const DESKTOP_SOURCE = '/run/desktop/mnt/host/d/selfhelp';
+// mounts `D:\tpfwb` — the engine-side VM path users previously had to type.
+const DESKTOP_SOURCE = '/run/desktop/mnt/host/d/tpfwb';
 
 function desktopMountsJson(source = DESKTOP_SOURCE, destination = ROOT): string {
   return JSON.stringify([
@@ -19,22 +19,24 @@ describe('toEnginePath', () => {
   const mapping = { containerRoot: ROOT, engineRoot: DESKTOP_SOURCE };
 
   it('rewrites the root and everything under it to the engine view', () => {
-    expect(toEnginePath('/opt/selfhelp', mapping)).toBe(DESKTOP_SOURCE);
-    expect(toEnginePath('/opt/selfhelp/instances/demo1', mapping)).toBe(`${DESKTOP_SOURCE}/instances/demo1`);
-    expect(toEnginePath('/opt/selfhelp/instances/demo1/backups', mapping)).toBe(`${DESKTOP_SOURCE}/instances/demo1/backups`);
+    expect(toEnginePath('/opt/tpfwb', mapping)).toBe(DESKTOP_SOURCE);
+    expect(toEnginePath('/opt/tpfwb/instances/demo1', mapping)).toBe(`${DESKTOP_SOURCE}/instances/demo1`);
+    expect(toEnginePath('/opt/tpfwb/instances/demo1/backups', mapping)).toBe(`${DESKTOP_SOURCE}/instances/demo1/backups`);
   });
 
   it('never rewrites a sibling path that merely shares the prefix', () => {
-    expect(toEnginePath('/opt/selfhelp2/instances/demo1', mapping)).toBe('/opt/selfhelp2/instances/demo1');
+    // Path that shares a string prefix with ROOT but is a different directory
+    // (ROOT + "2"), so the mapper must not rewrite it.
+    expect(toEnginePath('/opt/tpfwb2/instances/demo1', mapping)).toBe('/opt/tpfwb2/instances/demo1');
     expect(toEnginePath('/etc/passwd', mapping)).toBe('/etc/passwd');
   });
 
   it('is the identity without a mapping (same-path Linux production mount)', () => {
-    expect(toEnginePath('/opt/selfhelp/instances/demo1', undefined)).toBe('/opt/selfhelp/instances/demo1');
+    expect(toEnginePath('/opt/tpfwb/instances/demo1', undefined)).toBe('/opt/tpfwb/instances/demo1');
   });
 
   it('normalizes Windows-style separators before matching and in the output', () => {
-    expect(toEnginePath('/opt/selfhelp\\instances\\demo1', mapping)).toBe(`${DESKTOP_SOURCE}/instances/demo1`);
+    expect(toEnginePath('/opt/tpfwb\\instances\\demo1', mapping)).toBe(`${DESKTOP_SOURCE}/instances/demo1`);
   });
 });
 
@@ -78,22 +80,22 @@ describe('discoverEngineRoot', () => {
     expect(mapping).toBeUndefined();
   });
 
-  it('honours the SELFHELP_ENGINE_ROOT override and its "off" switch', async () => {
+  it('honours the TPFWB_ENGINE_ROOT override and its "off" switch', async () => {
     const inspect = async (): Promise<string> => {
       throw new Error('must not be called when the override is set');
     };
     expect(
       await discoverEngineRoot({
         root: ROOT,
-        env: { SELFHELP_ENGINE_ROOT: '/srv/selfhelp' },
+        env: { TPFWB_ENGINE_ROOT: '/srv/tpfwb' },
         isContainerized: () => true,
         inspectSelfMounts: inspect,
       }),
-    ).toEqual({ containerRoot: ROOT, engineRoot: '/srv/selfhelp' });
+    ).toEqual({ containerRoot: ROOT, engineRoot: '/srv/tpfwb' });
     expect(
       await discoverEngineRoot({
         root: ROOT,
-        env: { SELFHELP_ENGINE_ROOT: 'off' },
+        env: { TPFWB_ENGINE_ROOT: 'off' },
         isContainerized: () => true,
         inspectSelfMounts: inspect,
       }),
@@ -101,7 +103,7 @@ describe('discoverEngineRoot', () => {
     expect(
       await discoverEngineRoot({
         root: ROOT,
-        env: { SELFHELP_ENGINE_ROOT: ROOT },
+        env: { TPFWB_ENGINE_ROOT: ROOT },
         isContainerized: () => true,
         inspectSelfMounts: inspect,
       }),

@@ -5,7 +5,7 @@
   "createdAt": "2026-06-05T09:00:00Z",
   "mode": "maintenance",
   "origin": "manual",
-  "selfhelpVersion": "0.1.0",
+  "tpfwbVersion": "0.1.0",
   "migrationVersion": "Version20260605081254",
   "plugins": [
     {

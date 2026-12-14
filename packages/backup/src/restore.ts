@@ -7,7 +7,7 @@
  * valid safety point. Restore/clone must refuse mismatched backups unless a
  * documented disaster-recovery import path is used.
  */
-import type { BackupManifest } from '@shm/schemas';
+import type { BackupManifest } from '@tpfwb/manager-schemas';
 import { verifyBackupIntegrity, type IntegrityResult } from './manifest.js';
 
 export type RestoreMode = 'same_instance' | 'restore_as_clone';
@@ -42,7 +42,7 @@ export function validateBackupForRestore(
   if (manifest.backupId !== req.backupId) {
     errors.push(`Backup id mismatch (requested ${req.backupId}, manifest ${manifest.backupId}).`);
   }
-  if (!manifest.selfhelpVersion) errors.push('Backup SelfHelp version is missing.');
+  if (!manifest.tpfwbVersion) errors.push('Backup TPF Workbench version is missing.');
   if (!manifest.migrationVersion) errors.push('Backup migration version is missing.');
   if (manifest.plugins === undefined) errors.push('Backup plugin metadata is missing.');
 
@@ -90,7 +90,7 @@ export function planRestore(req: RestoreRequest, manifest: BackupManifest): Rest
   ];
   if (sameInstance) {
     steps.push('stop target instance containers (keep volumes)');
-    steps.push(`restore database (version ${manifest.selfhelpVersion}), uploads, plugin artifacts, manifest, lock`);
+    steps.push(`restore database (version ${manifest.tpfwbVersion}), uploads, plugin artifacts, manifest, lock`);
     if (preserveSecrets) steps.push('preserve existing secrets');
   } else {
     steps.push('create new isolated instance id/domain/networks/volumes');

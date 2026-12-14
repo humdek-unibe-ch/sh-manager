@@ -4,14 +4,14 @@ import { mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { InstanceManifest, ServerInventory } from '@shm/schemas';
+import type { InstanceManifest, ServerInventory } from '@tpfwb/manager-schemas';
 import { InventoryStore, ManifestStore, StoreValidationError } from './stores.js';
 import { instancePaths } from './paths.js';
 
 let root: string;
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
@@ -25,9 +25,9 @@ const manifest: InstanceManifest = {
   mode: 'production',
   createdAt: '2026-06-05T10:00:00+00:00',
   updatedAt: '2026-06-05T10:00:00+00:00',
-  registry: { id: 'selfhelp-official', url: 'https://registry.example/', channel: 'stable' },
+  registry: { id: 'tpfwb-official', url: 'https://registry.example/', channel: 'stable' },
   versions: {
-    selfhelp: '1.4.2',
+    tpfwb: '1.4.2',
     backend: '1.4.2',
     frontend: '1.4.2',
     scheduler: '1.4.2',
@@ -55,8 +55,8 @@ const manifest: InstanceManifest = {
 const inventory: ServerInventory = {
   inventoryVersion: 1,
   serverId: 'server-001',
-  manager: { name: 'SelfHelp Manager', repository: 'sh-manager', version: '0.1.0' },
-  proxy: { type: 'traefik', network: 'selfhelp_proxy', composePath: '/opt/selfhelp/proxy/compose.yaml' },
+  manager: { name: 'TPF Workbench Manager', repository: 'tpfwb-manager', version: '0.1.0' },
+  proxy: { type: 'traefik', network: 'tpfwb_proxy', composePath: '/opt/tpfwb/proxy/compose.yaml' },
   instances: [],
 };
 
@@ -91,12 +91,12 @@ describe('InventoryStore', () => {
     await store.upsertInstance({
       instanceId: 'website1',
       domain: 'website1.example.ch',
-      path: '/opt/selfhelp/instances/website1',
-      composeProject: 'selfhelp_website1',
+      path: '/opt/tpfwb/instances/website1',
+      composeProject: 'tpfwb_website1',
       status: 'active',
     });
     const read = await store.read();
     expect(read.instances).toHaveLength(1);
-    expect(read.instances[0]!.composeProject).toBe('selfhelp_website1');
+    expect(read.instances[0]!.composeProject).toBe('tpfwb_website1');
   });
 });

@@ -35,11 +35,11 @@ const UPDATE_KEY = ['manager', 'console', 'update-check'] as const;
 
 /**
  * CLI-only tools that have no GUI equivalent (everything lifecycle-related now
- * lives on the instance pages). Command names match `sh-manager --help`.
+ * lives on the instance pages). Command names match `tpfwb-manager --help`.
  */
 const CLI_TOOLS: { label: string; command: string }[] = [
-  { label: 'Generate a support bundle', command: 'sh-manager instance support-bundle <instance-id>' },
-  { label: 'Host resource preflight', command: 'sh-manager doctor' },
+  { label: 'Generate a support bundle', command: 'tpfwb-manager instance support-bundle <instance-id>' },
+  { label: 'Host resource preflight', command: 'tpfwb-manager doctor' },
 ];
 
 function checkStatus(result: CheckResult | undefined, running: boolean): CheckStatus {
@@ -111,7 +111,7 @@ export function ConsoleDashboard({
       <Group justify="space-between" align="flex-start" wrap="wrap">
         <div>
           <Title order={2}>Server operations</Title>
-          <Text c="dimmed">Live status of this SelfHelp server and the operator actions available to you.</Text>
+          <Text c="dimmed">Live status of this TPF Workbench server and the operator actions available to you.</Text>
         </div>
         <Group gap="sm">
           <StatusBadge tone={overall.tone}>{overall.label}</StatusBadge>
@@ -203,7 +203,7 @@ export function ConsoleDashboard({
             If the proxy is stopped or its config drifted, (re)start it safely — this is idempotent and never
             deletes data:
           </Text>
-          <CommandPreview value="sh-manager server start" label="Start / repair the reverse proxy" />
+          <CommandPreview value="tpfwb-manager server start" label="Start / repair the reverse proxy" />
         </Stack>
       </Card>
 
@@ -225,7 +225,7 @@ export function ConsoleDashboard({
             <Text size="sm" fw={500}>
               Installed:
             </Text>
-            <Text size="sm">{update ? `sh-manager ${update.currentVersion} (${update.runtime === 'docker' ? 'Docker image' : 'source checkout'})` : '…'}</Text>
+            <Text size="sm">{update ? `tpfwb-manager ${update.currentVersion} (${update.runtime === 'docker' ? 'Docker image' : 'source checkout'})` : '…'}</Text>
           </Group>
           {update?.error ? (
             <Text size="sm" c="dimmed">
@@ -243,7 +243,7 @@ export function ConsoleDashboard({
                 To update, run on the server:
               </Text>
               {update.instructions.map((cmd) =>
-                cmd.startsWith('sh-manager ') || cmd.startsWith('docker ') || cmd.startsWith('git ') || cmd.startsWith('npm ') ? (
+                cmd.startsWith('tpfwb-manager ') || cmd.startsWith('docker ') || cmd.startsWith('git ') || cmd.startsWith('npm ') ? (
                   <CommandPreview key={cmd} value={cmd} label="Update command" />
                 ) : (
                   <Text key={cmd} size="sm" c="dimmed">
@@ -267,7 +267,7 @@ export function ConsoleDashboard({
 
       <Card
         title="Server CLI tools"
-        description="Diagnostics that stay on the command line. Wrapper users: replace sh-manager with ./shm.ps1 (Windows) or ./shm.sh (Linux/macOS)."
+        description="Diagnostics that stay on the command line. Wrapper users: replace tpfwb-manager with ./shm.ps1 (Windows) or ./shm.sh (Linux/macOS)."
       >
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           {CLI_TOOLS.map((c) => (

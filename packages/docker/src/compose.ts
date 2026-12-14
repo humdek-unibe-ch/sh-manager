@@ -13,14 +13,14 @@
  * - MySQL data lives in a per-instance persistent volume.
  */
 import { stringify } from 'yaml';
-import type { InstanceImages, InstanceMode, InstanceResourceConfig } from '@shm/schemas';
+import type { InstanceImages, InstanceMode, InstanceResourceConfig } from '@tpfwb/manager-schemas';
 
-export const DEFAULT_PROXY_NETWORK = 'selfhelp_proxy';
+export const DEFAULT_PROXY_NETWORK = 'tpfwb_proxy';
 const DEFAULT_LOG_MAX_SIZE_MB = 10;
 const DEFAULT_LOG_MAX_FILES = 5;
 
 /**
- * Optional `selfhelp-mobile-preview` service wiring. The Node static+proxy
+ * Optional `tpfwb-mobile-preview` service wiring. The Node static+proxy
  * server (`web-preview/server.mjs`) listens on this port, serves the Expo web
  * export under {@link MOBILE_PREVIEW_BASE_PATH}, and reverse-proxies a narrow
  * allowlist of `/cms-api` calls to the PRIVATE backend over the instance
@@ -31,7 +31,7 @@ const MOBILE_PREVIEW_BASE_PATH = '/mobile-preview';
 const BACKEND_INTERNAL_PORT = 8080;
 
 /**
- * Secret wiring conventions (kept in sync with `@shm/instances` secrets module).
+ * Secret wiring conventions (kept in sync with `@tpfwb/manager-instances` secrets module).
  * Compose never inlines a secret value: it loads them from a `0600` env file and
  * mounts the JWT keypair read-only.
  */
@@ -111,7 +111,7 @@ export interface InstanceComposeSpec {
 export type ComposeDocument = Record<string, unknown>;
 
 export function composeProjectName(instanceId: string): string {
-  return `selfhelp_${instanceId}`;
+  return `tpfwb_${instanceId}`;
 }
 
 function loggingBlock(resources?: InstanceResourceConfig): Record<string, unknown> {
@@ -245,7 +245,7 @@ export function buildInstanceCompose(spec: InstanceComposeSpec): ComposeDocument
   scheduler.depends_on = { ...volumeInitGate };
   scheduler.healthcheck = { disable: true };
   // Deliberately NO `command` / `entrypoint`: the scheduler runs the image's own
-  // CMD (`/usr/local/bin/selfhelp-scheduler`, the backend's
+  // CMD (`/usr/local/bin/tpfwb-scheduler`, the backend's
   // `docker/scheduler/prod-entrypoint.sh`). That loop lets a job that is due at
   // once wake it through Redis (`app:scheduled-jobs:wait`, started within about
   // two seconds), runs up to `SCHEDULED_JOBS_CONCURRENCY` jobs at the same time
@@ -335,7 +335,7 @@ export function buildInstanceCompose(spec: InstanceComposeSpec): ComposeDocument
   // Optional mobile-preview service: only when the instance opted in (an image
   // ref is present). It edge-routes under /mobile-preview in production and
   // proxies a narrow allowlist of /cms-api calls to the PRIVATE backend over the
-  // instance network. The image is the shared selfhelp-mobile-preview build; it
+  // instance network. The image is the shared tpfwb-mobile-preview build; it
   // talks to the backend by service name, so the backend stays private (no
   // router of its own). The open-on-web plugin fallback derives the frontend
   // origin from the browser, so production (preview + frontend share the Traefik
@@ -349,8 +349,8 @@ export function buildInstanceCompose(spec: InstanceComposeSpec): ComposeDocument
     delete mobilePreview.env_file;
     mobilePreview.environment = {
       PORT: String(MOBILE_PREVIEW_INTERNAL_PORT),
-      SELFHELP_PREVIEW_BASE_URL: MOBILE_PREVIEW_BASE_PATH,
-      SELFHELP_BACKEND_INTERNAL_URL: `http://backend:${BACKEND_INTERNAL_PORT}`,
+      TPFWB_PREVIEW_BASE_URL: MOBILE_PREVIEW_BASE_PATH,
+      TPFWB_BACKEND_INTERNAL_URL: `http://backend:${BACKEND_INTERNAL_PORT}`,
     };
     mobilePreview.depends_on = { backend: { condition: 'service_started' } };
     if (spec.mode === 'production') {

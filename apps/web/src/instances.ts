@@ -13,8 +13,8 @@
  * {@link OperationContext} for phase/log reporting and their results land in
  * the redacted operation journal.
  */
-import type { HealthReport } from '@shm/core';
-import type { BackupOrigin, BackupSchedulePolicy, InstanceManifest } from '@shm/schemas';
+import type { HealthReport } from '@tpfwb/manager-core';
+import type { BackupOrigin, BackupSchedulePolicy, InstanceManifest } from '@tpfwb/manager-schemas';
 
 export type {
   BackupScheduleStatus,
@@ -23,8 +23,8 @@ export type {
   InstanceEnvEntry,
   InstanceOrphanReport,
   PruneExecutionReport,
-} from '@shm/app-actions';
-import type { RemoveMode } from '@shm/instances';
+} from '@tpfwb/manager-app-actions';
+import type { RemoveMode } from '@tpfwb/manager-instances';
 import {
   LOG_SERVICES,
   type ActionDeps,
@@ -38,7 +38,7 @@ import {
   type MailerStatus,
   type ProxyLogsResult,
   type PruneExecutionReport,
-} from '@shm/app-actions';
+} from '@tpfwb/manager-app-actions';
 
 /** Re-exported so the BFF can validate the `?service=` query without reaching into the CLI package. */
 export { LOG_SERVICES };
@@ -80,9 +80,9 @@ export interface PendingCmsWork {
 export interface BackupSummary {
   backupId: string;
   createdAt: string;
-  /** Why the backup exists (legacy manifests without the field = manual). */
+  /** Why the backup exists (every manifest carries it). */
   origin: BackupOrigin;
-  selfhelpVersion: string;
+  tpfwbVersion: string;
   migrationVersion: string;
   includedAreas: string[];
   pluginCount: number;
@@ -182,7 +182,7 @@ export interface SetEnvRequest {
   overrides: Record<string, string>;
 }
 
-/** Whether this state root is an initialized SelfHelp server. */
+/** Whether this state root is an initialized TPF Workbench server. */
 export interface ServerStatus {
   initialized: boolean;
   serverId: string | null;

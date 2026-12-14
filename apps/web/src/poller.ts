@@ -9,7 +9,7 @@
  * the queue through the shared {@link OperationRunner} — so each drain is
  * journaled, audit-logged, and serialized against GUI actions via the same
  * per-instance lock. The headless equivalent stays
- * `sh-manager instance process-operations <id> --watch`.
+ * `tpfwb-manager instance process-operations <id> --watch`.
  */
 import { InstanceLockedError, type OperationRunner } from './jobs.js';
 import { isPollable, type ManagerInstanceActions, type PendingCmsWork } from './instances.js';

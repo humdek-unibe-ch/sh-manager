@@ -6,10 +6,10 @@
  */
 import { readdir } from 'node:fs/promises';
 import semver from 'semver';
-import { formatTrustedKeysEnv } from '@shm/schemas';
-import type { CoreRelease, FrontendRelease, InstanceMode, ReleaseChannel } from '@shm/schemas';
-import { pickMobilePreviewForCore } from '@shm/resolver';
-import { DEFAULT_PROXY_NETWORK, composeProjectName } from '@shm/docker';
+import { formatTrustedKeysEnv } from '@tpfwb/manager-schemas';
+import type { CoreRelease, FrontendRelease, InstanceMode, ReleaseChannel } from '@tpfwb/manager-schemas';
+import { pickMobilePreviewForCore } from '@tpfwb/manager-resolver';
+import { DEFAULT_PROXY_NETWORK, composeProjectName } from '@tpfwb/manager-docker';
 import {
   buildInstanceInstallArtifacts,
   evaluateHealth,
@@ -19,8 +19,8 @@ import {
   type HealthReport,
   type ProvisionReport,
   type ProvisionStepName,
-} from '@shm/core';
-import { InventoryStore, ManifestStore, instancePaths, instancesDir } from '@shm/instances';
+} from '@tpfwb/manager-core';
+import { InventoryStore, ManifestStore, instancePaths, instancesDir } from '@tpfwb/manager-instances';
 import {
   DB_CREDENTIAL_FAILURE_LIMIT,
   DEFAULT_SERVICE_IMAGES,
@@ -107,7 +107,7 @@ export interface InstanceInstallOptions {
   adminPassword?: string;
   /**
    * Absolute `plugin.json` paths reachable INSIDE the backend container to
-   * install during provisioning (dispatched through `selfhelp:plugin:install`;
+   * install during provisioning (dispatched through `tpfwb:plugin:install`;
    * the stack's worker finalises them via the documented Messenger pipeline).
    */
   pluginManifests?: string[];
@@ -170,7 +170,7 @@ export async function instanceInstall(
   if (!frontend) throw new Error(`No compatible frontend release for core ${core.version}.`);
 
   // The in-browser mobile preview ships with every instance: resolve the newest
-  // selfhelp-mobile-preview release the chosen core satisfies and provision it
+  // tpfwb-mobile-preview release the chosen core satisfies and provision it
   // alongside the core stack. The preview is auxiliary, so a registry that has
   // not published a compatible one yet must NOT fail the install — it lands
   // without the extra service and can be added later with
@@ -179,9 +179,9 @@ export async function instanceInstall(
   const mobilePreview = pickMobilePreviewForCore(core, mobilePreviews);
   if (!mobilePreview) {
     await opts.log?.(
-      `No selfhelp-mobile-preview release compatible with SelfHelp core ${core.version} is published on the ` +
+      `No tpfwb-mobile-preview release compatible with TPF Workbench core ${core.version} is published on the ` +
         `${channel} channel yet; installing without the in-browser mobile preview (add it later with ` +
-        `"sh-manager instance update-mobile-preview ${opts.instanceId}").`,
+        `"tpfwb-manager instance update-mobile-preview ${opts.instanceId}").`,
     );
   }
 
@@ -349,7 +349,7 @@ async function runInstanceProvisioning(
             installPlugins: async (): Promise<{ installed: string[]; detail?: string }> => {
               const installed: string[] = [];
               for (const manifestPath of opts.pluginManifests!) {
-                await consoleExec(['selfhelp:plugin:install', manifestPath]);
+                await consoleExec(['tpfwb:plugin:install', manifestPath]);
                 installed.push(manifestPath);
               }
               return { installed, detail: `dispatched ${installed.length} (worker finalises)` };

@@ -20,7 +20,7 @@ describe('authenticated manager endpoints', () => {
             latestVersion: '0.2.0',
             updateAvailable: true,
             runtime: 'docker',
-            instructions: ['docker pull ghcr.io/humdek-unibe-ch/sh-manager:v0.2.0'],
+            instructions: ['docker pull ghcr.io/humdek-unibe-ch/tpfwb-manager:v0.2.0'],
           }),
         }),
       }),

@@ -8,7 +8,7 @@
  * {@link RequestContext} through each call. Behaviour is unchanged — these are
  * the same values the handlers used to read from the enclosing closure.
  */
-import type { ManagerSession, SessionTable } from '@shm/auth';
+import type { ManagerSession, SessionTable } from '@tpfwb/manager-auth';
 // Type-only import: erased at runtime, so this does not create an import cycle
 // with server.ts (which imports the route handlers as values).
 import type { ManagerServerOptions } from '../server.js';

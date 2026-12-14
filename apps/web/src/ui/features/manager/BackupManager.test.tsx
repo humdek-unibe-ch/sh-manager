@@ -6,7 +6,7 @@
  * schedule rendering from server state, server-identical validation rejecting
  * a bad policy, saving a valid one, and the retention preview / apply-now
  * actions. Everything runs against the in-memory fake ApiClient (which runs
- * the REAL @shm/backup policy validation, like the BFF).
+ * the REAL @tpfwb/manager-backup policy validation, like the BFF).
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, userEvent } from '../../test/render';

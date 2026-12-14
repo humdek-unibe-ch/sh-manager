@@ -7,9 +7,9 @@
  */
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { BackupManifest, BackupOrigin, BackupSchedulePolicy } from '@shm/schemas';
-import { composeCommands, composeProjectName } from '@shm/docker';
-import { InventoryStore, LockStore, ManifestStore, instancePaths, writeFileAtomic } from '@shm/instances';
+import type { BackupManifest, BackupOrigin, BackupSchedulePolicy } from '@tpfwb/manager-schemas';
+import { composeCommands, composeProjectName } from '@tpfwb/manager-docker';
+import { InventoryStore, LockStore, ManifestStore, instancePaths, writeFileAtomic } from '@tpfwb/manager-instances';
 import {
   DEFAULT_BACKUP_RETENTION,
   buildBackupManifest,
@@ -23,8 +23,8 @@ import {
   type BackupCandidate,
   type FootprintEstimate,
   type PrunePlan,
-} from '@shm/backup';
-import { redactEnv } from '@shm/support';
+} from '@tpfwb/manager-backup';
+import { redactEnv } from '@tpfwb/manager-support';
 import {
   APP_DB_DUMP_CMD,
   hashFilesIn,
@@ -60,7 +60,7 @@ export interface BackupOptions {
 
 /**
  * Creates a consistent, checksummed backup under
- * `/opt/selfhelp/instances/<id>/backups/<backupId>/`: a MySQL dump, manifest +
+ * `/opt/tpfwb/instances/<id>/backups/<backupId>/`: a MySQL dump, manifest +
  * lock snapshots, a redacted env copy, the compose file, and (when volume
  * archiving is available) uploads + plugin-artifact archives. A backup manifest
  * with per-file checksums is written last so it never hashes itself.
@@ -116,8 +116,8 @@ export async function instanceBackup(
 
     // 2. Metadata snapshots (manifest + lock + redacted env + compose copy).
     await step('metadata', 'Snapshotting manifest, lock, env & compose…');
-    await writeFile(path.join(backupDir, 'selfhelp.instance.json'), JSON.stringify(manifest, null, 2));
-    await writeFile(path.join(backupDir, 'selfhelp.lock.json'), JSON.stringify(lock, null, 2));
+    await writeFile(path.join(backupDir, 'tpfwb.instance.json'), JSON.stringify(manifest, null, 2));
+    await writeFile(path.join(backupDir, 'tpfwb.lock.json'), JSON.stringify(lock, null, 2));
     const envText = await readFile(paths.envPath, 'utf8').catch(() => '');
     if (envText) {
       const redacted = Object.entries(redactEnv(parseEnv(envText)))
@@ -157,7 +157,7 @@ export async function instanceBackup(
   const files = await hashFilesIn(backupDir, ['backup-manifest.json']);
   const backupManifest = buildBackupManifest({
     instanceId,
-    selfhelpVersion: manifest.versions.selfhelp,
+    tpfwbVersion: manifest.versions.tpfwb,
     migrationVersion: lock.core.migrationVersion,
     plugins: manifest.installedPlugins,
     mode,

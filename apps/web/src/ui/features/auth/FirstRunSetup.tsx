@@ -58,7 +58,7 @@ export function FirstRunSetup({ client, onSuccess }: FirstRunSetupProps): JSX.El
       >
         <Stack gap="md">
           <div>
-            <Title order={3}>Welcome to SelfHelp Manager</Title>
+            <Title order={3}>Welcome to TPF Workbench Manager</Title>
             <Text size="sm" c="dimmed" mt={4}>
               Create the operator account you will use to sign in to this console. This screen only exists
               while no account has been created.
@@ -67,8 +67,8 @@ export function FirstRunSetup({ client, onSuccess }: FirstRunSetupProps): JSX.El
 
           <Alert tone="info" title="What this account is for">
             <List size="sm" spacing={4}>
-              <List.Item>Managing SelfHelp instances on this server (install, update, backup).</List.Item>
-              <List.Item>It is local to this manager — it is not a SelfHelp CMS user.</List.Item>
+              <List.Item>Managing TPF Workbench instances on this server (install, update, backup).</List.Item>
+              <List.Item>It is local to this manager — it is not a TPF Workbench CMS user.</List.Item>
               <List.Item>More operators can be added later via the CLI.</List.Item>
             </List>
           </Alert>

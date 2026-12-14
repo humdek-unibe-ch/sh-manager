@@ -24,10 +24,10 @@ describe('OperationsConsole', () => {
     expect(await screen.findByRole('button', { name: 'Instance clinic-a' })).toBeInTheDocument();
     expect((await screen.findAllByText('Instances')).length).toBeGreaterThan(0);
     // The old, non-existent command spellings must never come back.
-    expect(screen.queryByText(/sh-manager backup create/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/sh-manager support bundle/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/tpfwb-manager backup create/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/tpfwb-manager support bundle/i)).not.toBeInTheDocument();
     // CLI-only diagnostics use the real command names.
-    expect(screen.getByText(/sh-manager instance support-bundle/i)).toBeInTheDocument();
+    expect(screen.getByText(/tpfwb-manager instance support-bundle/i)).toBeInTheDocument();
   });
 
   it('runs the environment checks automatically on load — nothing stays "Pending"', async () => {
@@ -57,7 +57,7 @@ describe('OperationsConsole', () => {
     render(<OperationsConsole client={makeFakeClient({ instances: [], serverInitialized: false })} />);
 
     // Straight into the guided setup (welcome step), not an empty dashboard.
-    expect(await screen.findByText('Set up SelfHelp on this server')).toBeInTheDocument();
+    expect(await screen.findByText('Set up TPF Workbench on this server')).toBeInTheDocument();
     expect((await screen.findAllByText(/first instance/i)).length).toBeGreaterThan(0);
   });
 
@@ -65,7 +65,7 @@ describe('OperationsConsole', () => {
     render(<OperationsConsole client={makeFakeClient()} />);
 
     expect(await screen.findByText('Manager version')).toBeInTheDocument();
-    expect(await screen.findByText(/sh-manager 0\.1\.4/)).toBeInTheDocument();
+    expect(await screen.findByText(/tpfwb-manager 0\.1\.4/)).toBeInTheDocument();
     // Shown twice by design: the metric card hint + the version card badge.
     expect((await screen.findAllByText('Up to date')).length).toBeGreaterThan(0);
   });
@@ -74,10 +74,10 @@ describe('OperationsConsole', () => {
     render(<OperationsConsole client={makeFakeClient({ managerUpdateAvailable: true })} />);
 
     expect((await screen.findAllByText(/Update available: 0\.2\.0/)).length).toBeGreaterThan(0);
-    expect(await screen.findByText(/docker pull ghcr\.io\/humdek-unibe-ch\/sh-manager:v0\.2\.0/)).toBeInTheDocument();
+    expect(await screen.findByText(/docker pull ghcr\.io\/humdek-unibe-ch\/tpfwb-manager:v0\.2\.0/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Release notes for 0\.2\.0/i })).toHaveAttribute(
       'href',
-      'https://github.com/humdek-unibe-ch/sh-manager/releases/tag/v0.2.0',
+      'https://github.com/humdek-unibe-ch/tpfwb-manager/releases/tag/v0.2.0',
     );
   });
 
