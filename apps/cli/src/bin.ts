@@ -70,7 +70,7 @@ function fail(err: unknown): never {
           'If you DID initialize and run the manager via Docker, this command was started without the\n' +
           'state folder mounted at /opt/tpfwb - reuse the exact same -v flag for every command,\n' +
           'or generate the wrapper script once and use it instead:\n' +
-          '  docker run --rm <image> wrapper --shell powershell > shm.ps1   (bash: --shell bash > shm.sh)',
+          '  docker run --rm <image> wrapper --shell powershell > tpfwb.ps1   (bash: --shell bash > tpfwb.sh)',
       );
     }
   }
@@ -78,7 +78,7 @@ function fail(err: unknown): never {
 }
 
 // Forgive a redundant leading `tpfwb-manager` token before any parsing
-// (`./shm.ps1 tpfwb-manager instance health x` must behave like the same command
+// (`./tpfwb.ps1 tpfwb-manager instance health x` must behave like the same command
 // without the token).
 const argv = stripRedundantManagerToken(process.argv);
 
@@ -169,14 +169,14 @@ program
 
 program
   .command('wrapper')
-  .description('Print a small `shm` wrapper script that runs the manager image with the right mounts (save it into your state folder)')
+  .description('Print a small `tpfwb` wrapper script that runs the manager image with the right mounts (save it into your state folder)')
   .requiredOption('--shell <shell>', 'powershell|bash')
   .option('--state-root <path>', 'bake an explicit state folder path (default: the folder the saved script lives in)')
   .option('--image <ref>', 'manager image reference (default: the official :latest image)')
-  .option('--web-port <port>', 'published GUI port for `shm web`', (v) => parseInt(v, 10), 8765)
+  .option('--web-port <port>', 'published GUI port for `tpfwb web`', (v) => parseInt(v, 10), 8765)
   .action((opts) => {
     try {
-      // Only the script goes to stdout so `… wrapper --shell powershell > shm.ps1` stays clean.
+      // Only the script goes to stdout so `… wrapper --shell powershell > tpfwb.ps1` stays clean.
       process.stdout.write(
         generateWrapperScript({
           shell: opts.shell as WrapperShell,
@@ -185,7 +185,7 @@ program
           webPort: opts.webPort as number,
         }),
       );
-      console.error('Save the script into your state folder, then run it from anywhere (e.g. .\\shm.ps1 server init …).');
+      console.error('Save the script into your state folder, then run it from anywhere (e.g. .\\tpfwb.ps1 server init …).');
     } catch (err) {
       fail(err);
     }

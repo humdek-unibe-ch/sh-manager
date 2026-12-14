@@ -61,7 +61,7 @@ describe('InstanceDetail', () => {
 
     // Installed plugins card lists each plugin id + version.
     expect(screen.getByText('Installed plugins')).toBeInTheDocument();
-    expect(screen.getByText('sh-shp-llm')).toBeInTheDocument();
+    expect(screen.getByText('tpfwb-pl-llm')).toBeInTheDocument();
     expect(screen.getByText('1.1.0')).toBeInTheDocument();
   });
 

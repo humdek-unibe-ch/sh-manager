@@ -4,7 +4,7 @@
 
 First version as TPF Workbench (`tpfwb-manager` / `@tpfwb/manager`). The entries of the earlier versions follow below, under "Before TPF Workbench".
 
-Formerly: `sh-manager` / `@selfhelp/manager` 1.0.0 to 1.9.0; entries below.
+Formerly: `sh-manager` / `@selfhelp/manager` 1.0.0 to 1.9.0; the wrapper command `shm` (`shm.sh`, `shm.ps1`) is now `tpfwb` (`tpfwb.sh`, `tpfwb.ps1`); entries below.
 
 ### What this package contains (summary of the work before the rebrand)
 
@@ -476,12 +476,12 @@ A single manager `0.1.0` installs and manages TPF Workbench `0.x` pre-release in
   update runbook notes that self-update waits for in-flight operations.
 - The release/publishing runbook documents the optional release-notification email
   and the repository secrets it needs.
-- **Install docs now make `shm` a permanent command instead of a shell `alias`.**
-  The README + operator install guide install the wrapper to `/usr/local/bin/shm`
+- **Install docs now make `tpfwb` a permanent command instead of a shell `alias`.**
+  The README + operator install guide install the wrapper to `/usr/local/bin/tpfwb`
   with `wrapper --shell bash --state-root /opt/tpfwb`, because a shell `alias`
-  is session-scoped and disappears in a new SSH session (`shm: command not found`
+  is session-scoped and disappears in a new SSH session (`tpfwb: command not found`
   — the most common "it broke" report). Added a clean reinstall/rebuild section
-  (`shm reinstall`) and a note that `update`/`reinstall` run the latest *published*
+  (`tpfwb reinstall`) and a note that `update`/`reinstall` run the latest *published*
   image (run from source to test unreleased changes).
 
 ### [1.5.7] - 2026-06-16
@@ -577,15 +577,15 @@ A single manager `0.1.0` installs and manages TPF Workbench `0.x` pre-release in
 #### Changed
 - **`README.md` rewritten to match the actual CLI surface.** The biggest source
   of confusion: `up` / `down` / `update` / `reinstall` / `web` are verbs of the
-  generated **wrapper script** (`shm.sh` / `shm.ps1`), not `tpfwb-manager` CLI
+  generated **wrapper script** (`tpfwb.sh` / `tpfwb.ps1`), not `tpfwb-manager` CLI
   subcommands — and a bare `docker run … tpfwb-manager` alias also never publishes
-  the GUI port, so `shm web` through it is unreachable (the "I see the old GUI /
+  the GUI port, so `tpfwb web` through it is unreachable (the "I see the old GUI /
   can't reach it" report). The Linux quickstart now generates and uses the
   wrapper (consistent with Windows), the lifecycle section states these are
   wrapper-only verbs, and a **complete command reference** documents every
   `server` / `instance` / `admin` command from the code — including the
   instance "up/down" (`instance enable` / `instance remove --mode disable`) and
-  `server start`. Examples use `shm`.
+  `server start`. Examples use `tpfwb`.
 
 ### [1.5.3] - 2026-06-16
 
@@ -616,7 +616,7 @@ A single manager `0.1.0` installs and manages TPF Workbench `0.x` pre-release in
 #### Changed
 - **`docs/operator/reverse-proxy-and-apache.md` now documents the proxy
   self-heal and the `server start` repair**, and clarifies that on a Docker-only
-  install the command is the `shm` alias/wrapper (the in-image binary is
+  install the command is the `tpfwb` alias/wrapper (the in-image binary is
   `tpfwb-manager`).
 
 ### [1.5.2] - 2026-06-16
@@ -1187,9 +1187,9 @@ separately; the manager cannot fix them on its own:
 - **Stateless server endpoints for the console** — `GET /api/server/status`
   and `POST /api/server/preflight` (Docker, internet, registry, resources in
   one call) replace the wizard-session check routes.
-- **Manager lifecycle verbs in the wrapper script** — `shm up` (background
-  GUI), `shm down` (stop; instances keep running), `shm update`
-  (self-update), `shm reinstall` (down + fresh pull + up). All state lives
+- **Manager lifecycle verbs in the wrapper script** — `tpfwb up` (background
+  GUI), `tpfwb down` (stop; instances keep running), `tpfwb update`
+  (self-update), `tpfwb reinstall` (down + fresh pull + up). All state lives
   in the state folder, so a reinstalled manager reconnects to existing
   instances automatically.
 
@@ -1359,7 +1359,7 @@ separately; the manager cannot fix them on its own:
   install-generated token + the exec transport (no hand-wired token, no
   exposed backend port for the loop path).
 - Wrapper scripts and the CLI strip a redundant leading `tpfwb-manager` token,
-  so pasted `./shm.ps1 tpfwb-manager …` commands work; missing-manifest errors
+  so pasted `./tpfwb.ps1 tpfwb-manager …` commands work; missing-manifest errors
   now name the state root, known instances and the repair command.
 - Operator docs/deploy examples updated for the exec-transport default; the
   GUI guide documents the security model (auth + CSRF + journal/audit), the
@@ -1549,7 +1549,7 @@ separately; the manager cannot fix them on its own:
   detail instead of a bare "Provisioning failed.", and the wizard checklist
   marks the step that actually failed rather than wherever the progress
   animation happened to stop.
-- **`shm web` prints a browsable URL** — the listen message now shows
+- **`tpfwb web` prints a browsable URL** — the listen message now shows
   `http://localhost:8765` (the published loopback port) instead of the
   in-container bind address `http://0.0.0.0:8765`, which is not reachable from
   the host browser.
@@ -1591,12 +1591,12 @@ paths, and the image distributes its own wrapper script.
   documented Linux production layout) discover an identity mapping and keep
   emitting today's relative binds — zero behavior change. Escape hatch:
   `TPFWB_ENGINE_ROOT=<path|off>`.
-- **`tpfwb-manager wrapper --shell powershell|bash`** — prints a small `shm`
+- **`tpfwb-manager wrapper --shell powershell|bash`** — prints a small `tpfwb`
   wrapper script so the image distributes its own convenience layer
-  (`docker run --rm … wrapper --shell powershell > shm.ps1`). The script
+  (`docker run --rm … wrapper --shell powershell > tpfwb.ps1`). The script
   mounts the socket + state folder (default: the folder the script is saved
   in), forwards every command, publishes the GUI loopback-only for
-  `shm web` (`--web-port`, default 8765), survives Git Bash path mangling
+  `tpfwb web` (`--web-port`, default 8765), survives Git Bash path mangling
   (`cygpath` + `MSYS_NO_PATHCONV`), and supports `--state-root`/`--image`
   overrides.
 
@@ -1606,7 +1606,7 @@ paths, and the image distributes its own wrapper script.
   matching the web wizard. Release signature/checksum verification against the
   pinned trusted keys is unaffected by the registry URL.
 - **Windows quickstart rewritten** around the generated wrapper: pull →
-  generate `shm.ps1` → `server init` → `instance install` → `shm web`, with
+  generate `tpfwb.ps1` → `server init` → `instance install` → `tpfwb web`, with
   PowerShell as the primary shell and no manual path translation anywhere.
   `install.md`, `quick-reference.md`, and the README follow the new flow, and
   the "not initialized" CLI hint now points at the wrapper.

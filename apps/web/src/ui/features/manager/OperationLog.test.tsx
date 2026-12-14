@@ -47,7 +47,7 @@ describe('isProblemLogLine (errors-only log filter)', () => {
       '[2026-06-16T08:40:21.066Z] warning: DNS does not resolve to this server',
       '[2026-06-16T08:40:21.066Z] Operation #12 rejected (blocked): destructive migration',
       '[2026-06-16T08:40:21.066Z] --- rollback ---',
-      '[2026-06-16T08:40:21.066Z] Plugin install sh-shp-survey-js failed: composer error',
+      '[2026-06-16T08:40:21.066Z] Plugin install tpfwb-pl-survey_js failed: composer error',
       '[2026-06-16T08:40:21.066Z] interrupted by manager restart',
     ];
     for (const line of problems) expect(isProblemLogLine(line)).toBe(true);

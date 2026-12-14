@@ -126,7 +126,7 @@ export function fakeManifest(overrides: Partial<InstanceManifest> = {}): Instanc
       internalSymfonyUrl: 'http://backend',
       symfonyApiPrefix: '/cms-api/v1',
     },
-    installedPlugins: [{ id: 'sh-shp-llm', version: '1.1.0' }],
+    installedPlugins: [{ id: 'tpfwb-pl-llm', version: '1.1.0' }],
     ...overrides,
   };
 }

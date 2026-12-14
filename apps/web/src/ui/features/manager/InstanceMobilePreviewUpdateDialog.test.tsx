@@ -84,9 +84,9 @@ describe('InstanceMobilePreviewUpdateDialog', () => {
           status: 'blocked',
           evaluations: [
             {
-              pluginId: 'sh-shp-survey-js',
+              pluginId: 'tpfwb-pl-survey_js',
               verdict: 'incompatible',
-              message: 'sh-shp-survey-js requires mobile renderer ">=0.3.0" but the preview image ships 0.1.0.',
+              message: 'tpfwb-pl-survey_js requires mobile renderer ">=0.3.0" but the preview image ships 0.1.0.',
             },
           ],
         },

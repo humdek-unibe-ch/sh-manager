@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: QA testers and server operators
 Status: Active
 Applies to: `tpfwb-manager` (manager tool `1.4.0+`)
-Last verified: 2026-06-15
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-15
 Source of truth: `apps/cli/src/bin.ts`, `apps/web/src`, `e2e/docker-e2e.test.ts`
 
 This is the structured manual test plan for a manager release. It complements —
@@ -40,7 +40,7 @@ Conventions used in the steps:
 
 - `website1`, `website2` … are example instance ids; any `[a-z0-9-]` id works.
 - Commands are shown as `tpfwb-manager …`; on wrapper installs use
-  `./shm.sh <args>` / `.\shm.ps1 <args>` instead (same arguments).
+  `./tpfwb.sh <args>` / `.\tpfwb.ps1 <args>` instead (same arguments).
 - The web console is `http://127.0.0.1:8765` (wrapper default port).
 - Never paste real secrets/DSNs into results files — redact like the UI does.
 
@@ -100,7 +100,7 @@ Conventions used in the steps:
 
 - **Severity**: Critical
 - **Preconditions**: Fresh server, no operator created yet; web GUI running
-  (`./shm.sh up` or `npm -w @tpfwb/manager-web run dev` on a dev machine).
+  (`./tpfwb.sh up` or `npm -w @tpfwb/manager-web run dev` on a dev machine).
 - **Steps**:
   1. Open `http://127.0.0.1:8765` in a browser.
   2. Complete the one-time operator creation form (e-mail + password).
@@ -826,15 +826,15 @@ and parks plugin operations; the manager runs the composer step and finalizes.
 Preconditions: wrapper script generated per
 [install.md](../operator/install.md) /
 [windows-quickstart.md](../operator/windows-quickstart.md)
-(`docker run --rm <image> wrapper --shell bash > shm.sh` or
-`--shell powershell > shm.ps1`).
+(`docker run --rm <image> wrapper --shell bash > tpfwb.sh` or
+`--shell powershell > tpfwb.ps1`).
 
 ### QA-WRAP-001 — `up` / `down`
 
 - **Severity**: High
 - **Steps**:
-  1. Run `./shm.sh up`; open `http://127.0.0.1:8765`.
-  2. Run `./shm.sh down`.
+  1. Run `./tpfwb.sh up`; open `http://127.0.0.1:8765`.
+  2. Run `./tpfwb.sh down`.
 - **Expected**: `up` starts the GUI container in the background and prints
   the URL; `down` stops + removes ONLY the manager container — instances keep
   running untouched.
@@ -844,7 +844,7 @@ Preconditions: wrapper script generated per
 
 - **Severity**: High
 - **Steps**:
-  1. Run `./shm.sh update`.
+  1. Run `./tpfwb.sh update`.
 - **Expected**: The manager pulls its new image and restarts the GUI on it;
   afterwards the console shows the new version and reconnects to all existing
   instances automatically.
@@ -854,7 +854,7 @@ Preconditions: wrapper script generated per
 
 - **Severity**: High
 - **Steps**:
-  1. Run `./shm.sh reinstall`.
+  1. Run `./tpfwb.sh reinstall`.
   2. Open the console and check the instance list + health.
 - **Expected**: Fresh image, same state folder: every instance is still
   listed, healthy, and operable — no data or registration is lost.
@@ -936,7 +936,7 @@ Follow [install.md](../operator/install.md). Summary for a QA host:
 1. Docker Engine 24+ with Compose v2 (`docker compose version`).
 2. A dedicated install root, e.g. `/opt/tpfwb-qa` (delete it after the
    run; QA-PURGE leaves only backups).
-3. Generate the wrapper: `docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell bash > shm.sh && chmod +x shm.sh` (save it inside the install root).
+3. Generate the wrapper: `docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell bash > tpfwb.sh && chmod +x tpfwb.sh` (save it inside the install root).
 4. Local mode is sufficient for everything except QA-ADDR-002 (needs a
    production-mode server with real DNS).
 5. For QA-SCHED-006 install the systemd units from [deploy/](../../deploy/README.md).
@@ -952,8 +952,8 @@ Follow [windows-quickstart.md](../operator/windows-quickstart.md). Summary:
 
 1. Docker Desktop with the WSL2 backend; ensure it is running before any
    command.
-2. PowerShell wrapper: `docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell powershell > shm.ps1` (saved into the state folder, e.g. `C:\tpfwb-qa`).
-3. Run every CLI case through `.\shm.ps1 <args>`.
+2. PowerShell wrapper: `docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest wrapper --shell powershell > tpfwb.ps1` (saved into the state folder, e.g. `C:\tpfwb-qa`).
+3. Run every CLI case through `.\tpfwb.ps1 <args>`.
 
 Platform notes:
 
@@ -961,8 +961,8 @@ Platform notes:
   find the state under the chosen state folder (see
   [local-windows-walkthrough.md](../operator/local-windows-walkthrough.md)).
 - Windows has no systemd/cron: QA-SCHED-006 is replaced by Task Scheduler
-  running `.\shm.ps1 server run-scheduled-backups` every 15 minutes, OR by
-  relying on the web GUI's built-in scheduler loop (keep `.\shm.ps1 up`
+  running `.\tpfwb.ps1 server run-scheduled-backups` every 15 minutes, OR by
+  relying on the web GUI's built-in scheduler loop (keep `.\tpfwb.ps1 up`
   running and verify QA-SCHED-002 happens automatically at the scheduled
   time).
 - The `0600` permission check (Appendix A) does not apply to NTFS; instead

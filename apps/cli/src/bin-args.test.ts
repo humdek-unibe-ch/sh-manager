@@ -52,7 +52,7 @@ describe('tpfwb-manager argv parsing', () => {
   }, 60_000);
 
   it('forgives a redundant leading `tpfwb-manager` token (wrapper paste case)', async () => {
-    // `./shm.ps1 tpfwb-manager instance install` reaches the container as
+    // `./tpfwb.ps1 tpfwb-manager instance install` reaches the container as
     // `tpfwb-manager instance install …`. With stripping, commander parses the
     // real subcommand (missing --id error) instead of `unknown command`.
     const res = await runCli(['tpfwb-manager', 'instance', 'install', '--version', 'latest']);

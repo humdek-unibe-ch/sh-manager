@@ -3,7 +3,7 @@
 Audience: Server operators
 Status: Active
 Applies to: `tpfwb-manager` (manager tool `0.1.6+`, manages the TPF Workbench 0.x pre-release platform line)
-Last verified: 2026-06-12
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-12
 Source of truth: `apps/cli/src/bin.ts`, `apps/cli/src/actions.ts`, `apps/web/src/bin.ts`
 
 This is the **single walkthrough** of the whole instance lifecycle, from an empty
@@ -131,7 +131,7 @@ the snapshot if the recreate dropped it.
 A CMS-requested update only leaves `requested` until something drains it. Two
 supported setups:
 
-- **Web console (simplest)** — while `tpfwb-manager web` (wrapper: `./shm.sh up`)
+- **Web console (simplest)** — while `tpfwb-manager web` (wrapper: `./tpfwb.sh up`)
   runs, a background poller drains all inventory instances every 15 s
   (`TPFWB_MANAGER_CMS_POLL_SECONDS` overrides) and journals each run — see
   [GUI instance management](gui-instance-management.md).

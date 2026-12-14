@@ -3,7 +3,7 @@
 Audience: Server operators
 Status: Active
 Applies to: `tpfwb-manager` (manager tool `0.1.6+`, installs the TPF Workbench 0.x pre-release line)
-Last verified: 2026-06-16
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-16
 Source of truth: `apps/cli/src/bin.ts`, `apps/web/src/bin.ts`, `apps/web/src/server.ts`
 
 This installs TPF Workbench on a fresh server in two stages: **bootstrap the server**
@@ -29,8 +29,8 @@ isolated TPF Workbench site). You can do both from the **web wizard** or the **C
 
 The recommended way to run the manager is the published Docker image — nothing
 to build or install beyond Docker itself. Install the image's generated wrapper
-script as a **permanent `shm` command** on your `PATH`. The wrapper bakes in the
-Docker socket + state mounts, publishes the GUI port for `shm web`, and adds the
+script as a **permanent `tpfwb` command** on your `PATH`. The wrapper bakes in the
+Docker socket + state mounts, publishes the GUI port for `tpfwb web`, and adds the
 lifecycle verbs (`up`/`down`/`update`/`reinstall`/`web`). `--state-root` bakes
 `/opt/tpfwb` into the script so it works from any directory:
 
@@ -39,15 +39,15 @@ docker pull ghcr.io/humdek-unibe-ch/tpfwb-manager:latest
 
 mkdir -p /opt/tpfwb
 docker run --rm ghcr.io/humdek-unibe-ch/tpfwb-manager:latest \
-  wrapper --shell bash --state-root /opt/tpfwb | sudo tee /usr/local/bin/shm >/dev/null
-sudo chmod +x /usr/local/bin/shm
-shm --version
+  wrapper --shell bash --state-root /opt/tpfwb | sudo tee /usr/local/bin/tpfwb >/dev/null
+sudo chmod +x /usr/local/bin/tpfwb
+tpfwb --version
 ```
 
-> **Use the installed command, not a shell `alias`.** A shell `alias shm=...`
+> **Use the installed command, not a shell `alias`.** A shell `alias tpfwb=...`
 > only lives in the shell that defined it, so the next SSH session fails with
-> `shm: command not found` — the most common "it's broken" report. Installing the
-> script to `/usr/local/bin/shm` makes `shm` permanent for every shell and user.
+> `tpfwb: command not found` — the most common "it's broken" report. Installing the
+> script to `/usr/local/bin/tpfwb` makes `tpfwb` permanent for every shell and user.
 > Do not *symlink* the script onto `PATH` either: without `--state-root` it would
 > look for state next to the symlink. Always generate it with `--state-root`.
 
@@ -57,8 +57,8 @@ at `/opt/tpfwb` on both sides is the documented default; if you mount a
 *different* host folder there, the manager discovers the engine-side path by
 inspecting its own container and translates generated bind mounts
 automatically (override with `TPFWB_ENGINE_ROOT`, see Configuration).
-Where this page says `tpfwb-manager ...`, run `shm ...`; for the web UI run
-`shm up` (background) or `shm web` (foreground). Running from a
+Where this page says `tpfwb-manager ...`, run `tpfwb ...`; for the web UI run
+`tpfwb up` (background) or `tpfwb web` (foreground). Running from a
 source checkout (`npm run cli -- ...`) is for development.
 
 ### Reinstall / rebuild the manager cleanly
@@ -67,13 +67,13 @@ The manager container is **disposable** — removing and recreating it never
 touches instances or state. To rebuild the GUI on the latest published image:
 
 ```bash
-shm reinstall    # remove the old GUI container, docker pull, start fresh; state survives
-shm server status
+tpfwb reinstall    # remove the old GUI container, docker pull, start fresh; state survives
+tpfwb server status
 ```
 
-`shm update` does the same pull + recreate via `self-update`. Both keep every
+`tpfwb update` does the same pull + recreate via `self-update`. Both keep every
 instance, volume, secret, backup and manifest intact. (To recover a wrapper that
-went missing — e.g. `shm: command not found` after a rebuild — just re-run the
+went missing — e.g. `tpfwb: command not found` after a rebuild — just re-run the
 install block above; it is idempotent.)
 
 ## Option A — the web UI (recommended)
@@ -82,7 +82,7 @@ install block above; it is idempotent.)
 
 ```bash
 # via the wrapper (recommended; runs in the background):
-shm up
+tpfwb up
 
 # or directly from the Docker image (binds 0.0.0.0 inside the container; the
 # published port stays loopback-only on the server):

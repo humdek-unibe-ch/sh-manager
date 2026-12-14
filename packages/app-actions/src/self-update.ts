@@ -341,7 +341,7 @@ export async function applySelfUpdate(check: SelfUpdateCheck, opts: ApplySelfUpd
       webRestarted: false,
       webRestartHint:
         `The GUI container (${webName}) is running this updater, so it was not restarted. ` +
-        'Stop it and start it again (e.g. re-run `shm web`) to load the new image.',
+        'Stop it and start it again (e.g. re-run `tpfwb web`) to load the new image.',
     };
   }
 
@@ -381,7 +381,7 @@ export async function applySelfUpdate(check: SelfUpdateCheck, opts: ApplySelfUpd
       webRestarted: false,
       webRestartHint:
         `The new image was pulled, but restarting the GUI container failed: ` +
-        `${err instanceof Error ? err.message : String(err)}. Start it again manually (e.g. re-run \`shm web\`).`,
+        `${err instanceof Error ? err.message : String(err)}. Start it again manually (e.g. re-run \`tpfwb web\`).`,
     };
   }
 }

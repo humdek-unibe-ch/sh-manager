@@ -195,7 +195,7 @@ export async function startWebUi(opts: WebUiOptions = {}): Promise<{ host: strin
     );
   }
   if (bound.host === '0.0.0.0' || bound.host === '::') {
-    console.log('Reachable only through the published port (the shm wrapper publishes it on 127.0.0.1).');
+    console.log('Reachable only through the published port (the tpfwb wrapper publishes it on 127.0.0.1).');
   } else if (!allowNonLocal) {
     console.log('Bound to localhost only. Use an SSH tunnel for remote access.');
   }

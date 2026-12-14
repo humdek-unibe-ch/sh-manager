@@ -3,7 +3,7 @@
 Audience: Server operators
 Status: Active
 Applies to: `tpfwb-manager` (manager tool `0.1.6+`)
-Last verified: 2026-06-12
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-12
 Source of truth: `apps/cli/src/bin.ts`
 
 The commands you reach for most. `<root>` is the TPF Workbench root (default
@@ -69,8 +69,8 @@ or via an SSH tunnel — see [Database access](database-access.md).
 | Install local (port, no SSL) | `tpfwb-manager instance install --id demo1 --mode local --port 8080 --version latest --provision --admin-email you@example.test` |
 | Use a dev/test registry | add `--registry <url>` (default: the official registry) |
 | Install with a real SMTP relay | add `--mailer-dsn smtp://user:pass@mail.example.org:587` |
-| Web UI (localhost BFF) | `tpfwb-manager web` (alias: `tpfwb-manager-web --root /opt/tpfwb`; wrapper: `./shm.sh up`) |
-| Generate the `shm` wrapper script | `tpfwb-manager wrapper --shell powershell\|bash > shm.ps1` (save into the state folder) |
+| Web UI (localhost BFF) | `tpfwb-manager web` (alias: `tpfwb-manager-web --root /opt/tpfwb`; wrapper: `./tpfwb.sh up`) |
+| Generate the `tpfwb` wrapper script | `tpfwb-manager wrapper --shell powershell\|bash > tpfwb.ps1` (save into the state folder) |
 | Server initialized? | `tpfwb-manager server status` |
 
 ## Outbound mail (SMTP)
@@ -108,9 +108,9 @@ or via an SSH tunnel — see [Database access](database-access.md).
 | Frontend-only apply | `tpfwb-manager instance update-frontend website1` |
 | Frontend-only target a version | `tpfwb-manager instance update-frontend website1 --version 0.1.7` |
 | Process a CMS-requested update | `tpfwb-manager instance process-operations website1` (execs into the backend container; `--backend-url`/`--token` only for remote setups) |
-| Update the manager itself | `tpfwb-manager self-update` (pulls the new image + restarts the web GUI container; source: git pull + build) — wrapper: `./shm.sh update` |
+| Update the manager itself | `tpfwb-manager self-update` (pulls the new image + restarts the web GUI container; source: git pull + build) — wrapper: `./tpfwb.sh update` |
 | Only check for a manager update | `tpfwb-manager self-update --check` (exit `2` = update available) |
-| Stop / start / reinstall the manager GUI | `./shm.sh down` · `./shm.sh up` · `./shm.sh reinstall` (instances keep running; state survives) |
+| Stop / start / reinstall the manager GUI | `./tpfwb.sh down` · `./tpfwb.sh up` · `./tpfwb.sh reinstall` (instances keep running; state survives) |
 
 ## Back up / restore / clone
 

@@ -6,7 +6,7 @@
 
 /**
  * Drops one redundant leading `tpfwb-manager` token from user argv
- * (`./shm.ps1 tpfwb-manager instance list`): docs and muscle memory make
+ * (`./tpfwb.ps1 tpfwb-manager instance list`): docs and muscle memory make
  * operators type the binary name even though the wrapper / image entrypoint
  * already IS the manager, and commander would reject it with
  * `unknown command 'tpfwb-manager'`. Only the first user token (argv[2]) is

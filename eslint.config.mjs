@@ -223,7 +223,7 @@ export default tseslint.config(
     },
   },
 
-  // @tpfwb/manager-schemas: imports no other @shm package and no apps/.
+  // @tpfwb/manager-schemas: imports no other @tpfwb package and no apps/.
   {
     name: 'tpfwb/manager-layers/schemas',
     files: ['packages/schemas/**/*.{ts,tsx}'],
@@ -247,7 +247,7 @@ export default tseslint.config(
             {
               group: ['@tpfwb/manager-*'],
               message:
-                'rule 9.5: @tpfwb/manager-schemas imports no other @shm package. Schemas is the bottom of the package graph.',
+                'rule 9.5: @tpfwb/manager-schemas imports no other @tpfwb package. Schemas is the bottom of the package graph.',
             },
             {
               group: [

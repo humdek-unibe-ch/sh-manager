@@ -3,7 +3,7 @@
 Audience: Server operators
 Status: Active
 Applies to: `tpfwb-manager` (manager tool `0.1.6+`, manages the TPF Workbench 0.x pre-release platform line)
-Last verified: 2026-06-16 (scheduler row: 2026-11-28)
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-16 (scheduler row: 2026-11-28)
 Source of truth: `apps/cli/src/actions.ts`, `packages/core/src`, `packages/docker/src`, backend `src/EventListener`, `docker/Dockerfile`, `docker/scheduler/prod-entrypoint.sh`
 
 Symptom-first triage. Start with the two diagnostics that cover most cases, then
@@ -372,13 +372,13 @@ operation (install/update/backup/**plugin drain**) is in progress — see below.
     just drops in-flight connections briefly, so reconnect/reload — do not tear
     the tunnel down.
   - **The GUI container must actually be recreated.** Run the update from a
-    *separate* shell with the wrapper (`./shm.sh update` / `.\shm.ps1 update`) or
+    *separate* shell with the wrapper (`./tpfwb.sh update` / `.\tpfwb.ps1 update`) or
     `tpfwb-manager self-update`; this recreates `tpfwb-manager-web` on the new image. A
     `self-update` run *inside* the `tpfwb-manager-web` container cannot restart
-    itself — it prints a note telling you to restart it (`./shm.sh up`).
+    itself — it prints a note telling you to restart it (`./tpfwb.sh up`).
   - **Still old after a reload?** Then the running container is on an **old
     image**, and no browser cache-clearing can fix it. Force a clean recreate:
-    `./shm.sh reinstall` (`.\shm.ps1 reinstall`) — it stops the GUI, `docker pull`s
+    `./tpfwb.sh reinstall` (`.\tpfwb.ps1 reinstall`) — it stops the GUI, `docker pull`s
     the image fresh, and starts it again. Confirm the version on the dashboard's
     **Manager** card matches what you expect (it reads the *running* build, so a
     wrong number here means the container, not the browser, is stale).
@@ -404,7 +404,7 @@ Nothing is draining the operations queue. The CMS System page shows the
 **manager loop** component ("last seen") — `down` or stale means no drain loop
 has contacted this instance recently. Start one:
 
-- the web console (`tpfwb-manager web`, wrapper: `./shm.sh up`) drains all
+- the web console (`tpfwb-manager web`, wrapper: `./tpfwb.sh up`) drains all
   instances automatically — see
   [GUI instance management](gui-instance-management.md);
 - or run `tpfwb-manager instance process-operations <id>` once / wire the
