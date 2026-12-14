@@ -59,11 +59,11 @@ export async function serveStatic(clientDir: string, urlPath: string, res: Serve
 }
 
 /** Minimal page served when the built SPA is missing (dev / broken image). */
-const FALLBACK_SHELL = `<!doctype html><html><head><meta charset="utf-8"><title>SelfHelp Manager</title></head>
+const FALLBACK_SHELL = `<!doctype html><html><head><meta charset="utf-8"><title>TPF Workbench Manager</title></head>
 <body style="font-family: system-ui; max-width: 40rem; margin: 4rem auto;">
-<h1>SelfHelp Manager</h1>
+<h1>TPF Workbench Manager</h1>
 <p>The web console assets are not built. Run <code>npm run build</code> (or use the official
-<code>sh-manager</code> Docker image) and reload this page.</p>
+<code>tpfwb-manager</code> Docker image) and reload this page.</p>
 </body></html>`;
 
 /** Serve the SPA shell (`index.html`) or the inline fallback when it is absent. */

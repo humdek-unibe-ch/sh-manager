@@ -45,7 +45,7 @@ describe('instance management APIs', () => {
         return {
           summary: (await this.list())[0]!,
           manifest: null,
-          instanceDir: '/opt/selfhelp/instances/clinic-a',
+          instanceDir: '/opt/tpfwb/instances/clinic-a',
         };
       },
       async backups() {
@@ -58,18 +58,18 @@ describe('instance management APIs', () => {
         return { instanceId: 'clinic-a', overall: 'healthy', services: [], checkedAt: '2026-06-01T00:00:00Z' };
       },
       async serverStatus() {
-        return { initialized: true, serverId: 'srv-1', proxyNetwork: 'selfhelp-proxy', instanceCount: 1 };
+        return { initialized: true, serverId: 'srv-1', proxyNetwork: 'tpfwb-proxy', instanceCount: 1 };
       },
       async scanOrphans(id) {
         // 'ghost' models a removed-but-not-fully-deleted id; everything else clean.
         if (id === 'ghost') {
-          return { instanceId: id, registered: false, volumes: ['selfhelp_ghost_mysql_data'], hasDirectory: false, hasOrphans: true };
+          return { instanceId: id, registered: false, volumes: ['tpfwb_ghost_mysql_data'], hasDirectory: false, hasOrphans: true };
         }
         return { instanceId: id, registered: id === 'clinic-a', volumes: [], hasDirectory: false, hasOrphans: false };
       },
       async cleanupOrphans(id) {
         if (id === 'clinic-a') throw new Error(`"${id}" is a registered instance — refusing to delete its data here.`);
-        return { removedVolumes: ['selfhelp_ghost_mysql_data'], removedDirectory: false };
+        return { removedVolumes: ['tpfwb_ghost_mysql_data'], removedDirectory: false };
       },
       async mailer(id) {
         if (id !== 'clinic-a') throw new Error('not found');
@@ -78,10 +78,10 @@ describe('instance management APIs', () => {
       async envConfig(id) {
         return {
           instanceId: id,
-          managedKeys: ['SELFHELP_INSTANCE_ID'],
+          managedKeys: ['TPFWB_INSTANCE_ID'],
           entries: [
             { key: 'JWT_TOKEN_TTL', value: '3600', defaultValue: '3600', managed: false, custom: false, overridden: false },
-            { key: 'SELFHELP_INSTANCE_ID', value: id, defaultValue: id, managed: true, custom: false, overridden: false },
+            { key: 'TPFWB_INSTANCE_ID', value: id, defaultValue: id, managed: true, custom: false, overridden: false },
           ],
         };
       },
@@ -227,7 +227,7 @@ describe('instance management APIs', () => {
   }
 
   it('requires authentication for instance APIs', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base } = await managementBase(tmpRoot);
       const res = await fetch(base + '/api/instances');
@@ -238,11 +238,11 @@ describe('instance management APIs', () => {
   });
 
   it('scans and cleans orphaned resources for a not-registered id (CSRF-guarded)', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
       const authed = { cookie };
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       // Read scan needs auth, works for an id that is not a live instance.
       expect((await fetch(base + '/api/instances/ghost/orphans')).status).toBe(401);
@@ -250,7 +250,7 @@ describe('instance management APIs', () => {
       expect(scan.status).toBe(200);
       const report = (await scan.json()) as { hasOrphans: boolean; volumes: string[] };
       expect(report.hasOrphans).toBe(true);
-      expect(report.volumes).toContain('selfhelp_ghost_mysql_data');
+      expect(report.volumes).toContain('tpfwb_ghost_mysql_data');
 
       // Cleanup is state-changing, so CSRF is required (same guard as remove).
       const noCsrf = await fetch(base + '/api/instances/ghost/orphans/cleanup', { method: 'POST', headers: { cookie } });
@@ -259,18 +259,18 @@ describe('instance management APIs', () => {
       const cleanup = await fetch(base + '/api/instances/ghost/orphans/cleanup', { method: 'POST', headers: mutating });
       expect(cleanup.status).toBe(200);
       const result = (await cleanup.json()) as { removedVolumes: string[] };
-      expect(result.removedVolumes).toContain('selfhelp_ghost_mysql_data');
+      expect(result.removedVolumes).toContain('tpfwb_ghost_mysql_data');
     } finally {
       await rm(tmpRoot, { recursive: true, force: true });
     }
   });
 
   it('serves reads and runs mutations through the journal with 202 + polling', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
       const authed = { cookie };
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       const list = await fetch(base + '/api/instances', { headers: authed });
       expect(list.status).toBe(200);
@@ -312,11 +312,11 @@ describe('instance management APIs', () => {
   });
 
   it('disables and re-enables an instance under their own journaled operation kinds', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
       const authed = { cookie };
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       // State-changing, so CSRF is required (same guard as remove).
       const noCsrf = await fetch(base + '/api/instances/clinic-a/disable', { method: 'POST', headers: { cookie } });
@@ -350,11 +350,11 @@ describe('instance management APIs', () => {
   });
 
   it('toggles safe mode and recovers plugins under their own journaled operation kinds', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
       const authed = { cookie };
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       // State-changing, so CSRF is required.
       const noCsrf = await fetch(base + '/api/instances/clinic-a/safe-mode', {
@@ -399,7 +399,7 @@ describe('instance management APIs', () => {
   });
 
   it('reports server status and runs the stateless preflight', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const seenPorts: number[][] = [];
       const { base, cookie, csrfToken } = await managementBase(
@@ -416,7 +416,7 @@ describe('instance management APIs', () => {
       expect(status.status).toBe(200);
       expect(((await status.json()) as { initialized: boolean }).initialized).toBe(true);
 
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
       const res = await fetch(base + '/api/server/preflight', {
         method: 'POST',
         headers: mutating,
@@ -444,10 +444,10 @@ describe('instance management APIs', () => {
   });
 
   it('reads and sets the backup schedule (server-side validation) and serves the prune preview', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       const get = await fetch(base + '/api/instances/clinic-a/backup-schedule', { headers: { cookie } });
       expect(get.status).toBe(200);
@@ -513,10 +513,10 @@ describe('instance management APIs', () => {
   });
 
   it('reads and sets the instance mailer (validating the DSN)', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       const get = await fetch(base + '/api/instances/clinic-a/mailer', { headers: { cookie } });
       expect(get.status).toBe(200);
@@ -558,10 +558,10 @@ describe('instance management APIs', () => {
   });
 
   it('renames an instance display name (rejecting an empty name)', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       // An empty / whitespace-only name is rejected before any operation starts.
       const bad = await fetch(base + '/api/instances/clinic-a/name', {
@@ -585,16 +585,16 @@ describe('instance management APIs', () => {
   });
 
   it('reads and sets instance env overrides (rejecting non-object payloads)', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       const get = await fetch(base + '/api/instances/clinic-a/env', { headers: { cookie } });
       expect(get.status).toBe(200);
       const env = (await get.json()) as { entries: { key: string; managed: boolean }[]; managedKeys: string[] };
       expect(env.entries.some((e) => e.key === 'JWT_TOKEN_TTL' && !e.managed)).toBe(true);
-      expect(env.managedKeys).toContain('SELFHELP_INSTANCE_ID');
+      expect(env.managedKeys).toContain('TPFWB_INSTANCE_ID');
 
       // A non-object `overrides` is rejected before any operation starts.
       const bad = await fetch(base + '/api/instances/clinic-a/env', {
@@ -618,7 +618,7 @@ describe('instance management APIs', () => {
   });
 
   it('reads instance logs for a service and rejects an unknown service', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie } = await managementBase(tmpRoot);
 
@@ -638,7 +638,7 @@ describe('instance management APIs', () => {
   });
 
   it('reads the shared reverse-proxy (Traefik) logs and rejects a non-numeric tail', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie } = await managementBase(tmpRoot);
 
@@ -657,10 +657,10 @@ describe('instance management APIs', () => {
   });
 
   it('previews and starts a frontend-only update via the dedicated routes', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
 
       // Dry-run is a pure read: it returns the resolved frontend-only plan.
       const dry = await fetch(base + '/api/instances/clinic-a/frontend-update/dry-run', {
@@ -688,14 +688,14 @@ describe('instance management APIs', () => {
   });
 
   it('answers 409 when the instance is already locked by another operation', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
       const locks = new InstanceLocks(tmpRoot);
       const held = await locks.acquire('clinic-a', 'op-existing');
       const res = await fetch(base + '/api/instances/clinic-a/update', {
         method: 'POST',
-        headers: { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken },
+        headers: { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken },
         body: JSON.stringify({}),
       });
       expect(res.status).toBe(409);
@@ -706,10 +706,10 @@ describe('instance management APIs', () => {
   });
 
   it('validates create requests before starting an operation (and accepts mailer/letsencrypt fields)', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
       const post = (body: unknown) =>
         fetch(base + '/api/instances', { method: 'POST', headers: mutating, body: JSON.stringify(body) });
 
@@ -756,10 +756,10 @@ describe('instance management APIs', () => {
   }
 
   it('clones a production source by domain and rejects a missing/duplicate domain', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
       const post = (body: unknown) =>
         fetch(base + '/api/instances/clinic-a/clone', { method: 'POST', headers: mutating, body: JSON.stringify(body) });
 
@@ -778,10 +778,10 @@ describe('instance management APIs', () => {
   });
 
   it('changes an instance address through the journal and validates the input', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-mgmt-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-mgmt-'));
     try {
       const { base, cookie, csrfToken } = await managementBase(tmpRoot);
-      const mutating = { cookie, 'Content-Type': 'application/json', 'x-shm-csrf': csrfToken };
+      const mutating = { cookie, 'Content-Type': 'application/json', 'x-tpfwb-manager-csrf': csrfToken };
       const post = (body: unknown) =>
         fetch(base + '/api/instances/clinic-a/address', { method: 'POST', headers: mutating, body: JSON.stringify(body) });
 

@@ -15,7 +15,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach } from 'vitest';
-import { createOperator, emptyOperatorTable, InMemoryOperatorStore, type OperatorStore } from '@shm/auth';
+import { createOperator, emptyOperatorTable, InMemoryOperatorStore, type OperatorStore } from '@tpfwb/manager-auth';
 import { createManagerServer, type ManagerServerHandle } from './server.js';
 import type { BootstrapActions } from './actions.js';
 
@@ -78,7 +78,7 @@ export async function start(handle: ManagerServerHandle): Promise<string> {
 
 /** A throwaway built-SPA directory (index.html + a hashed asset) for cache tests. */
 export async function makeSpaDir(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'shm-spa-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-spa-'));
   tmpDirs.push(dir);
   await writeFile(path.join(dir, 'index.html'), '<!doctype html><title>shell</title>');
   await mkdir(path.join(dir, 'assets'));

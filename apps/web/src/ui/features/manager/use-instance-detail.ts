@@ -153,9 +153,9 @@ export function useInstanceDetail(client: ApiClient, instanceId: string) {
 
   // Extract update availability + the resolved latest target from the dry-run
   // responses. A core update moves backend/scheduler/worker together (they share
-  // the SelfHelp version), so they all report the same "latest".
+  // the TPF Workbench version), so they all report the same "latest".
   const corePlan = coreUpdateCheck.data?.plan as { status: string; targetVersion?: string } | null;
-  const coreUpdateAvailable: boolean = corePlan?.status === 'ok' && !!corePlan.targetVersion && corePlan.targetVersion !== manifest?.versions.selfhelp;
+  const coreUpdateAvailable: boolean = corePlan?.status === 'ok' && !!corePlan.targetVersion && corePlan.targetVersion !== manifest?.versions.tpfwb;
   const frontendPlan = frontendUpdateCheck.data?.plan as { status: string; targetFrontendVersion?: string } | null;
   const frontendUpdateAvailable: boolean = frontendPlan?.status === 'ok' && !!frontendPlan.targetFrontendVersion && frontendPlan.targetFrontendVersion !== manifest?.versions.frontend;
   const mobilePreviewPlan = mobilePreviewUpdateCheck.data?.plan as
@@ -174,7 +174,7 @@ export function useInstanceDetail(client: ApiClient, instanceId: string) {
     ? coreUpdateAvailable
       ? corePlan.targetVersion ?? null
       : corePlan.status === 'up_to_date'
-        ? manifest?.versions.selfhelp ?? null
+        ? manifest?.versions.tpfwb ?? null
         : null
     : null;
   const frontendLatest: string | null = frontendPlan
@@ -205,7 +205,7 @@ export function useInstanceDetail(client: ApiClient, instanceId: string) {
     updateAvailable?: boolean;
   }[] = manifest
     ? [
-        { label: 'SelfHelp', version: manifest.versions.selfhelp, image: null, latest: coreLatest, updateAvailable: coreUpdateAvailable },
+        { label: 'TPF Workbench', version: manifest.versions.tpfwb, image: null, latest: coreLatest, updateAvailable: coreUpdateAvailable },
         { label: 'Backend', version: manifest.versions.backend, image: manifest.images.backend, latest: coreLatest, updateAvailable: coreUpdateAvailable },
         { label: 'Frontend', version: manifest.versions.frontend, image: manifest.images.frontend, latest: frontendLatest, updateAvailable: frontendUpdateAvailable },
         // Optional: only instances that opted into the mobile preview carry a

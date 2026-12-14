@@ -31,7 +31,7 @@ describe('operation event stream (SSE)', () => {
   }
 
   it('requires an authenticated session', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-sse-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-sse-'));
     try {
       const { base } = await sseServer(tmpRoot);
       const res = await fetch(base + '/api/events');
@@ -43,7 +43,7 @@ describe('operation event stream (SSE)', () => {
   });
 
   it('pushes a live operation event the moment the journal changes', async () => {
-    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'shm-sse-'));
+    const tmpRoot = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-sse-'));
     const ac = new AbortController();
     try {
       const { base, cookie, journal } = await sseServer(tmpRoot);

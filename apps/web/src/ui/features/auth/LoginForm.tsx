@@ -43,7 +43,7 @@ export function LoginForm({ client, onSuccess }: LoginFormProps): JSX.Element {
       >
         <Stack gap="md">
           <div>
-            <Title order={3}>Sign in to SelfHelp Manager</Title>
+            <Title order={3}>Sign in to TPF Workbench Manager</Title>
             <Text size="sm" c="dimmed" mt={4}>
               Operator access for this server.
             </Text>

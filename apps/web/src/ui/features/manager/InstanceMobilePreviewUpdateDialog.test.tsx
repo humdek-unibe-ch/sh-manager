@@ -77,7 +77,7 @@ describe('InstanceMobilePreviewUpdateDialog', () => {
         currentMobilePreviewVersion: '0.2.0',
         targetMobilePreviewVersion: '0.2.3',
         status: 'ok',
-        mobilePreview: { id: 'selfhelp-mobile-preview-0.2.3', version: '0.2.3' },
+        mobilePreview: { id: 'tpfwb-mobile-preview-0.2.3', version: '0.2.3' },
         reasons: [],
         steps: ['snapshot config', 'pull mobile-preview image (0.2.3)'],
         pluginGate: {

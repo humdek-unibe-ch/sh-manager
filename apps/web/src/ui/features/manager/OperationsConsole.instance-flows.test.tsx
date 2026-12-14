@@ -69,7 +69,7 @@ describe('OperationsConsole instance flows', () => {
     await user.click(screen.getByRole('button', { name: /continue/i }));
 
     // Release: version comes from the registry dropdown ("latest" default).
-    const versionInput = await screen.findByLabelText(/selfhelp version/i, { selector: 'input' });
+    const versionInput = await screen.findByLabelText(/TPF Workbench version/i, { selector: 'input' });
     expect(versionInput).toHaveValue('latest — newest verified release');
     await user.click(screen.getByRole('button', { name: /continue/i }));
 
@@ -99,7 +99,7 @@ describe('OperationsConsole instance flows', () => {
     const user = userEvent.setup();
     render(
       <OperationsConsole
-        client={makeFakeClient({ orphans: { 'ghost-1': ['selfhelp_ghost-1_mysql_data'] } })}
+        client={makeFakeClient({ orphans: { 'ghost-1': ['tpfwb_ghost-1_mysql_data'] } })}
       />,
     );
 
@@ -115,7 +115,7 @@ describe('OperationsConsole instance flows', () => {
 
     // The orphan scan (debounced) surfaces the leftover volume.
     expect(await screen.findByText(/leftover data found/i)).toBeInTheDocument();
-    expect(screen.getByText(/selfhelp_ghost-1_mysql_data/)).toBeInTheDocument();
+    expect(screen.getByText(/tpfwb_ghost-1_mysql_data/)).toBeInTheDocument();
 
     // "Remove leftover data" cleans it, and the warning disappears.
     await user.click(screen.getByRole('button', { name: /remove leftover data/i }));

@@ -19,7 +19,7 @@ export interface CheckMeta {
 export const CHECK_META: Record<string, CheckMeta> = {
   docker: {
     title: 'Docker engine & Compose',
-    description: 'SelfHelp runs as isolated Docker containers managed with Compose v2.',
+    description: 'TPF Workbench runs as isolated Docker containers managed with Compose v2.',
     fix: 'Install Docker Engine and the Compose v2 plugin, then start the Docker service.',
   },
   internet: {
@@ -29,7 +29,7 @@ export const CHECK_META: Record<string, CheckMeta> = {
   },
   registry: {
     title: 'Official registry & signatures',
-    description: 'Releases are verified against the official SelfHelp signing keys before install.',
+    description: 'Releases are verified against the official TPF Workbench signing keys before install.',
     fix: 'Check the registry URL is reachable and that the trusted-keys file is present.',
   },
   resources: {

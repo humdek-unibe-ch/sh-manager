@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * SelfHelp Manager web entrypoint (`sh-manager-web`).
+ * TPF Workbench Manager web entrypoint (`tpfwb-manager-web`).
  *
  * Thin argv shim over {@link startWebUi} (the shared composition root in
- * `main.ts`, also used by the CLI's `sh-manager web` subcommand).
+ * `main.ts`, also used by the CLI's `tpfwb-manager web` subcommand).
  */
 import { startWebUi } from './main.js';
 

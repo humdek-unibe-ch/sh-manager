@@ -46,7 +46,7 @@ import type {
   UpdateInstanceRequest,
 } from './types';
 
-/** Health report returned by POST /api/instances/:id/health (mirrors @shm/core). */
+/** Health report returned by POST /api/instances/:id/health (mirrors @tpfwb/manager-core). */
 export interface InstanceHealthReport {
   instanceId: string;
   overall: 'healthy' | 'degraded' | 'unhealthy' | 'unknown';
@@ -191,7 +191,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   async function request<T>(path: string, method: 'GET' | 'POST' | 'PUT', body?: unknown): Promise<T> {
     const headers: Record<string, string> = {};
     if (body !== undefined) headers['content-type'] = 'application/json';
-    if (csrfToken && method !== 'GET') headers['x-shm-csrf'] = csrfToken;
+    if (csrfToken && method !== 'GET') headers['x-tpfwb-manager-csrf'] = csrfToken;
 
     let res: Response;
     try {

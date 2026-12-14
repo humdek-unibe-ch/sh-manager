@@ -6,7 +6,7 @@
  * The core and the frontend are released independently, but they are NOT
  * updated independently in a way that can leave them incompatible:
  *
- *   - "SelfHelp core" updates the backend/worker/scheduler to the chosen
+ *   - "TPF Workbench core" updates the backend/worker/scheduler to the chosen
  *     release AND moves the frontend to a version that release supports — both
  *     in a single operation. There is no "new core, old frontend" outcome to
  *     worry about: the dry-run resolves the matching frontend and the execution
@@ -102,7 +102,7 @@ export function UpdateDialog({
           value={mode}
           onChange={(v) => setMode(v)}
           data={[
-            { label: 'SelfHelp core (+ matching frontend)', value: 'core' },
+            { label: 'TPF Workbench core (+ matching frontend)', value: 'core' },
             { label: 'Frontend only (keep core)', value: 'frontend' },
             // The optional preview ships separately but the manager bootstraps a
             // missing one, so the mode is always offered — labelled "install"

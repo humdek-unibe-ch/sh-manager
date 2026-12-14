@@ -50,7 +50,7 @@ describe('authentication', () => {
   it('allows access after login and enforces CSRF on mutations', async () => {
     const base = await start(testServer({ actions: fakeActions() }));
     const { cookie, csrfToken } = await login(base);
-    expect(cookie).toContain('shm_session=');
+    expect(cookie).toContain('tpfwb_manager_session=');
 
     const state = await fetch(base + '/api/state', { headers: { cookie } });
     expect(state.status).toBe(200);
@@ -58,7 +58,7 @@ describe('authentication', () => {
     // Mutation without CSRF is refused; with the token it succeeds.
     const noCsrf = await fetch(base + '/api/logout', { method: 'POST', headers: { cookie } });
     expect(noCsrf.status).toBe(403);
-    const withCsrf = await fetch(base + '/api/logout', { method: 'POST', headers: { cookie, 'x-shm-csrf': csrfToken } });
+    const withCsrf = await fetch(base + '/api/logout', { method: 'POST', headers: { cookie, 'x-tpfwb-manager-csrf': csrfToken } });
     expect(withCsrf.status).toBe(200);
   });
 
@@ -88,7 +88,7 @@ describe('authentication', () => {
 
     const logout = await fetch(base + '/api/logout', {
       method: 'POST',
-      headers: { cookie, 'x-shm-csrf': state.session!.csrfToken },
+      headers: { cookie, 'x-tpfwb-manager-csrf': state.session!.csrfToken },
     });
     expect(logout.status).toBe(200);
 

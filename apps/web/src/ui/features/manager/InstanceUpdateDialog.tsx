@@ -11,7 +11,7 @@
 import { useState } from 'react';
 import { Code, Divider, Group, List, Modal, Stack, Text } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
-import type { UpdatePlan } from '@shm/core';
+import type { UpdatePlan } from '@tpfwb/manager-core';
 import { Alert, Button, Checkbox, StatusBadge, type BadgeTone } from '../../components';
 import { ApiError, type ApiClient } from '../../lib/api-client';
 import type { UpdateInstanceRequest } from '../../lib/types';

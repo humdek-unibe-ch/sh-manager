@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 
 /*
- * The manager web UI shares one design system with `sh-selfhelp_frontend`:
+ * The manager web UI shares one design system with `tpfwb-frontend`:
  * Mantine for components + Tailwind utilities for layout. This file is the only
  * global stylesheet — there is no bespoke component CSS (see AGENTS.md "Web UI
  * Rules"). The layer order + preset import mirror the frontend's `globals.css`

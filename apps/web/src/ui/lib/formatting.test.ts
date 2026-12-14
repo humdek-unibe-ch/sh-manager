@@ -30,8 +30,8 @@ describe('publicUrlPreview', () => {
 
 describe('instanceDir', () => {
   it('joins root and instance id, normalising trailing slashes', () => {
-    expect(instanceDir('/opt/selfhelp/', 'clinic-a')).toBe('/opt/selfhelp/instances/clinic-a');
-    expect(instanceDir('', '')).toBe('/opt/selfhelp/instances/instance');
+    expect(instanceDir('/opt/tpfwb/', 'clinic-a')).toBe('/opt/tpfwb/instances/clinic-a');
+    expect(instanceDir('', '')).toBe('/opt/tpfwb/instances/instance');
   });
 });
 

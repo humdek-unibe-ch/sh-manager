@@ -6,9 +6,9 @@
  * production BFF enforces — so component/flow tests can never pass a request
  * the server would reject.
  */
-import { validateSchedulePolicy } from '@shm/backup';
-import { MANAGER_CONTROLLED_ENV_KEYS } from '@shm/docker';
-import type { InstanceManifest } from '@shm/schemas';
+import { validateSchedulePolicy } from '@tpfwb/manager-backup';
+import { MANAGER_CONTROLLED_ENV_KEYS } from '@tpfwb/manager-docker';
+import type { InstanceManifest } from '@tpfwb/manager-schemas';
 import { validateAddressChange, validateCloneInstance, validateCreateInstance } from '../../instance-validation';
 import { ApiError, type ApiClient, type InstanceHealthReport } from '../lib/api-client';
 import type {
@@ -46,11 +46,11 @@ export interface FakeClientOptions {
   backups?: Record<string, BackupSummary[]>;
   /** Pre-seeded operation journal records. */
   operations?: OperationRecord[];
-  /** Plan returned by updateDryRun (shape mirrors @shm/core UpdatePlan). */
+  /** Plan returned by updateDryRun (shape mirrors @tpfwb/manager-core UpdatePlan). */
   dryRunPlan?: unknown;
-  /** Plan returned by frontendUpdateDryRun (shape mirrors @shm/core FrontendUpdatePlan). */
+  /** Plan returned by frontendUpdateDryRun (shape mirrors @tpfwb/manager-core FrontendUpdatePlan). */
   frontendDryRunPlan?: unknown;
-  /** Plan returned by mobilePreviewUpdateDryRun (shape mirrors @shm/core MobilePreviewUpdatePlan). */
+  /** Plan returned by mobilePreviewUpdateDryRun (shape mirrors @tpfwb/manager-core MobilePreviewUpdatePlan). */
   mobilePreviewDryRunPlan?: unknown;
   /** When set, every mutating instance call rejects with this ApiError. */
   failMutations?: ApiError;
@@ -104,7 +104,7 @@ export function fakeManifest(overrides: Partial<InstanceManifest> = {}): Instanc
     updatedAt: '2026-06-01T10:00:00.000Z',
     registry: { id: 'official', url: 'https://registry.example.com/', channel: 'stable' },
     versions: {
-      selfhelp: '0.1.0',
+      tpfwb: '0.1.0',
       backend: '0.1.0',
       frontend: '0.1.5',
       scheduler: '0.1.0',
@@ -112,10 +112,10 @@ export function fakeManifest(overrides: Partial<InstanceManifest> = {}): Instanc
       pluginApi: '1.2.0',
     },
     images: {
-      backend: 'ghcr.io/humdek-unibe-ch/sh-backend:0.1.0',
-      frontend: 'ghcr.io/humdek-unibe-ch/sh-frontend:0.1.5',
-      scheduler: 'ghcr.io/humdek-unibe-ch/sh-scheduler:0.1.0',
-      worker: 'ghcr.io/humdek-unibe-ch/sh-worker:0.1.0',
+      backend: 'ghcr.io/humdek-unibe-ch/tpfwb-backend:0.1.0',
+      frontend: 'ghcr.io/humdek-unibe-ch/tpfwb-frontend:0.1.5',
+      scheduler: 'ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.1.0',
+      worker: 'ghcr.io/humdek-unibe-ch/tpfwb-worker:0.1.0',
       mysql: 'mysql:8.4',
       redis: 'redis:7.4',
       mercure: 'dunglas/mercure:v0.16',
@@ -136,12 +136,12 @@ export function fakeBackup(overrides: Partial<BackupSummary> = {}): BackupSummar
     backupId: 'bk-20260601-1000',
     createdAt: '2026-06-01T10:00:00.000Z',
     origin: 'manual',
-    selfhelpVersion: '0.1.0',
+    tpfwbVersion: '0.1.0',
     migrationVersion: 'Version20260501000400',
     includedAreas: ['db', 'uploads', 'config'],
     pluginCount: 1,
     totalBytes: 12_582_912,
-    backupDir: '/opt/selfhelp/instances/clinic-a/backups/bk-20260601-1000',
+    backupDir: '/opt/tpfwb/instances/clinic-a/backups/bk-20260601-1000',
     ...overrides,
   };
 }
@@ -194,7 +194,7 @@ export function fakeEnvConfig(instanceId = 'clinic-a'): InstanceEnvConfig {
       },
       { key: 'JWT_TOKEN_TTL', value: '3600', defaultValue: '3600', managed: false, custom: false, overridden: false },
       {
-        key: 'SELFHELP_INSTANCE_ID',
+        key: 'TPFWB_INSTANCE_ID',
         value: instanceId,
         defaultValue: instanceId,
         managed: true,
@@ -213,34 +213,34 @@ export function fakeEnvConfig(instanceId = 'clinic-a'): InstanceEnvConfig {
   };
 }
 
-/** Default dry-run plan (mirrors the @shm/core UpdatePlan fields the UI reads). */
+/** Default dry-run plan (mirrors the @tpfwb/manager-core UpdatePlan fields the UI reads). */
 export const FAKE_DRY_RUN_PLAN = {
   instanceId: 'clinic-a',
   currentVersion: '0.1.0',
   targetVersion: '0.2.0',
   status: 'ok',
-  core: { id: 'selfhelp-core', version: '0.2.0' },
-  frontend: { id: 'selfhelp-frontend', version: '0.2.0' },
+  core: { id: 'tpfwb-core', version: '0.2.0' },
+  frontend: { id: 'tpfwb-frontend', version: '0.2.0' },
   reasons: [],
   pluginEvaluations: [],
   preflight: null,
   steps: ['backup', 'pull images', 'recreate containers', 'run migrations', 'health check'],
 };
 
-/** Default frontend-only dry-run plan (mirrors @shm/core FrontendUpdatePlan). */
+/** Default frontend-only dry-run plan (mirrors @tpfwb/manager-core FrontendUpdatePlan). */
 export const FAKE_FRONTEND_DRY_RUN_PLAN = {
   instanceId: 'clinic-a',
   kind: 'frontend',
   currentFrontendVersion: '0.1.5',
   targetFrontendVersion: '0.1.7',
   status: 'ok',
-  frontend: { id: 'selfhelp-frontend-0.1.7', version: '0.1.7' },
+  frontend: { id: 'tpfwb-frontend-0.1.7', version: '0.1.7' },
   reasons: [],
   steps: ['snapshot config', 'pull frontend image (0.1.7)', 'recreate frontend container', 'health check'],
 };
 
 /**
- * Default mobile-preview-only dry-run plan (mirrors @shm/core
+ * Default mobile-preview-only dry-run plan (mirrors @tpfwb/manager-core
  * MobilePreviewUpdatePlan + the adapter's appended `pluginGate`).
  */
 export const FAKE_MOBILE_PREVIEW_DRY_RUN_PLAN = {
@@ -249,7 +249,7 @@ export const FAKE_MOBILE_PREVIEW_DRY_RUN_PLAN = {
   currentMobilePreviewVersion: '0.2.0',
   targetMobilePreviewVersion: '0.2.3',
   status: 'ok',
-  mobilePreview: { id: 'selfhelp-mobile-preview-0.2.3', version: '0.2.3' },
+  mobilePreview: { id: 'tpfwb-mobile-preview-0.2.3', version: '0.2.3' },
   reasons: [],
   steps: ['snapshot config', 'pull mobile-preview image (0.2.3)', 'recreate mobile-preview container', 'health check'],
   pluginGate: null,
@@ -320,8 +320,8 @@ export function makeFakeClient(opts: FakeClientOptions = {}): ApiClient {
             latestVersion: '0.2.0',
             updateAvailable: true,
             runtime: 'docker' as const,
-            releaseUrl: 'https://github.com/humdek-unibe-ch/sh-manager/releases/tag/v0.2.0',
-            instructions: ['docker pull ghcr.io/humdek-unibe-ch/sh-manager:v0.2.0'],
+            releaseUrl: 'https://github.com/humdek-unibe-ch/tpfwb-manager/releases/tag/v0.2.0',
+            instructions: ['docker pull ghcr.io/humdek-unibe-ch/tpfwb-manager:v0.2.0'],
           }
         : { currentVersion: '0.1.4', latestVersion: '0.1.4', updateAvailable: false, runtime: 'docker' as const, instructions: [] };
     },
@@ -345,7 +345,7 @@ export function makeFakeClient(opts: FakeClientOptions = {}): ApiClient {
     async getServerStatus(): Promise<ServerStatus> {
       const initialized = opts.serverInitialized ?? true;
       return initialized
-        ? { initialized: true, serverId: 'srv-1', proxyNetwork: 'selfhelp-proxy', instanceCount: instances.length }
+        ? { initialized: true, serverId: 'srv-1', proxyNetwork: 'tpfwb-proxy', instanceCount: instances.length }
         : { initialized: false, serverId: null, proxyNetwork: null, instanceCount: 0 };
     },
     async runPreflight(): Promise<PreflightResult> {
@@ -384,7 +384,7 @@ export function makeFakeClient(opts: FakeClientOptions = {}): ApiClient {
       const detail: InstanceDetail = {
         summary,
         manifest: opts.manifests?.[instanceId] ?? null,
-        instanceDir: `/opt/selfhelp/instances/${instanceId}`,
+        instanceDir: `/opt/tpfwb/instances/${instanceId}`,
       };
       return detail;
     },
@@ -416,7 +416,7 @@ export function makeFakeClient(opts: FakeClientOptions = {}): ApiClient {
     },
     async setBackupSchedule(instanceId, policy) {
       if (opts.failMutations) throw opts.failMutations;
-      // Same validation the BFF route runs (@shm/backup validateSchedulePolicy).
+      // Same validation the BFF route runs (@tpfwb/manager-backup validateSchedulePolicy).
       const problems = validateSchedulePolicy(policy);
       if (problems.length > 0) throw new ApiError(400, problems.join(' '));
       const status = fakeScheduleStatus({

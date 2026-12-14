@@ -110,7 +110,7 @@ export function CreateInstanceWizard({
         {operationId
           ? `Installing ${instanceId}`
           : isFirstInstall
-            ? 'Set up SelfHelp on this server'
+            ? 'Set up TPF Workbench on this server'
             : 'Create a new instance'}
         </Title>
         <Text size="sm" c="dimmed">

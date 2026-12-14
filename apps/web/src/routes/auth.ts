@@ -16,7 +16,7 @@ import {
   isBootstrapRequired,
   validatePasswordStrength,
   type ManagerSession,
-} from '@shm/auth';
+} from '@tpfwb/manager-auth';
 import { HttpError, sendJson } from '../http/respond.js';
 import { SESSION_COOKIE, parseCookies } from '../http/cookies.js';
 import type { RequestContext, ServerCtx } from './context.js';
@@ -72,7 +72,7 @@ export async function handleSetupOperator(srv: ServerCtx, ctx: RequestContext, r
   const body = (ctx.body ?? {}) as { email?: string; displayName?: string; password?: string };
   const table = await srv.options.operatorStore.load();
   if (!isBootstrapRequired(table)) {
-    throw new HttpError(409, 'Operators already exist. Sign in instead (or use `sh-manager admin create`).');
+    throw new HttpError(409, 'Operators already exist. Sign in instead (or use `tpfwb-manager admin create`).');
   }
   if (!body.email || !body.password) throw new HttpError(400, 'Email and password are required.');
   const strength = validatePasswordStrength(body.password);

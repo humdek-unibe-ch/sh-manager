@@ -4,7 +4,7 @@
  * Backups card: list (metadata from each backup manifest), create, restore —
  * plus the nightly schedule + GFS retention card.
  *
- * - Backups capture the CURRENT state and record selfhelp + migration versions
+ * - Backups capture the CURRENT state and record tpfwb + migration versions
  *   in the manifest — there is no "dump at a specific version".
  * - Every backup carries its origin (manual / scheduled / pre-update /
  *   pre-restore); retention treats them differently, the list shows a badge.
@@ -151,7 +151,7 @@ export function BackupManager({ client, instanceId, busy, onStarted }: BackupMan
                       </Table.Td>
                       <Table.Td>
                         <Text size="sm">
-                          {b.selfhelpVersion}
+                          {b.tpfwbVersion}
                           <Text span size="xs" c="dimmed">
                             {' '}
                             / {b.migrationVersion}
@@ -201,7 +201,7 @@ export function BackupManager({ client, instanceId, busy, onStarted }: BackupMan
           {restoreTarget ? (
             <Stack gap="md">
               <Alert tone="warning" title="The current state will be replaced">
-                The instance is rolled back to {restoreTarget.selfhelpVersion} (
+                The instance is rolled back to {restoreTarget.tpfwbVersion} (
                 {new Date(restoreTarget.createdAt).toLocaleString()}). An automatic pre-restore backup of the
                 CURRENT state is taken first, so this step is recoverable. Type <Code>{expected}</Code> to
                 confirm.

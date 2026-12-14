@@ -12,12 +12,12 @@ export function Brand({ subtitle, version }: BrandProps): JSX.Element {
   return (
     <Group gap="sm" wrap="nowrap">
       <Avatar radius="md" color="blue" variant="filled" aria-hidden="true">
-        SH
+        TW
       </Avatar>
       <Stack gap={0}>
         <Group gap="xs" wrap="nowrap">
           <Text fw={700} lh={1.2}>
-            SelfHelp Manager
+            TPF Workbench Manager
           </Text>
           {version ? (
             <Text size="xs" c="dimmed" lh={1.2}>

@@ -182,7 +182,7 @@ export function InstanceDetail({ client, instanceId }: InstanceDetailProps): JSX
               ),
             },
             { key: 'Mode', value: summary.mode ?? '—' },
-            { key: 'SelfHelp version', value: summary.version ?? '—' },
+            { key: 'TPF Workbench version', value: summary.version ?? '—' },
             {
               key: 'Last changed',
               value: summary.updatedAt ? new Date(summary.updatedAt).toLocaleString() : '—',

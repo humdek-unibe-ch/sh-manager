@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Registry-driven version picker. Every place that asks for a SelfHelp
+ * Registry-driven version picker. Every place that asks for a TPF Workbench
  * version (create wizard, update dialog) uses this dropdown so operators pick
  * from the verified release registry instead of typing versions by hand. The
  * list is a display aid only — the server re-resolves and signature-verifies
@@ -33,7 +33,7 @@ export function VersionSelect({
   kind = 'core',
   value,
   onChange,
-  label = 'SelfHelp version',
+  label = 'TPF Workbench version',
   help = 'Pick "latest" for the newest verified release, or pin an exact version from the registry.',
 }: VersionSelectProps): JSX.Element {
   const versionsQuery = useQuery({

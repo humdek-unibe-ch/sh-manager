@@ -14,7 +14,7 @@ import {
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-jobs-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-jobs-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
@@ -81,7 +81,7 @@ describe('OperationJournal', () => {
     const journal = new OperationJournal(root);
     const record = await journal.create('instance_update', 'clinic-a');
 
-    await journal.append(record.id, 'DATABASE_URL=mysql://selfhelp:super-secret@mysql:3306/app');
+    await journal.append(record.id, 'DATABASE_URL=mysql://tpfwb:super-secret@mysql:3306/app');
     await journal.complete(record.id, { adminPassword: 'hunter2', instanceDir: '/opt/x' });
 
     const raw = await readFile(path.join(root, 'manager', 'operations', `${record.id}.json`), 'utf8');

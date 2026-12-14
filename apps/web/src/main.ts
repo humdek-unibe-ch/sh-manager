@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * Web UI composition root, callable from both entrypoints:
- * `sh-manager-web` (apps/web/src/bin.ts) and `sh-manager web` (the CLI
+ * `tpfwb-manager-web` (apps/web/src/bin.ts) and `tpfwb-manager web` (the CLI
  * subcommand — the route used when the manager runs from its Docker image).
  *
  * There is ONE web UI: the authenticated operations console. A fresh state
@@ -16,17 +16,17 @@ import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { MANAGER_VERSION } from '@shm/schemas';
-import { RegistryClient, RegistryError } from '@shm/registry';
-import { discoverEngineRoot } from '@shm/docker';
-import { FileOperatorStore, isBootstrapRequired } from '@shm/auth';
+import { MANAGER_VERSION } from '@tpfwb/manager-schemas';
+import { RegistryClient, RegistryError } from '@tpfwb/manager-registry';
+import { discoverEngineRoot } from '@tpfwb/manager-docker';
+import { FileOperatorStore, isBootstrapRequired } from '@tpfwb/manager-auth';
 import type { BootstrapActions } from './actions.js';
 import { browseUrl, createManagerServer, DEFAULT_REGISTRY_URL } from './server.js';
 import { AuditLog, InstanceLocks, OperationJournal, OperationRunner } from './jobs.js';
 import { buildInstanceActions } from './instances.js';
 import { CmsOperationsPoller } from './poller.js';
 import { BackupSchedulerLoop } from './backup-scheduler.js';
-import { checkSelfUpdate, doctor, loadTrustedKeys, realDeps } from '@shm/app-actions';
+import { checkSelfUpdate, doctor, loadTrustedKeys, realDeps } from '@tpfwb/manager-app-actions';
 
 const execFileAsync = promisify(execFile);
 
@@ -60,19 +60,19 @@ export interface WebUiOptions {
 /** Start the manager web UI; resolves once it is listening. */
 export async function startWebUi(opts: WebUiOptions = {}): Promise<{ host: string; port: number }> {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const root = opts.root ?? process.env.SELFHELP_ROOT ?? '/opt/selfhelp';
-  const host = opts.host ?? process.env.SHM_WEB_HOST ?? '127.0.0.1';
-  const port = opts.port ?? Number(process.env.SHM_WEB_PORT ?? '8765');
-  const allowNonLocal = opts.allowNonLocal ?? process.env.SHM_WEB_ALLOW_NONLOCAL === 'true';
-  const clientDir = opts.clientDir ?? process.env.SHM_WEB_CLIENT_DIR ?? path.join(here, '..', 'dist-web');
+  const root = opts.root ?? process.env.TPFWB_ROOT ?? '/opt/tpfwb';
+  const host = opts.host ?? process.env.TPFWB_MANAGER_WEB_HOST ?? '127.0.0.1';
+  const port = opts.port ?? Number(process.env.TPFWB_MANAGER_WEB_PORT ?? '8765');
+  const allowNonLocal = opts.allowNonLocal ?? process.env.TPFWB_MANAGER_WEB_ALLOW_NONLOCAL === 'true';
+  const clientDir = opts.clientDir ?? process.env.TPFWB_MANAGER_WEB_CLIENT_DIR ?? path.join(here, '..', 'dist-web');
   // Same default trust anchor as the CLI: the pinned official production key,
   // never the dev fixture (its seed is public).
   const trustedKeysPath =
     opts.trustedKeysPath ??
-    process.env.SELFHELP_TRUSTED_KEYS ??
+    process.env.TPFWB_TRUSTED_KEYS ??
     path.join(here, '..', '..', '..', 'packages', 'schemas', 'keys', 'official-trusted-keys.json');
-  const managerVersion = opts.managerVersion ?? process.env.SHM_MANAGER_VERSION ?? MANAGER_VERSION;
-  const defaultRegistryUrl = process.env.SELFHELP_REGISTRY ?? DEFAULT_REGISTRY_URL;
+  const managerVersion = opts.managerVersion ?? process.env.TPFWB_MANAGER_MANAGER_VERSION ?? MANAGER_VERSION;
+  const defaultRegistryUrl = process.env.TPFWB_REGISTRY ?? DEFAULT_REGISTRY_URL;
 
   const trustedKeys = await loadTrustedKeys(trustedKeysPath);
   // Same engine-path discovery as the CLI: installs must emit engine-side bind
@@ -151,16 +151,16 @@ export async function startWebUi(opts: WebUiOptions = {}): Promise<{ host: strin
   const instances = buildInstanceActions({ deps, locks });
 
   let poller: CmsOperationsPoller | undefined;
-  const pollSeconds = Number(process.env.SHM_CMS_POLL_SECONDS ?? '15');
+  const pollSeconds = Number(process.env.TPFWB_MANAGER_CMS_POLL_SECONDS ?? '15');
   if (Number.isFinite(pollSeconds) && pollSeconds > 0) {
     poller = new CmsOperationsPoller({ instances, runner, intervalMs: pollSeconds * 1000 });
   }
 
-  // Nightly scheduled backups + GFS retention. `SHM_BACKUP_SCHEDULER=0`
+  // Nightly scheduled backups + GFS retention. `TPFWB_MANAGER_BACKUP_SCHEDULER=0`
   // disables the in-process loop (e.g. when a cron/systemd timer runs
-  // `sh-manager server run-scheduled-backups` instead).
+  // `tpfwb-manager server run-scheduled-backups` instead).
   let backupScheduler: BackupSchedulerLoop | undefined;
-  if (process.env.SHM_BACKUP_SCHEDULER !== '0') {
+  if (process.env.TPFWB_MANAGER_BACKUP_SCHEDULER !== '0') {
     backupScheduler = new BackupSchedulerLoop({ instances, runner });
   }
 
@@ -181,7 +181,7 @@ export async function startWebUi(opts: WebUiOptions = {}): Promise<{ host: strin
   backupScheduler?.start();
   // Always print the URL an operator can actually open: a wildcard bind
   // (in-container) is reachable via the published localhost port, not 0.0.0.0.
-  console.log(`SelfHelp Manager console (v${managerVersion}): ${browseUrl(bound.host, bound.port)}`);
+  console.log(`TPF Workbench Manager console (v${managerVersion}): ${browseUrl(bound.host, bound.port)}`);
   const serverStatus = await instances.serverStatus();
   if (!serverStatus.initialized) {
     console.log('Fresh state folder: the console will guide you through creating the first instance.');
@@ -191,7 +191,7 @@ export async function startWebUi(opts: WebUiOptions = {}): Promise<{ host: strin
   if (isBootstrapRequired(await operatorStore.load())) {
     console.log(
       'No operator accounts exist yet. Open the console to create the first operator account\n' +
-        '(or use the CLI: sh-manager admin create --email you@example.org --roles server_owner).',
+        '(or use the CLI: tpfwb-manager admin create --email you@example.org --roles server_owner).',
     );
   }
   if (bound.host === '0.0.0.0' || bound.host === '::') {

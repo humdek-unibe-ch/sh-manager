@@ -50,7 +50,7 @@ describe('api client', () => {
     await client.runPreflight({});
     const [, init] = fetchImpl.mock.calls[1]!;
     const headers = init?.headers as Record<string, string>;
-    expect(headers['x-shm-csrf']).toBe('tok-123');
+    expect(headers['x-tpfwb-manager-csrf']).toBe('tok-123');
   });
 
   it('captures the CSRF token from the first-run setup response too', async () => {
@@ -66,6 +66,6 @@ describe('api client', () => {
     const [path, init] = fetchImpl.mock.calls[1]!;
     expect(path).toBe('/api/instances/clinic-a/mailer');
     const headers = init?.headers as Record<string, string>;
-    expect(headers['x-shm-csrf']).toBe('tok-setup');
+    expect(headers['x-tpfwb-manager-csrf']).toBe('tok-setup');
   });
 });

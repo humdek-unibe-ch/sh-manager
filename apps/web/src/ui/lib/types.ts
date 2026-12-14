@@ -6,7 +6,7 @@
  * is a single source of truth — the UI never redefines validation or wire
  * contracts.
  */
-import type { BackupOrigin, BackupRetentionPolicy, BackupSchedulePolicy, InstanceMode, ReleaseChannel } from '@shm/schemas';
+import type { BackupOrigin, BackupRetentionPolicy, BackupSchedulePolicy, InstanceMode, ReleaseChannel } from '@tpfwb/manager-schemas';
 import type { CheckResult, CheckSeverity, ManagerUpdateCheck, RegistryVersions } from '../../actions';
 import type {
   BackupScheduleStatus,

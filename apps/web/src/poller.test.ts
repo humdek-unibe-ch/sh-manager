@@ -10,7 +10,7 @@ import type { InstanceSummary, ManagerInstanceActions } from './instances.js';
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-poller-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-poller-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
@@ -189,7 +189,7 @@ describe('CmsOperationsPoller', () => {
       summaries: [summary()],
       pending: {},
       drained: [],
-      pendingError: new Error('SELFHELP_MANAGER_TOKEN not set in the container'),
+      pendingError: new Error('TPFWB_MANAGER_TOKEN not set in the container'),
     };
     const { poller } = makePoller(b, log);
 
@@ -197,7 +197,7 @@ describe('CmsOperationsPoller', () => {
     await poller.tick();
     await poller.tick();
 
-    const failures = log.filter((l) => l.includes('SELFHELP_MANAGER_TOKEN'));
+    const failures = log.filter((l) => l.includes('TPFWB_MANAGER_TOKEN'));
     expect(failures.length).toBe(1);
   });
 });

@@ -51,7 +51,7 @@ export function InstancesList({ client, onOpen, onCreate }: InstancesListProps):
   return (
     <Card
       title="Instances"
-      description="Every SelfHelp instance on this server (inventory state — containers are not polled). Open an instance to run an on-demand health check, manage backups and updates, and read operation logs."
+      description="Every TPF Workbench instance on this server (inventory state — containers are not polled). Open an instance to run an on-demand health check, manage backups and updates, and read operation logs."
       aside={
         <Group gap="sm">
           <Button variant="ghost" loading={query.isFetching} onClick={() => void query.refetch()}>
@@ -80,7 +80,7 @@ export function InstancesList({ client, onOpen, onCreate }: InstancesListProps):
         ) : instances.length === 0 ? (
           <EmptyState icon="📦" title="No instances yet">
             Create the first instance with the button above, or on the server CLI:{' '}
-            <code>sh-manager instance install</code>.
+            <code>tpfwb-manager instance install</code>.
           </EmptyState>
         ) : (
           <Table.ScrollContainer minWidth={760}>

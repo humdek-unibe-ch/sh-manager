@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Real adapter over the shared application-service layer (@shm/app-actions):
+ * Real adapter over the shared application-service layer (@tpfwb/manager-app-actions):
  * the GUI seam {@link buildInstanceActions} that the BFF + pollers drive. Split
  * out of `instances.ts` so the public interface/request types stay in one file
  * and the ~560-line wrapper lives here. Mutating ops run inside an
@@ -10,8 +10,8 @@
 import { randomBytes } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import type { BackupManifest, InstanceManifest, ServerInventory } from '@shm/schemas';
-import { InventoryStore, ManifestStore, instancePaths } from '@shm/instances';
+import type { BackupManifest, InstanceManifest, ServerInventory } from '@tpfwb/manager-schemas';
+import { InventoryStore, ManifestStore, instancePaths } from '@tpfwb/manager-instances';
 import {
   describePluginOperation,
   drainInstanceOperations,
@@ -53,7 +53,7 @@ import {
   type InstanceInstallOptions,
   type InstanceUpdateOptions,
   type PluginRecoverResult,
-} from '@shm/app-actions';
+} from '@tpfwb/manager-app-actions';
 import type { OperationContext } from '../jobs.js';
 import { cmsUpdatePhaseStep } from './cms-phase.js';
 import type {
@@ -114,12 +114,12 @@ export function buildInstanceActions(opts: BuildInstanceActionsOptions): Manager
         domain: entry.domain,
         mode: manifest.mode,
         status: entry.status,
-        version: manifest.versions.selfhelp,
+        version: manifest.versions.tpfwb,
         updatedAt: manifest.updatedAt,
         // Manifest readable but still flagged broken = the inventory lost it.
         brokenReason:
           entry.status === 'broken'
-            ? `Instance files exist but the server inventory does not list this instance. Run: sh-manager instance repair ${entry.instanceId}`
+            ? `Instance files exist but the server inventory does not list this instance. Run: tpfwb-manager instance repair ${entry.instanceId}`
             : null,
         busy,
       };
@@ -132,7 +132,7 @@ export function buildInstanceActions(opts: BuildInstanceActionsOptions): Manager
         status: 'broken',
         version: null,
         updatedAt: null,
-        brokenReason: `Instance manifest missing or invalid (${err instanceof Error ? err.message.split('\n')[0] : String(err)}). Run: sh-manager instance repair ${entry.instanceId}`,
+        brokenReason: `Instance manifest missing or invalid (${err instanceof Error ? err.message.split('\n')[0] : String(err)}). Run: tpfwb-manager instance repair ${entry.instanceId}`,
         busy,
       };
     }
@@ -190,7 +190,7 @@ export function buildInstanceActions(opts: BuildInstanceActionsOptions): Manager
             backupId: manifest.backupId,
             createdAt: manifest.createdAt,
             origin: manifest.origin,
-            selfhelpVersion: manifest.selfhelpVersion,
+            tpfwbVersion: manifest.tpfwbVersion,
             migrationVersion: manifest.migrationVersion,
             includedAreas: manifest.includedAreas,
             pluginCount: manifest.plugins.length,

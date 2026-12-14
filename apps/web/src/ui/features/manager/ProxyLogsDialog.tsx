@@ -134,7 +134,7 @@ export function ProxyLogsDialog({ client, opened, onClose }: ProxyLogsDialogProp
             The proxy has not written any log lines yet (it may not be running — start it with
             <Text span fw={500}>
               {' '}
-              sh-manager server start
+              tpfwb-manager server start
             </Text>
             ).
           </Alert>
