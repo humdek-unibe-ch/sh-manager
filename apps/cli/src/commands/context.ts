@@ -8,7 +8,7 @@
  * exits non-zero. Path-sensitive defaults (the trusted-keys location, derived
  * from the bin file's own location) deliberately stay in `bin.ts`.
  */
-import type { ActionDeps } from '@shm/app-actions';
+import type { ActionDeps } from '@tpfwb/manager-app-actions';
 
 export interface CliContext {
   /** Build the real ActionDeps for a state root (trusted keys + engine mapping). */

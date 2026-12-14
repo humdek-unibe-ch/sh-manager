@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /** Pure formatting helpers for CLI output (kept side-effect free + testable). */
-import type { HealthReport } from '@shm/core';
-import type { UpdatePreflightResult } from '@shm/schemas';
+import type { HealthReport } from '@tpfwb/manager-core';
+import type { UpdatePreflightResult } from '@tpfwb/manager-schemas';
 
 export function formatTable(headers: string[], rows: string[][]): string {
   const widths = headers.map((h, i) => Math.max(h.length, ...rows.map((r) => (r[i] ?? '').length)));

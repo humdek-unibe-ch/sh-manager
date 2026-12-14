@@ -7,10 +7,10 @@
  * are byte-identical. The two bin-local helpers arrive via {@link CliContext}.
  */
 import type { Command } from 'commander';
-import type { InstanceMode, ReleaseChannel } from '@shm/schemas';
-import { OFFICIAL_REGISTRY_URL } from '@shm/registry';
-import { instancePaths, type RemoveMode } from '@shm/instances';
-import { DEFAULT_BACKUP_SCHEDULE, type RestoreMode } from '@shm/backup';
+import type { InstanceMode, ReleaseChannel } from '@tpfwb/manager-schemas';
+import { OFFICIAL_REGISTRY_URL } from '@tpfwb/manager-registry';
+import { instancePaths, type RemoveMode } from '@tpfwb/manager-instances';
+import { DEFAULT_BACKUP_SCHEDULE, type RestoreMode } from '@tpfwb/manager-backup';
 import {
   instanceBackup,
   instanceBackupPrune,
@@ -44,7 +44,7 @@ import {
   HttpBackendOperationsClient,
   type LogService,
   type BackupScheduleStatus,
-} from '@shm/app-actions';
+} from '@tpfwb/manager-app-actions';
 import { formatHealth, formatPreflight, formatSteps, formatTable } from '../output.js';
 import type { CliContext } from './context.js';
 
@@ -105,7 +105,7 @@ export function registerInstance(program: Command, ctx: CliContext): void {
           mailerDsn: opts.mailerDsn as string | undefined,
           log: (line) => console.log(line),
         });
-        console.log(`Installed ${opts.id} (SelfHelp ${res.version}) at ${res.instanceDir}${res.broughtUp ? ' [started]' : ''}`);
+        console.log(`Installed ${opts.id} (TPF Workbench ${res.version}) at ${res.instanceDir}${res.broughtUp ? ' [started]' : ''}`);
         for (const w of res.domainWarnings) console.log(`  warning: ${w}`);
         if (res.provision) {
           console.log(`\nProvisioning: ${res.provision.ok ? 'OK' : 'FAILED'}`);
@@ -258,7 +258,7 @@ export function registerInstance(program: Command, ctx: CliContext): void {
     .command('process-operations <id>')
     .description('Drain all pending CMS-requested update operations for an instance (--watch runs it as a supervised loop)')
     .option('--backend-url <url>', "internal base URL of this instance's backend (default: exec into the backend container — no published port needed)")
-    .option('--token <token>', 'per-instance manager token, only with --backend-url (default: env SELFHELP_MANAGER_TOKEN)')
+    .option('--token <token>', 'per-instance manager token, only with --backend-url (default: env TPFWB_MANAGER_TOKEN)')
     .option('--watch', 'keep running, draining pending operations every --interval seconds (for systemd/supervised use)', false)
     .option('--interval <seconds>', 'poll interval in --watch mode (default 15)', (v) => parseInt(v, 10), 15)
     .action(async (id: string, opts) => {
@@ -266,9 +266,9 @@ export function registerInstance(program: Command, ctx: CliContext): void {
         const d = await deps(program.opts().root as string);
         let client;
         if (opts.backendUrl) {
-          const token = (opts.token as string | undefined) ?? process.env.SELFHELP_MANAGER_TOKEN;
+          const token = (opts.token as string | undefined) ?? process.env.TPFWB_MANAGER_TOKEN;
           if (!token) {
-            throw new Error('A per-instance manager token is required with --backend-url (--token or SELFHELP_MANAGER_TOKEN).');
+            throw new Error('A per-instance manager token is required with --backend-url (--token or TPFWB_MANAGER_TOKEN).');
           }
           client = new HttpBackendOperationsClient({
             backendBaseUrl: opts.backendUrl as string,
@@ -354,7 +354,7 @@ export function registerInstance(program: Command, ctx: CliContext): void {
   function printScheduleStatus(status: BackupScheduleStatus): void {
     if (!status.policy) {
       console.log(`No backup schedule configured for ${status.instanceId}.`);
-      console.log('Enable one with: sh-manager instance backup-schedule <id> --enable [--time HH:MM]');
+      console.log('Enable one with: tpfwb-manager instance backup-schedule <id> --enable [--time HH:MM]');
       return;
     }
     const p = status.policy;
@@ -764,7 +764,7 @@ export function registerInstance(program: Command, ctx: CliContext): void {
           console.log(
             `\nThe backend is UP in safe mode (plugins disabled) but does not yet boot cleanly with plugins.\n` +
               `Re-trigger the plugin uninstall from the CMS admin (reachable now), then run this command again,\n` +
-              `or restore a backup. When fixed, run: sh-manager instance safe-mode disable ${id}`,
+              `or restore a backup. When fixed, run: tpfwb-manager instance safe-mode disable ${id}`,
           );
         }
       } catch (err) {

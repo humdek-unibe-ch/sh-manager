@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { stripRedundantManagerToken } from './argv.js';
 
 describe('stripRedundantManagerToken', () => {
-  it('drops a redundant leading sh-manager token (the wrapper paste case)', () => {
-    expect(stripRedundantManagerToken(['node', 'bin.js', 'sh-manager', 'instance', 'health', 'x'])).toEqual([
+  it('drops a redundant leading tpfwb-manager token (the wrapper paste case)', () => {
+    expect(stripRedundantManagerToken(['node', 'bin.js', 'tpfwb-manager', 'instance', 'health', 'x'])).toEqual([
       'node',
       'bin.js',
       'instance',
@@ -20,7 +20,7 @@ describe('stripRedundantManagerToken', () => {
   });
 
   it('only considers the first user token, never positional values', () => {
-    const argv = ['node', 'bin.js', 'instance', 'health', 'sh-manager'];
+    const argv = ['node', 'bin.js', 'instance', 'health', 'tpfwb-manager'];
     expect(stripRedundantManagerToken(argv)).toBe(argv);
   });
 

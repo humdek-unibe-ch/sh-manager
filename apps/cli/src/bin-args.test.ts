@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Argv-level regression tests for the real `sh-manager` entrypoint.
+ * Argv-level regression tests for the real `tpfwb-manager` entrypoint.
  *
  * These exist because commander wiring bugs are invisible to the action-level
  * tests (which call the package functions directly): a globally registered
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { MANAGER_VERSION } from '@shm/schemas';
+import { MANAGER_VERSION } from '@tpfwb/manager-schemas';
 
 const execFileAsync = promisify(execFile);
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -34,7 +34,7 @@ async function runCli(args: string[]): Promise<{ code: number; stdout: string; s
   }
 }
 
-describe('sh-manager argv parsing', () => {
+describe('tpfwb-manager argv parsing', () => {
   it('does NOT hijack `instance install --version <x>` for the root version flag', async () => {
     // No --id: with correct parsing commander must complain about the missing
     // required option. With the old global --version flag it printed the
@@ -45,24 +45,24 @@ describe('sh-manager argv parsing', () => {
     expect(res.stderr).toContain("required option '--id <id>' not specified");
   }, 60_000);
 
-  it('prints the manager version for a bare `sh-manager --version`', async () => {
+  it('prints the manager version for a bare `tpfwb-manager --version`', async () => {
     const res = await runCli(['--version']);
     expect(res.code).toBe(0);
     expect(res.stdout.trim()).toBe(MANAGER_VERSION);
   }, 60_000);
 
-  it('forgives a redundant leading `sh-manager` token (wrapper paste case)', async () => {
-    // `./shm.ps1 sh-manager instance install` reaches the container as
-    // `sh-manager instance install …`. With stripping, commander parses the
+  it('forgives a redundant leading `tpfwb-manager` token (wrapper paste case)', async () => {
+    // `./shm.ps1 tpfwb-manager instance install` reaches the container as
+    // `tpfwb-manager instance install …`. With stripping, commander parses the
     // real subcommand (missing --id error) instead of `unknown command`.
-    const res = await runCli(['sh-manager', 'instance', 'install', '--version', 'latest']);
+    const res = await runCli(['tpfwb-manager', 'instance', 'install', '--version', 'latest']);
     expect(res.code).not.toBe(0);
-    expect(res.stderr).not.toContain("unknown command 'sh-manager'");
+    expect(res.stderr).not.toContain("unknown command 'tpfwb-manager'");
     expect(res.stderr).toContain("required option '--id <id>' not specified");
   }, 60_000);
 
-  it('prints the version for `sh-manager sh-manager --version`', async () => {
-    const res = await runCli(['sh-manager', '--version']);
+  it('prints the version for `tpfwb-manager tpfwb-manager --version`', async () => {
+    const res = await runCli(['tpfwb-manager', '--version']);
     expect(res.code).toBe(0);
     expect(res.stdout.trim()).toBe(MANAGER_VERSION);
   }, 60_000);

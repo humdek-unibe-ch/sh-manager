@@ -7,7 +7,7 @@
  * The web BFF journals every mutating operation (install/update/backup/restore/
  * plugin drain, …) as `<root>/manager/operations/<id>.json` and marks it
  * `running` until it finishes. A `self-update` recreates the long-running
- * `sh-manager-web` container; doing that mid-operation kills the operation
+ * `tpfwb-manager-web` container; doing that mid-operation kills the operation
  * half-way — exactly how a half-removed plugin or a half-applied update is
  * produced. Reading the journal lets the CLI block the update until the server
  * is idle (with an explicit `--force` escape for stale entries).

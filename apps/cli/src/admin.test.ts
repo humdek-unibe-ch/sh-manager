@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest';
-import { InMemoryOperatorStore, authenticateLocal, verifyBootstrapToken } from '@shm/auth';
+import { InMemoryOperatorStore, authenticateLocal, verifyBootstrapToken } from '@tpfwb/manager-auth';
 import {
   adminBootstrapToken,
   adminCreate,
@@ -27,8 +27,8 @@ describe('parseRoles', () => {
 });
 
 describe('operatorStorePath', () => {
-  it('derives the store path from the SelfHelp root', () => {
-    expect(operatorStorePath('/opt/selfhelp').replace(/\\/g, '/')).toBe('/opt/selfhelp/manager/operators.json');
+  it('derives the store path from the TPF Workbench root', () => {
+    expect(operatorStorePath('/opt/tpfwb').replace(/\\/g, '/')).toBe('/opt/tpfwb/manager/operators.json');
   });
 });
 

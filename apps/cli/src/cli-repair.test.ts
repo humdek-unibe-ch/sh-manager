@@ -11,11 +11,11 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { TrustedKeysFile } from '@shm/schemas';
-import { RecordingComposeRunner, type ComposeResult } from '@shm/docker';
-import { ManifestStore, instancePaths, serverInventoryPath } from '@shm/instances';
-import { instanceBackup, instanceHealth, instanceInstall, instanceList, instanceRepair, serverInit } from '@shm/app-actions';
-import type { ActionDeps } from '@shm/app-actions';
+import type { TrustedKeysFile } from '@tpfwb/manager-schemas';
+import { RecordingComposeRunner, type ComposeResult } from '@tpfwb/manager-docker';
+import { ManifestStore, instancePaths, serverInventoryPath } from '@tpfwb/manager-instances';
+import { instanceBackup, instanceHealth, instanceInstall, instanceList, instanceRepair, serverInit } from '@tpfwb/manager-app-actions';
+import type { ActionDeps } from '@tpfwb/manager-app-actions';
 import { buildActionDeps, readExample } from './cli-test-support.js';
 
 let root: string;
@@ -23,7 +23,7 @@ let trustedKeys: TrustedKeysFile;
 let runner: RecordingComposeRunner;
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-cli-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-cli-'));
   trustedKeys = JSON.parse(await readExample('trusted-keys.json')) as TrustedKeysFile;
   runner = new RecordingComposeRunner();
 });
@@ -55,7 +55,7 @@ describe('instance repair + broken-instance forgiveness', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
   }
@@ -94,7 +94,7 @@ describe('instance repair + broken-instance forgiveness', () => {
     expect(err).toContain('not found in this state root');
     expect(err).toContain(root);
     expect(err).toContain('website1');
-    expect(err).toContain('sh-manager instance repair website1');
+    expect(err).toContain('tpfwb-manager instance repair website1');
     expect(err).not.toContain('ENOENT');
   });
 
@@ -126,7 +126,7 @@ describe('instance repair + broken-instance forgiveness', () => {
     const rebuilt = await new ManifestStore('website1', root).read();
     expect(rebuilt.domain).toBe('website1.example.ch');
     expect(rebuilt.mode).toBe('production');
-    expect(rebuilt.versions.selfhelp).toBe(original.versions.selfhelp);
+    expect(rebuilt.versions.tpfwb).toBe(original.versions.tpfwb);
     expect(rebuilt.images).toEqual(original.images);
     expect(rebuilt.routing.publicFrontendUrl).toBe('https://website1.example.ch');
     expect((await instanceList(d)).find((r) => r.instanceId === 'website1')?.status).toBe('active');

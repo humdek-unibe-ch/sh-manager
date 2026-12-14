@@ -11,9 +11,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { TrustedKeysFile } from '@shm/schemas';
-import { RecordingComposeRunner, type ComposeResult } from '@shm/docker';
-import { LockStore, ManifestStore, instancePaths } from '@shm/instances';
+import type { TrustedKeysFile } from '@tpfwb/manager-schemas';
+import { RecordingComposeRunner, type ComposeResult } from '@tpfwb/manager-docker';
+import { LockStore, ManifestStore, instancePaths } from '@tpfwb/manager-instances';
 import {
   cleanupInstanceOrphans,
   doctor,
@@ -24,8 +24,8 @@ import {
   serverStartProxy,
   serverProxyLogs,
   ensureProxyRunning,
-} from '@shm/app-actions';
-import type { ActionDeps } from '@shm/app-actions';
+} from '@tpfwb/manager-app-actions';
+import type { ActionDeps } from '@tpfwb/manager-app-actions';
 import { buildActionDeps, readExample } from './cli-test-support.js';
 
 let root: string;
@@ -33,7 +33,7 @@ let trustedKeys: TrustedKeysFile;
 let runner: RecordingComposeRunner;
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-cli-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-cli-'));
   trustedKeys = JSON.parse(await readExample('trusted-keys.json')) as TrustedKeysFile;
   runner = new RecordingComposeRunner();
 });
@@ -58,7 +58,7 @@ describe('CLI actions (offline)', () => {
       networks.push(name);
     };
     await serverInit(d, { serverId: 's1', mode: 'production', letsencryptEmail: 'ops@example.ch' });
-    expect(networks).toEqual(['selfhelp_proxy']);
+    expect(networks).toEqual(['tpfwb_proxy']);
     expect(runner.calls).toEqual([{ cwd: path.join(root, 'proxy'), args: ['up', '-d'] }]);
   });
 
@@ -69,7 +69,7 @@ describe('CLI actions (offline)', () => {
       networks.push(name);
     };
     await serverInit(d, { serverId: 'dev', mode: 'local' });
-    expect(networks).toEqual(['selfhelp_proxy']);
+    expect(networks).toEqual(['tpfwb_proxy']);
     expect(runner.calls).toEqual([]);
   });
 
@@ -85,12 +85,12 @@ describe('CLI actions (offline)', () => {
       displayName: 'QA 1',
       mode: 'local',
       localPort: 8080,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       bringUp: true,
     });
     // Once from server init, once defensively before bringing the stack up.
-    expect(networks).toEqual(['selfhelp_proxy', 'selfhelp_proxy']);
+    expect(networks).toEqual(['tpfwb_proxy', 'tpfwb_proxy']);
     const upCall = runner.calls.find((c) => c.cwd.includes('qa1'));
     expect(upCall?.args).toEqual(['up', '-d']);
   });
@@ -111,7 +111,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       bringUp: true,
     });
@@ -127,7 +127,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Demo 1',
       mode: 'local',
       localPort: 8080,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       bringUp: true,
     });
@@ -142,7 +142,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       bringUp: false,
     });
@@ -242,7 +242,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'resume.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     await expect(
@@ -263,7 +263,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'other.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     await expect(
@@ -280,7 +280,7 @@ describe('CLI actions (offline)', () => {
     // The Docker Desktop / Windows case: the manager container sees the state
     // root at `root`, the engine sees it under /run/desktop/mnt/host/… . The
     // generated proxy + instance compose files must bind from the ENGINE view.
-    const engineRoot = '/run/desktop/mnt/host/d/selfhelp';
+    const engineRoot = '/run/desktop/mnt/host/d/tpfwb';
     const d: ActionDeps = { ...(await makeDeps()), engineRoot };
     await serverInit(d, { serverId: 'win', mode: 'production', letsencryptEmail: 'ops@example.ch' });
     const proxyCompose = await readFile(path.join(root, 'proxy', 'compose.yaml'), 'utf8');
@@ -291,7 +291,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Demo 1',
       mode: 'local',
       localPort: 8080,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     const compose = await readFile(instancePaths('demo1', root).composePath, 'utf8');
@@ -307,13 +307,13 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     expect(res.version).toBe('0.1.0');
     const manifest = await new ManifestStore('website1', root).read();
     const lock = await new LockStore('website1', root).read();
-    expect(manifest.images.frontend).toContain('selfhelp-frontend:0.1.0');
+    expect(manifest.images.frontend).toContain('tpfwb-frontend:0.1.0');
     expect(lock.core.version).toBe('0.1.0');
 
     const list = await instanceList(d);
@@ -328,7 +328,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'dup.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     await expect(
@@ -337,7 +337,7 @@ describe('CLI actions (offline)', () => {
         displayName: 'Website 2',
         mode: 'production',
         domain: 'dup.example.ch',
-        registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+        registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
         version: 'latest',
       }),
     ).rejects.toThrow(/already used by another instance/);
@@ -351,7 +351,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production' as const,
       domain: 'retry.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     };
     await instanceInstall(d, opts);
@@ -368,7 +368,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'keep.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
 
@@ -388,7 +388,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'dnswarn.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     expect(res.domainWarnings.join(' ')).toMatch(/DNS check/);
@@ -400,7 +400,7 @@ describe('CLI actions (offline)', () => {
         mode: 'production',
         domain: 'dnsblock.example.ch',
         strictDns: true,
-        registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+        registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
         version: 'latest',
       }),
     ).rejects.toThrow(/DNS check/);
@@ -423,10 +423,10 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       provision: true,
-      adminEmail: 'qa.admin@selfhelp.test',
+      adminEmail: 'qa.admin@tpfwb.test',
       pluginManifests: ['/srv/plugins/surveyjs/plugin.json'],
     });
 
@@ -440,8 +440,8 @@ describe('CLI actions (offline)', () => {
     expect(joined).toContain('up -d');
     expect(joined.some((a) => a.includes('dbal:run-sql SELECT 1'))).toBe(true);
     expect(joined.some((a) => a.includes('doctrine:migrations:migrate --no-interaction --allow-no-migration'))).toBe(true);
-    expect(joined.some((a) => a.includes('app:create-admin-user qa.admin@selfhelp.test'))).toBe(true);
-    expect(joined.some((a) => a.includes('selfhelp:plugin:install /srv/plugins/surveyjs/plugin.json'))).toBe(true);
+    expect(joined.some((a) => a.includes('app:create-admin-user qa.admin@tpfwb.test'))).toBe(true);
+    expect(joined.some((a) => a.includes('tpfwb:plugin:install /srv/plugins/surveyjs/plugin.json'))).toBe(true);
     expect(joined.some((a) => a.includes('cache:clear-api-routes'))).toBe(true);
     expect(joined.some((a) => a.includes('cache:clear'))).toBe(true);
     // Regression: the long-lived FrankenPHP backend compiled its router before
@@ -468,10 +468,10 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       provision: true,
-      adminEmail: 'qa.admin@selfhelp.test',
+      adminEmail: 'qa.admin@tpfwb.test',
       onStep: (s) => {
         stages.push(s);
       },
@@ -497,10 +497,10 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       provision: true,
-      adminEmail: 'qa.admin@selfhelp.test',
+      adminEmail: 'qa.admin@tpfwb.test',
     });
 
     expect(res.provision?.ok).toBe(false);
@@ -522,7 +522,7 @@ describe('CLI actions (offline)', () => {
       if (args.join(' ').includes('dbal:run-sql')) {
         throw new Error(
           'Command failed: docker compose exec -T backend php bin/console dbal:run-sql SELECT 1\n' +
-            "An exception occurred in the driver: SQLSTATE[HY000] [1045] Access denied for user 'selfhelp'@'172.19.0.8' (using password: YES)",
+            "An exception occurred in the driver: SQLSTATE[HY000] [1045] Access denied for user 'tpfwb'@'172.19.0.8' (using password: YES)",
         );
       }
       return { stdout: '', stderr: '' };
@@ -535,17 +535,17 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       provision: true,
-      adminEmail: 'qa.admin@selfhelp.test',
+      adminEmail: 'qa.admin@tpfwb.test',
     });
 
     expect(res.provision?.ok).toBe(false);
     const waitDb = res.provision?.steps.find((s) => s.name === 'wait_db');
     expect(waitDb?.status).toBe('failed');
     // The operator gets the cause + the exact remediation command, not a raw trace.
-    expect(waitDb?.detail).toContain('selfhelp_website1_mysql_data');
+    expect(waitDb?.detail).toContain('tpfwb_website1_mysql_data');
     expect(waitDb?.detail).toContain('full_delete --delete-volumes');
     expect(waitDb?.detail).toContain('Access denied');
     // Fail-fast: a handful of conclusive rejections, never the full 60-attempt budget.
@@ -567,7 +567,7 @@ describe('CLI actions (offline)', () => {
       if (args.join(' ') === 'up -d') events.push('up');
       return { stdout: '', stderr: '' };
     });
-    d.volumeExists = async (name) => name === 'selfhelp_demo1_mysql_data';
+    d.volumeExists = async (name) => name === 'tpfwb_demo1_mysql_data';
     d.removeVolumes = async (names) => {
       events.push(`rm:${names.join(',')}`);
     };
@@ -577,14 +577,14 @@ describe('CLI actions (offline)', () => {
       displayName: 'Demo 1',
       mode: 'local',
       localPort: 8080,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       bringUp: true,
     });
 
     // Only the volume that exists is removed, and strictly BEFORE the stack
     // comes up so MySQL re-initialises with the new credentials.
-    expect(events).toEqual(['rm:selfhelp_demo1_mysql_data', 'up']);
+    expect(events).toEqual(['rm:tpfwb_demo1_mysql_data', 'up']);
   });
 
   it('a retry/resume install reuses on-disk secrets and never reclaims the matching volumes', async () => {
@@ -595,7 +595,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Demo 1',
       mode: 'local' as const,
       localPort: 8080,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       bringUp: true,
     };
@@ -619,11 +619,11 @@ describe('CLI actions (offline)', () => {
     const d = await makeDeps();
     await serverInit(d, { serverId: 'dev', mode: 'local' });
     d.volumeExists = async (name) =>
-      name === 'selfhelp_ghost_mysql_data' || name === 'selfhelp_ghost_assets';
+      name === 'tpfwb_ghost_mysql_data' || name === 'tpfwb_ghost_assets';
 
     const report = await scanInstanceOrphans(d, 'ghost');
     expect(report.registered).toBe(false);
-    expect(report.volumes).toEqual(['selfhelp_ghost_mysql_data', 'selfhelp_ghost_assets']);
+    expect(report.volumes).toEqual(['tpfwb_ghost_mysql_data', 'tpfwb_ghost_assets']);
     expect(report.hasOrphans).toBe(true);
   });
 
@@ -635,7 +635,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Demo 1',
       mode: 'local',
       localPort: 8080,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       bringUp: true,
     });
@@ -655,15 +655,15 @@ describe('CLI actions (offline)', () => {
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'leftover.txt'), 'x');
     const removed: string[][] = [];
-    d.volumeExists = async (name) => name === 'selfhelp_ghost_mysql_data';
+    d.volumeExists = async (name) => name === 'tpfwb_ghost_mysql_data';
     d.removeVolumes = async (names) => {
       removed.push(names);
     };
 
     const res = await cleanupInstanceOrphans(d, 'ghost');
-    expect(res.removedVolumes).toEqual(['selfhelp_ghost_mysql_data']);
+    expect(res.removedVolumes).toEqual(['tpfwb_ghost_mysql_data']);
     expect(res.removedDirectory).toBe(true);
-    expect(removed).toEqual([['selfhelp_ghost_mysql_data']]);
+    expect(removed).toEqual([['tpfwb_ghost_mysql_data']]);
     // Nothing left to clean afterwards.
     d.volumeExists = async () => false;
     expect((await scanInstanceOrphans(d, 'ghost')).hasOrphans).toBe(false);
@@ -677,7 +677,7 @@ describe('CLI actions (offline)', () => {
       displayName: 'Demo 1',
       mode: 'local',
       localPort: 8080,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       bringUp: true,
     });
@@ -697,10 +697,10 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production' as const,
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       provision: true,
-      adminEmail: 'qa.admin@selfhelp.test',
+      adminEmail: 'qa.admin@tpfwb.test',
     };
 
     const first = await instanceInstall(d, opts);
@@ -726,10 +726,10 @@ describe('CLI actions (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
       provision: true,
-      adminEmail: 'qa.admin@selfhelp.test',
+      adminEmail: 'qa.admin@tpfwb.test',
       adminPassword: 'operator-chosen-pw',
     });
 

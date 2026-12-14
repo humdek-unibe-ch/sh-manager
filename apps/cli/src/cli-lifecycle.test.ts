@@ -11,11 +11,11 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { BackupSchedulePolicy, TrustedKeysFile } from '@shm/schemas';
-import { RecordingComposeRunner, type ComposeResult } from '@shm/docker';
-import { LockStore, ManifestStore, generateInstanceSecrets, instancePaths, serverInventoryPath, writeInstanceSecrets } from '@shm/instances';
-import { instanceBackup, instanceBackupPrune, instanceBackupScheduleGet, instanceBackupScheduleSet, instanceClone, instanceGetEnv, instanceGetMailer, instanceInstall, instanceList, instanceLogs, instanceEnable, instanceRemove, instanceRestore, instanceSetAddress, instanceSetEnv, instanceSetMailer, instanceSetName, instanceSupportBundle, serverInit, serverPurge, serverRunScheduledBackups } from '@shm/app-actions';
-import type { ActionDeps } from '@shm/app-actions';
+import type { BackupSchedulePolicy, TrustedKeysFile } from '@tpfwb/manager-schemas';
+import { RecordingComposeRunner, type ComposeResult } from '@tpfwb/manager-docker';
+import { LockStore, ManifestStore, generateInstanceSecrets, instancePaths, serverInventoryPath, writeInstanceSecrets } from '@tpfwb/manager-instances';
+import { instanceBackup, instanceBackupPrune, instanceBackupScheduleGet, instanceBackupScheduleSet, instanceClone, instanceGetEnv, instanceGetMailer, instanceInstall, instanceList, instanceLogs, instanceEnable, instanceRemove, instanceRestore, instanceSetAddress, instanceSetEnv, instanceSetMailer, instanceSetName, instanceSupportBundle, serverInit, serverPurge, serverRunScheduledBackups } from '@tpfwb/manager-app-actions';
+import type { ActionDeps } from '@tpfwb/manager-app-actions';
 import { buildActionDeps, parseEnv, readExample } from './cli-test-support.js';
 import { formatSteps } from './output.js';
 
@@ -24,7 +24,7 @@ let trustedKeys: TrustedKeysFile;
 let runner: RecordingComposeRunner;
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-cli-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-cli-'));
   trustedKeys = JSON.parse(await readExample('trusted-keys.json')) as TrustedKeysFile;
   runner = new RecordingComposeRunner();
 });
@@ -81,7 +81,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
   }
@@ -212,7 +212,7 @@ describe('instance lifecycle (offline)', () => {
           createdAt: createdAtLocalIso,
           mode: 'online',
           origin,
-          selfhelpVersion: '0.1.0',
+          tpfwbVersion: '0.1.0',
           migrationVersion: 'V1',
           plugins: [],
           includedAreas: ['database'],
@@ -449,7 +449,7 @@ describe('instance lifecycle (offline)', () => {
       confirm: 'delete website1',
     });
     expect(ok.executed).toBe(true);
-    expect(removedVolumes).toContain('selfhelp_website1_mysql_data');
+    expect(removedVolumes).toContain('tpfwb_website1_mysql_data');
     const list = await instanceList(d);
     expect(list.find((i) => i.instanceId === 'website1')).toBeUndefined();
   });
@@ -470,12 +470,12 @@ describe('instance lifecycle (offline)', () => {
     expect(blocked.instancesRemoved).toEqual([]);
     expect(await instanceList(d)).toHaveLength(1);
 
-    const res = await serverPurge(d, { confirm: 'purge selfhelp' });
+    const res = await serverPurge(d, { confirm: 'purge tpfwb' });
     expect(res.ok).toBe(true);
     expect(res.instancesRemoved).toEqual(['website1']);
-    expect(removedVolumes).toContain('selfhelp_website1_mysql_data');
+    expect(removedVolumes).toContain('tpfwb_website1_mysql_data');
     // Inventory is gone: the server reports "not initialized" again.
-    await expect(instanceList(d)).rejects.toThrow(/selfhelp\.server\.json/);
+    await expect(instanceList(d)).rejects.toThrow(/tpfwb\.server\.json/);
     // Backups and the audit log survive; operators + journal are reset.
     await expect(readFile(path.join(managerDir, 'audit.jsonl'), 'utf8')).resolves.toContain('instance_create');
     await expect(readFile(path.join(managerDir, 'operators.json'), 'utf8')).rejects.toThrow();
@@ -509,14 +509,14 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Local Test',
       mode: 'local',
       localPort: 9123,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
 
     const res = await instanceClone(d, 'localtest', 'localtest-copy', { targetLocalPort: 9124, apply: true });
     expect(res.executed).toBe(true);
     expect(res.plan.targetDomain).toBe('localhost:9124');
-    expect(copied.some((c) => c.to === 'selfhelp_localtest-copy_assets')).toBe(true);
+    expect(copied.some((c) => c.to === 'tpfwb_localtest-copy_assets')).toBe(true);
 
     // The clone publishes ITS port, not the source's.
     const compose = await readFile(instancePaths('localtest-copy', root).composePath, 'utf8');
@@ -537,7 +537,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Local Test',
       mode: 'local',
       localPort: 9123,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
 
@@ -564,7 +564,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Local Test',
       mode: 'local',
       localPort: 9123,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
 
@@ -663,7 +663,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Local Test',
       mode: 'local',
       localPort: 9123,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
 
@@ -683,7 +683,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Local Test',
       mode: 'local',
       localPort: 9123,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
 
@@ -700,7 +700,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Local Test',
       mode: 'local',
       localPort: 9123,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     await instanceInstall(d, {
@@ -708,7 +708,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Website 1',
       mode: 'production',
       domain: 'website1.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     await expect(instanceClone(d, 'localtest', 'localtest-copy', { targetDomain: 'copy.example.ch' })).rejects.toThrow(
@@ -761,7 +761,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Local Test',
       mode: 'local',
       localPort: 9123,
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
 
@@ -786,7 +786,7 @@ describe('instance lifecycle (offline)', () => {
       displayName: 'Website 2',
       mode: 'production',
       domain: 'website2.example.ch',
-      registryUrl: 'https://humdek-unibe-ch.github.io/sh2-plugin-registry/',
+      registryUrl: 'https://humdek-unibe-ch.github.io/tpfwb-registry/',
       version: 'latest',
     });
     await expect(instanceSetAddress(d, 'website2', { domain: 'website1.example.ch' })).rejects.toThrow(
@@ -897,10 +897,10 @@ describe('instance lifecycle (offline)', () => {
     expect(base.imported).toContain('database.sql');
     expect(base.extracted.map((e) => e.volumeName)).toEqual(
       expect.arrayContaining([
-        'selfhelp_website1_plugin_artifacts',
-        'selfhelp_website1_plugin_artifacts_public',
-        'selfhelp_website1_form_files',
-        'selfhelp_website1_assets',
+        'tpfwb_website1_plugin_artifacts',
+        'tpfwb_website1_plugin_artifacts_public',
+        'tpfwb_website1_form_files',
+        'tpfwb_website1_assets',
       ]),
     );
     // Restore quiesces with `stop` and never tears volumes down with `-v`.
@@ -930,7 +930,7 @@ describe('instance lifecycle (offline)', () => {
     const remountRunner = new RecordingComposeRunner((args: string[]): ComposeResult => {
       const joined = args.join(' ');
       if (joined.includes('mysqldump')) return { stdout: '-- dump\n', stderr: '' };
-      if (joined.includes('test -f') && joined.includes('selfhelp.plugins.lock.json')) {
+      if (joined.includes('test -f') && joined.includes('tpfwb.plugins.lock.json')) {
         return { stdout: 'no\n', stderr: '' };
       }
       if (joined.includes('test -f') && joined.includes('composer-state-')) {
@@ -1046,10 +1046,10 @@ describe('instance lifecycle (offline)', () => {
     // Upload volumes (form files + assets) and both plugin volumes were copied.
     expect(base.copied.map((c) => `${c.from}->${c.to}`)).toEqual(
       expect.arrayContaining([
-        'selfhelp_website1_plugin_artifacts->selfhelp_website1-staging_plugin_artifacts',
-        'selfhelp_website1_plugin_artifacts_public->selfhelp_website1-staging_plugin_artifacts_public',
-        'selfhelp_website1_form_files->selfhelp_website1-staging_form_files',
-        'selfhelp_website1_assets->selfhelp_website1-staging_assets',
+        'tpfwb_website1_plugin_artifacts->tpfwb_website1-staging_plugin_artifacts',
+        'tpfwb_website1_plugin_artifacts_public->tpfwb_website1-staging_plugin_artifacts_public',
+        'tpfwb_website1_form_files->tpfwb_website1-staging_form_files',
+        'tpfwb_website1_assets->tpfwb_website1-staging_assets',
       ]),
     );
     expect(base.imported).toContain('clone-source.sql');
@@ -1154,7 +1154,7 @@ describe('instance lifecycle (offline)', () => {
       const dotenv = parseEnv(await readFile(paths.envPath, 'utf8'));
       expect(dotenv.JWT_TOKEN_TTL).toBe('7200');
       expect(dotenv.MY_FEATURE_FLAG).toBe('on');
-      expect(dotenv.SELFHELP_INSTANCE_ID).toBe('website1');
+      expect(dotenv.TPFWB_INSTANCE_ID).toBe('website1');
 
       // Persisted on the manifest so they survive future regenerations.
       const manifest = await new ManifestStore('website1', root).read();
@@ -1172,7 +1172,7 @@ describe('instance lifecycle (offline)', () => {
         overridden: true,
       });
       expect(cfg.entries.find((e) => e.key === 'MY_FEATURE_FLAG')).toMatchObject({ custom: true });
-      expect(cfg.entries.find((e) => e.key === 'SELFHELP_INSTANCE_ID')?.managed).toBe(true);
+      expect(cfg.entries.find((e) => e.key === 'TPFWB_INSTANCE_ID')?.managed).toBe(true);
     });
 
     it('survives an address change (overrides re-merged into the regenerated .env)', async () => {
@@ -1196,7 +1196,7 @@ describe('instance lifecycle (offline)', () => {
       const callsBefore = base.runner.calls.filter((c) => c.cwd === paths.dir).length;
 
       await expect(
-        instanceSetEnv(base.d, 'website1', { overrides: { SELFHELP_INSTANCE_ID: 'evil' } }),
+        instanceSetEnv(base.d, 'website1', { overrides: { TPFWB_INSTANCE_ID: 'evil' } }),
       ).rejects.toThrow(/managed by the manager/);
       await expect(
         instanceSetEnv(base.d, 'website1', { overrides: { MAILER_DSN: 'smtp://x' } }),

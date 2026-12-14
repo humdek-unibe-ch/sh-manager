@@ -8,7 +8,7 @@ import { describeRunningOperation, findRunningOperations, operationsDir } from '
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'shm-busy-'));
+  root = await mkdtemp(path.join(tmpdir(), 'tpfwb-manager-busy-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
