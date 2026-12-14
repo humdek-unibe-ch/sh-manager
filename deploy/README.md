@@ -2,7 +2,7 @@
 
 Audience: Operators / release engineers
 Status: Active
-Applies to: `sh-manager` (manager tool `0.1.6+`; scheduled backups `1.4.0+`)
+Applies to: `tpfwb-manager` (manager tool `0.1.6+`; scheduled backups `1.4.0+`)
 Last verified: 2026-06-12
 Source of truth: `apps/cli/src/bin.ts` (`instance process-operations`, `server run-scheduled-backups`), `packages/core/src/operations.ts`, `packages/backup/src/schedule.ts`
 
@@ -14,12 +14,12 @@ servers; if the persistent web UI is running, its built-in poller already
 drains all instances (see `docs/operator/gui-instance-management.md`) and you
 do not need these units.
 
-`sh-manager instance process-operations <id>` **drains every pending operation**
+`tpfwb-manager instance process-operations <id>` **drains every pending operation**
 for one instance in a single run (claim -> execute -> write status back), then
 exits. `--watch` keeps it resident and drains every `--interval` seconds. By
 default it **execs into the instance's backend container** and authenticates
-with the token generated at install — `SELFHELP_MANAGER_TOKEN` and
-`SHM_OPERATIONS_EXTRA_ARGS=--backend-url ...` are only needed for remote/HTTP
+with the token generated at install — `TPFWB_MANAGER_TOKEN` and
+`TPFWB_MANAGER_OPERATIONS_EXTRA_ARGS=--backend-url ...` are only needed for remote/HTTP
 setups.
 
 Pick one of the two patterns below (do not run both for the same instance,
@@ -32,7 +32,7 @@ A long-running, supervised loop per instance (`Restart=always`).
 1. Install the template unit:
 
 ```bash
-sudo cp deploy/systemd/sh-manager-operations@.service /etc/systemd/system/
+sudo cp deploy/systemd/tpfwb-manager-operations@.service /etc/systemd/system/
 sudo systemctl daemon-reload
 ```
 
@@ -41,25 +41,25 @@ sudo systemctl daemon-reload
    transport **no env file is needed** (the unit marks it optional).
 
 ```bash
-sudo install -d -m 0750 /etc/sh-manager
-sudo tee /etc/sh-manager/<instance-id>.env >/dev/null <<'EOF'
+sudo install -d -m 0750 /etc/tpfwb-manager
+sudo tee /etc/tpfwb-manager/<instance-id>.env >/dev/null <<'EOF'
 # Only needed when the backend is reached over HTTP instead of compose exec:
-SELFHELP_MANAGER_TOKEN=<the per-instance manager token>
-SHM_OPERATIONS_EXTRA_ARGS=--backend-url http://127.0.0.1:8080
+TPFWB_MANAGER_TOKEN=<the per-instance manager token>
+TPFWB_MANAGER_OPERATIONS_EXTRA_ARGS=--backend-url http://127.0.0.1:8080
 EOF
-sudo chmod 0600 /etc/sh-manager/<instance-id>.env
+sudo chmod 0600 /etc/tpfwb-manager/<instance-id>.env
 ```
 
 3. Enable one unit per instance:
 
 ```bash
-sudo systemctl enable --now sh-manager-operations@<instance-id>.service
-sudo systemctl status sh-manager-operations@<instance-id>.service
-journalctl -u sh-manager-operations@<instance-id>.service -f
+sudo systemctl enable --now tpfwb-manager-operations@<instance-id>.service
+sudo systemctl status tpfwb-manager-operations@<instance-id>.service
+journalctl -u tpfwb-manager-operations@<instance-id>.service -f
 ```
 
-Adjust `SELFHELP_MANAGER_ROOT` in the unit if your manager state root is not
-`/var/lib/sh-manager`, and the `--interval` to taste (default 15s).
+Adjust `TPFWB_MANAGER_ROOT` in the unit if your manager state root is not
+`/var/lib/tpfwb-manager`, and the `--interval` to taste (default 15s).
 
 ## Option B - cron (no systemd)
 
@@ -67,9 +67,9 @@ One-shot drain every minute per instance. Each tick claims and executes all
 pending operations, then exits.
 
 ```bash
-sudo install -d -m 0750 /var/log/sh-manager
-# edit deploy/cron/sh-manager-operations.crontab.example: set <instance-id>
-sudo crontab -u sh-manager deploy/cron/sh-manager-operations.crontab.example
+sudo install -d -m 0750 /var/log/tpfwb-manager
+# edit deploy/cron/tpfwb-manager-operations.crontab.example: set <instance-id>
+sudo crontab -u tpfwb-manager deploy/cron/tpfwb-manager-operations.crontab.example
 ```
 
 The example sources the same optional `0600` env file as Option A so a token
@@ -78,7 +78,7 @@ The example sources the same optional `0600` env file as Option A so a token
 ## Scheduled backups (headless servers)
 
 Instances opt in to nightly backups with GFS retention via
-`sh-manager instance backup-schedule <id> --enable --time 02:00 ...` or the web
+`tpfwb-manager instance backup-schedule <id> --enable --time 02:00 ...` or the web
 UI. **Something must tick the due-check**: the persistent web UI does it with a
 built-in scheduler loop; on headless servers wire ONE of the following (never
 both, and never alongside a resident web UI for the same root):
@@ -86,21 +86,21 @@ both, and never alongside a resident web UI for the same root):
 ### systemd timer (recommended)
 
 ```bash
-sudo cp deploy/systemd/sh-manager-scheduled-backups.{service,timer} /etc/systemd/system/
+sudo cp deploy/systemd/tpfwb-manager-scheduled-backups.{service,timer} /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now sh-manager-scheduled-backups.timer
-systemctl list-timers sh-manager-scheduled-backups.timer
-journalctl -u sh-manager-scheduled-backups.service -f
+sudo systemctl enable --now tpfwb-manager-scheduled-backups.timer
+systemctl list-timers tpfwb-manager-scheduled-backups.timer
+journalctl -u tpfwb-manager-scheduled-backups.service -f
 ```
 
 ### cron
 
 ```bash
-sudo install -d -m 0750 /var/log/sh-manager
-crontab -u sh-manager deploy/cron/sh-manager-scheduled-backups.crontab.example
+sudo install -d -m 0750 /var/log/tpfwb-manager
+crontab -u tpfwb-manager deploy/cron/tpfwb-manager-scheduled-backups.crontab.example
 ```
 
-Both run `sh-manager server run-scheduled-backups` (one shot, all instances):
+Both run `tpfwb-manager server run-scheduled-backups` (one shot, all instances):
 each tick takes the backups whose per-instance run time has passed, prunes old
 scheduled backups per the retention policy, and exits non-zero if any instance
 failed. Ticks where nothing is due are cheap no-ops, and catch-up after
