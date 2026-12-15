@@ -23,7 +23,7 @@ This repository is **not** a TPF Workbench backend, frontend, or plugin. It orch
 
 ## Tech Stack
 
-- TypeScript (strict), Node.js `>=22`, ESM-only (`"type": "module"`).
+- TypeScript (strict), Node.js `>=26`, ESM-only (`"type": "module"`).
 - npm **workspaces** monorepo: `packages/*` (domain libraries) + `apps/*` (CLI + web UI).
 - `commander` for the CLI; `yaml` for Compose/manifest IO; `tweetnacl` for Ed25519 verification; `ajv` + `ajv-formats` for JSON Schema validation; `semver` for compatibility/resolver logic.
 - Docker Engine + Compose v2 are runtime dependencies of the *managed server*, never of the unit test suite.

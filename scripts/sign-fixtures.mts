@@ -62,7 +62,7 @@ const coreNoSec = {
   releasedAt: '2026-06-01T00:00:00Z',
   minimumDirectUpgradeFrom: '0.1.0',
   pluginApiVersion: '0.1.0',
-  backend: { image: 'ghcr.io/humdek-unibe-ch/tpfwb-backend:0.1.0', digest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111', phpVersion: '8.4' },
+  backend: { image: 'ghcr.io/humdek-unibe-ch/tpfwb-backend:0.1.0', digest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111', phpVersion: '8.5' },
   worker: { image: 'ghcr.io/humdek-unibe-ch/tpfwb-worker:0.1.0', digest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222' },
   scheduler: { image: 'ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.1.0', digest: 'sha256:3333333333333333333333333333333333333333333333333333333333333333' },
   frontendCompatibility: { requiredFrontendRange: '>=0.1.0 <0.2.0' },
