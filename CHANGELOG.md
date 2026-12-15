@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Node 26 in CI, Docker image and `engines` (D294)
+- Update one-liner uses `http_get_last_response_headers()` instead of the PHP 8.5-deprecated `$http_response_header` (F679)
+
 ## 0.1.0 - 2026-12-12
 
 First version as TPF Workbench (`tpfwb-manager` / `@tpfwb/manager`). The entries of the earlier versions follow below, under "Before TPF Workbench".
