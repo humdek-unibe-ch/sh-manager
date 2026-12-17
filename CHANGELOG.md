@@ -4,6 +4,7 @@
 
 - Node 26 in CI, Docker image and `engines` (D294)
 - Update one-liner uses `http_get_last_response_headers()` instead of the PHP 8.5-deprecated `$http_response_header` (F679)
+- Instance `.env` writes `SCHEDULED_JOBS_LIMIT=50` and `CACHE_PREFIX_SEED=<instance id>`; both are manager-owned and ignore operator overrides (D316, F368)
 
 ## 0.1.0 - 2026-12-12
 

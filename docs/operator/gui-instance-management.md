@@ -3,7 +3,7 @@
 Audience: Server operators
 Status: Active
 Applies to: `tpfwb-manager` (manager tool `1.4.7+`)
-Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-16 (scheduler settings: 2026-11-28)
+Last verified: 2026-12-16 (instance env: `SCHEDULED_JOBS_LIMIT` and `CACHE_PREFIX_SEED`); 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-16 (scheduler settings: 2026-11-28)
 Source of truth: `packages/docker/src/env.ts`, `apps/web/src/server.ts`, `apps/web/src/instances.ts`, `apps/web/src/jobs.ts`, `apps/web/src/poller.ts`, `apps/web/src/ui/features/manager/`, `apps/web/src/ui/lib/manager-events.ts`
 
 The web UI is **one operations console** that manages the full instance
@@ -165,9 +165,12 @@ manager version + self-update status, and the **Instances** section.
   manifest**, so they survive future updates, clones and address changes (they
   are re-applied to the regenerated `.env`). Manager-owned structural keys
   (instance id, internal Docker URLs, JWT key paths, plugin trust, version
-  stamps) are shown **read-only**, and `MAILER_DSN` is read-only here on purpose
-  — a real SMTP DSN can carry credentials, so configure it through the **Email**
-  dialog (it is stored in the restricted `secrets.env`, never the plain `.env`).
+  stamps, `CACHE_PREFIX_SEED` (the Redis cache prefix, always the instance id)
+  and `SCHEDULED_JOBS_LIMIT` (how many due jobs one scheduler run may take,
+  default `50`)) are shown **read-only**, and `MAILER_DSN` is read-only here on
+  purpose — a real SMTP DSN can carry credentials, so configure it through the
+  **Email** dialog (it is stored in the restricted `secrets.env`, never the
+  plain `.env`).
   The editor never displays secrets. Applying recreates the containers. CLI
   equivalent: `tpfwb-manager instance env <id> [--set KEY=VALUE …] [--unset KEY …]`.
   The **login brute-force limits** are editable here too:
@@ -180,7 +183,10 @@ manager version + self-update status, and the **Instances** section.
   The **scheduler loop** is editable too (manager 1.8.0 and later):
   `SCHEDULED_JOBS_TICK_SECONDS` (the longest pause between two checks for due
   jobs, default `60`) and `SCHEDULED_JOBS_CONCURRENCY` (how many due jobs run at
-  the same time, a whole number from 1 to 32, default `4`). A job that is due at
+  the same time, a whole number from 1 to 32, default `4`). The per-run limit
+  `SCHEDULED_JOBS_LIMIT` (default `50`) is manager-owned and is not editable
+  here. `CACHE_PREFIX_SEED` is always the instance id, so two instances that
+  share a Redis do not read each other's cache keys. A job that is due at
   once does not wait for the next check: it wakes the scheduler and starts
   within about two seconds. An instance installed before 1.8.0 still runs the
   old scheduler command, which ignores the concurrency, until its next core

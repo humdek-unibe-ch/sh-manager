@@ -248,7 +248,29 @@ describe('scheduler loop settings (read by the image\'s own scheduler loop, F309
     });
     expect(env.SCHEDULED_JOBS_CONCURRENCY).toBe('8');
     expect(env.SCHEDULED_JOBS_TICK_SECONDS).toBe('30');
-    expect(MANAGER_CONTROLLED_ENV_KEYS.filter((k) => k.startsWith('SCHEDULED_JOBS_'))).toEqual([]);
+    expect(MANAGER_CONTROLLED_ENV_KEYS).not.toContain('SCHEDULED_JOBS_CONCURRENCY');
+    expect(MANAGER_CONTROLLED_ENV_KEYS).not.toContain('SCHEDULED_JOBS_TICK_SECONDS');
+  });
+
+  it('writes the scheduler limit and cache prefix', () => {
+    const env = buildInstanceEnv({ ...input, instanceId: 'qa-inst' });
+    const dotenv = renderDotEnv(env);
+    expect(env.SCHEDULED_JOBS_LIMIT).toBe('50');
+    expect(env.CACHE_PREFIX_SEED).toBe('qa-inst');
+    expect(dotenv).toContain('SCHEDULED_JOBS_LIMIT=50');
+    expect(dotenv).toContain('CACHE_PREFIX_SEED=qa-inst');
+  });
+
+  it('ignores an override of a controlled key', () => {
+    const env = buildInstanceEnv({
+      ...input,
+      instanceId: 'qa-inst',
+      envOverrides: { CACHE_PREFIX_SEED: 'x', SCHEDULED_JOBS_LIMIT: '1' },
+    });
+    expect(env.CACHE_PREFIX_SEED).toBe('qa-inst');
+    expect(env.SCHEDULED_JOBS_LIMIT).toBe('50');
+    expect(MANAGER_CONTROLLED_ENV_KEYS).toContain('CACHE_PREFIX_SEED');
+    expect(MANAGER_CONTROLLED_ENV_KEYS).toContain('SCHEDULED_JOBS_LIMIT');
   });
 });
 

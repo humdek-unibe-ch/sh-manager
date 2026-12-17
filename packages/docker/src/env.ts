@@ -29,6 +29,7 @@ export const INTERNAL_MERCURE_HUB_URL = 'http://mercure/.well-known/mercure';
  */
 export const DEFAULT_SCHEDULER_TICK_SECONDS = 60;
 export const DEFAULT_SCHEDULER_CONCURRENCY = 4;
+export const DEFAULT_SCHEDULER_LIMIT = 50;
 
 export interface InstanceEnvInput {
   instanceId: string;
@@ -87,16 +88,19 @@ export interface InstanceEnvInput {
 }
 
 /**
- * Env keys the manager always owns: instance identity, internal Docker routing,
- * JWT key file paths, the public Mercure/edge URLs, plugin-trust + signature
- * enforcement, and the injected version stamps. Operators may NOT override these
- * from the environment editor — a wrong value here silently breaks networking,
- * auth, or the plugin catalogue. `MAILER_DSN` is included on purpose: a real
- * SMTP DSN can carry credentials, so it must go through the dedicated mailer
- * flow (stored in the restricted `secrets.env`), never the non-secret `.env`.
+ * Env keys the manager always owns: instance identity, the Redis cache prefix
+ * (the instance id, so two instances on one Redis do not share keys), internal
+ * Docker routing, JWT key file paths, the public Mercure/edge URLs, plugin-trust
+ * + signature enforcement, the scheduler per-run limit, and the injected version
+ * stamps. Operators may NOT override these from the environment editor — a wrong
+ * value here silently breaks networking, auth, caching, or the plugin catalogue.
+ * `MAILER_DSN` is included on purpose: a real SMTP DSN can carry credentials,
+ * so it must go through the dedicated mailer flow (stored in the restricted
+ * `secrets.env`), never the non-secret `.env`.
  */
 export const MANAGER_CONTROLLED_ENV_KEYS: readonly string[] = [
   'TPFWB_INSTANCE_ID',
+  'CACHE_PREFIX_SEED',
   'TPFWB_MODE',
   'TPFWB_CMS_VERSION',
   'TPFWB_FRONTEND_VERSION',
@@ -112,6 +116,7 @@ export const MANAGER_CONTROLLED_ENV_KEYS: readonly string[] = [
   'TPFWB_PLUGIN_TRUSTED_KEYS',
   'TPFWB_PLUGIN_REQUIRE_SIGNATURE',
   'TPFWB_PLUGIN_DEFAULT_REGISTRY_URL',
+  'SCHEDULED_JOBS_LIMIT',
 ];
 
 export interface InstanceRouting {
@@ -194,6 +199,9 @@ export function buildInstanceEnv(input: InstanceEnvInput): Record<string, string
     APP_ENV: 'prod',
     APP_DEBUG: '0',
     TPFWB_INSTANCE_ID: input.instanceId,
+    // Redis cache prefix: one instance, one identity, so two instances that
+    // share a Redis do not read each other's keys (F368).
+    CACHE_PREFIX_SEED: input.instanceId,
     TPFWB_MODE: input.mode,
     // The env names the backend actually reads (config/services.yaml):
     // TPFWB_CMS_VERSION feeds plugin-compatibility checks + the version
@@ -236,6 +244,9 @@ export function buildInstanceEnv(input: InstanceEnvInput): Record<string, string
     // set here and NOT in the compose `environment:` block (that would win over
     // this file and ignore the operator's value).
     SCHEDULED_JOBS_CONCURRENCY: String(DEFAULT_SCHEDULER_CONCURRENCY),
+    // Jobs one scheduler run may take. Manager-owned (D316, 3h.4): the
+    // instance default is 50; an operator override is ignored.
+    SCHEDULED_JOBS_LIMIT: String(DEFAULT_SCHEDULER_LIMIT),
     // JWT key *paths* are not secret (the keys themselves live in ./secrets/jwt,
     // mounted read-only at /app/config/jwt). The passphrase is in secrets.env.
     JWT_SECRET_KEY: '/app/config/jwt/private.pem',
